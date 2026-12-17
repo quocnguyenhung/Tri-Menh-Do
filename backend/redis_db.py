@@ -23,6 +23,7 @@ _LUA_CREATE_ORDER = """
 local orders_key = KEYS[1]
 local transfer_idx_key = KEYS[2]
 local payos_idx_key = KEYS[3]
+local idem_key = KEYS[4]
 
 local order_code = ARGV[1]
 local transfer_code = ARGV[2]
@@ -31,6 +32,22 @@ local now_iso = ARGV[4]
 local slots_total = tonumber(ARGV[5])
 local consumes_slot = ARGV[6] == '1'
 local order_json = ARGV[7]
+local req_hash = ARGV[8]
+
+if idem_key ~= '' then
+  local existing_idem = redis.call('GET', idem_key)
+  if existing_idem then
+    local sep = string.find(existing_idem, '|', 1, true)
+    if sep then
+      local saved_hash = string.sub(existing_idem, 1, sep - 1)
+      local saved_code = string.sub(existing_idem, sep + 1)
+      if saved_hash ~= req_hash then
+        return 'ERR:IDEM_CONFLICT'
+      end
+      return 'REPLAY:' .. saved_code
+    end
+  end
+end
 
 if redis.call('HEXISTS', orders_key, order_code) == 1 then
   return 'ERR:DUPLICATE_CODE'
@@ -66,6 +83,9 @@ end
 redis.call('HSET', orders_key, order_code, order_json)
 redis.call('HSET', transfer_idx_key, transfer_code, order_code)
 redis.call('HSET', payos_idx_key, payos_code, order_code)
+if idem_key ~= '' then
+  redis.call('SET', idem_key, req_hash .. '|' .. order_code, 'EX', 86400)
+end
 return 'OK'
 """
 
@@ -205,7 +225,30 @@ class UpstashRedisDatabase:
     def _save_order(self, order: dict[str, Any]) -> None:
         self._cmd("HSET", self.orders_key, order["order_code"], json.dumps(order, ensure_ascii=False))
 
-    def create_order(self, payload: dict[str, Any], *, transfer_prefix: str, reserve_minutes: int) -> dict[str, Any]:
+    def create_order_with_idempotency(
+        self,
+        payload: dict[str, Any],
+        *,
+        transfer_prefix: str,
+        reserve_minutes: int,
+        idempotency_key: str | None = None,
+        request_hash: str | None = None,
+    ) -> tuple[dict[str, Any], bool]:
+        idem_redis_key = f"{self.prefix}:idem:{idempotency_key}" if idempotency_key else ""
+        if idem_redis_key:
+            cached = self._cmd("GET", idem_redis_key)
+            if isinstance(cached, str) and "|" in cached:
+                saved_hash, saved_code = cached.split("|", 1)
+                if saved_hash != (request_hash or ""):
+                    raise DatabaseError(
+                        "IDEMPOTENCY_KEY_REUSED",
+                        "Khóa Idempotency-Key đã được dùng cho một đơn hàng có nội dung khác.",
+                        422,
+                    )
+                existing = self.get_order_by_code(saved_code)
+                if existing:
+                    return existing, True
+
         now = utc_now()
         date_part = now.strftime("%y%m%d")
         alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -273,10 +316,11 @@ class UpstashRedisDatabase:
             res = self._cmd(
                 "EVAL",
                 _LUA_CREATE_ORDER,
-                3,
+                4,
                 self.orders_key,
                 self.transfer_idx_key,
                 self.payos_idx_key,
+                idem_redis_key,
                 order_code,
                 transfer_code,
                 str(payos_order_code),
@@ -284,9 +328,21 @@ class UpstashRedisDatabase:
                 str(self.slots_total),
                 "1" if consumes_slot else "0",
                 json.dumps(order, ensure_ascii=False),
+                request_hash or "",
             )
             if res == "OK":
-                return order
+                return order, False
+            if res == "ERR:IDEM_CONFLICT":
+                raise DatabaseError(
+                    "IDEMPOTENCY_KEY_REUSED",
+                    "Khóa Idempotency-Key đã được dùng cho một đơn hàng có nội dung khác.",
+                    422,
+                )
+            if isinstance(res, str) and res.startswith("REPLAY:"):
+                saved_code = res.split(":", 1)[1]
+                existing = self.get_order_by_code(saved_code)
+                if existing:
+                    return existing, True
             if res == "ERR:SOLD_OUT":
                 raise DatabaseError(
                     "SOLD_OUT",
@@ -294,6 +350,14 @@ class UpstashRedisDatabase:
                     409,
                 )
         raise DatabaseError("CODE_GEN_FAILED", "Không sinh được mã đơn duy nhất, vui lòng thử lại.", 500)
+
+    def create_order(self, payload: dict[str, Any], *, transfer_prefix: str, reserve_minutes: int) -> dict[str, Any]:
+        order, _ = self.create_order_with_idempotency(
+            payload,
+            transfer_prefix=transfer_prefix,
+            reserve_minutes=reserve_minutes,
+        )
+        return order
 
     def get_order_by_code(self, order_code: str) -> dict[str, Any] | None:
         raw = self._cmd("HGET", self.orders_key, order_code.strip().upper())

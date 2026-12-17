@@ -44,6 +44,8 @@ const state = {
   activeOrder: null,
   campaignEnded: false,
   lastTeaserDate: null,
+  idempotencyKey: null,
+  idempotencySig: '',
 };
 
 const $ = (id) => document.getElementById(id);
@@ -71,9 +73,10 @@ function showToast(msg) {
 }
 
 async function apiFetch(url, options = {}) {
+  const { headers: optHeaders, ...rest } = options;
   const resp = await fetch(url, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-    ...options,
+    ...rest,
+    headers: { 'Content-Type': 'application/json', ...(optHeaders || {}) },
   });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok || data.ok === false) {
@@ -1037,6 +1040,19 @@ function bindEvents() {
     }
   });
 
+  function getOrderIdempotencyKey(payloadObj) {
+    const sig = JSON.stringify(payloadObj);
+    if (state.idempotencyKey && state.idempotencySig === sig) {
+      return state.idempotencyKey;
+    }
+    const fresh = (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function')
+      ? globalThis.crypto.randomUUID()
+      : `tmd-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+    state.idempotencyKey = fresh;
+    state.idempotencySig = sig;
+    return fresh;
+  }
+
   async function submitOrderToApi(rectificationInfo, buttonEl, errBoxEl, defaultLabel) {
     const birthDateVal = getBirthDateValue();
     buttonEl.disabled = true;
@@ -1063,7 +1079,14 @@ function bindEvents() {
         referral_source: $('co-referral').value.trim(),
         consent: $('co-consent').checked,
       };
-      const res = await apiFetch('/api/orders', { method: 'POST', body: JSON.stringify(payload) });
+      const idemKey = getOrderIdempotencyKey(payload);
+      const res = await apiFetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Idempotency-Key': idemKey },
+        body: JSON.stringify(payload),
+      });
+      state.idempotencyKey = null;
+      state.idempotencySig = '';
       state.config.stats = res.stats;
       renderStats(res.stats);
       openOrderPayment(res.order);

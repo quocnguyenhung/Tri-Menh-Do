@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import hmac
 import io
 import json
@@ -30,6 +31,7 @@ from backend.settings import FRONTEND_DIR, Settings
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 YEAR_RE = re.compile(r"^(19|20)\d{2}$")
+IDEM_KEY_RE = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
 
 
 class AppContext:
@@ -53,12 +55,17 @@ class ApiResponse:
         self.extra_headers = extra_headers or {}
 
 
-def json_resp(data: dict[str, Any] | list[Any], status: int = 200) -> ApiResponse:
+def json_resp(
+    data: dict[str, Any] | list[Any],
+    status: int = 200,
+    extra_headers: dict[str, str] | None = None,
+) -> ApiResponse:
+    hdrs = {"Cache-Control": "no-store", **(extra_headers or {})}
     return ApiResponse(
         status=status,
         body=json.dumps(data, ensure_ascii=False).encode("utf-8"),
         content_type="application/json; charset=utf-8",
-        extra_headers={"Cache-Control": "no-store"},
+        extra_headers=hdrs,
     )
 
 
@@ -431,11 +438,44 @@ def handle_request(
                 "main_question": main_question,
                 "referral_source": referral,
             }
-            order = ctx.db.create_order(
+            idem_key = ""
+            for hk, hv in headers.items():
+                if hk.lower() == "idempotency-key":
+                    idem_key = str(hv or "").strip()
+                    break
+            if idem_key and not IDEM_KEY_RE.fullmatch(idem_key):
+                return err_resp(
+                    "INVALID_IDEMPOTENCY_KEY",
+                    "Header Idempotency-Key không hợp lệ (8 - 128 ký tự: chữ, số, ., _, :, -).",
+                    400,
+                )
+            request_hash = (
+                hashlib.sha256(
+                    json.dumps(order_payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+                ).hexdigest()
+                if idem_key
+                else None
+            )
+
+            order, replayed = ctx.db.create_order_with_idempotency(
                 order_payload,
                 transfer_prefix=ctx.settings.transfer_prefix,
                 reserve_minutes=ctx.settings.reserve_minutes,
+                idempotency_key=idem_key or None,
+                request_hash=request_hash,
             )
+            if replayed:
+                return json_resp(
+                    {
+                        "ok": True,
+                        "idempotent_replay": True,
+                        "order": _serialize_public_order(order, ctx.settings),
+                        "stats": ctx.db.get_public_stats(),
+                        "payos_warning": None,
+                    },
+                    status=200,
+                    extra_headers={"Idempotent-Replayed": "true"},
+                )
             payos_error: str | None = None
             if ctx.settings.payment_provider == "payos" and ctx.settings.payos_configured:
                 try:

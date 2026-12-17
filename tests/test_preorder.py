@@ -384,6 +384,8 @@ def run_all() -> None:
             if op == "INCR":
                 store[args[1]] = int(store.get(args[1], 0)) + 1
                 return store[args[1]]
+            if op == "GET":
+                return store.get(args[1])
             if op == "HSET":
                 store.setdefault(args[1], {})[args[2]] = args[3]
                 return 1
@@ -411,7 +413,12 @@ def run_all() -> None:
             if op == "LRANGE":
                 return store.get(args[1], [])[args[2] : args[3] + 1]
             if op == "EVAL":
-                _, _, _, orders_k, tr_k, pay_k, oc, tc, pc, now_i, cap_s, consumes_s, ojson = args
+                _, _, _, orders_k, tr_k, pay_k, idem_k, oc, tc, pc, now_i, cap_s, consumes_s, ojson, rhash = args
+                if idem_k and idem_k in store:
+                    saved_h, saved_c = store[idem_k].split("|", 1)
+                    if saved_h != rhash:
+                        return "ERR:IDEM_CONFLICT"
+                    return f"REPLAY:{saved_c}"
                 orders_h = store.setdefault(orders_k, {})
                 used = 0
                 for k, v in list(orders_h.items()):
@@ -426,14 +433,16 @@ def run_all() -> None:
                 orders_h[oc] = ojson
                 store.setdefault(tr_k, {})[tc] = oc
                 store.setdefault(pay_k, {})[pc] = oc
+                if idem_k:
+                    store[idem_k] = f"{rhash}|{oc}"
                 return "OK"
             raise AssertionError(f"Unhandled op: {op}")
 
         rdb._cmd = fake_cmd  # type: ignore[method-assign]
-        ro1 = rdb.create_order(
+        ro1, r_rep1 = rdb.create_order_with_idempotency(
             {
-                "product_id": "beta_single", "product_name": "Pre-order",
-                "topic_id": "tai-quan", "topic_name": "Tài Quan",
+                "product_id": "beta_single", "product_name": "1 mảng bạn chọn",
+                "topic_id": "tai-quan", "topic_name": "Tiền bạc & Công việc",
                 "subtotal_vnd": 100000, "discount_vnd": 0, "total_vnd": 100000,
                 "customer_name": "An", "customer_email": "an@example.com",
                 "gender": "Nam", "calendar_type": "solar", "birth_date": "1995-08-15",
@@ -441,7 +450,84 @@ def run_all() -> None:
             },
             transfer_prefix="TMD",
             reserve_minutes=15,
+            idempotency_key="redis-idem-001",
+            request_hash="hash-aaa",
         )
+        assert r_rep1 is False
+        ro1_replay, r_rep2 = rdb.create_order_with_idempotency(
+            {
+                "product_id": "beta_single", "product_name": "1 mảng bạn chọn",
+                "topic_id": "tai-quan", "topic_name": "Tiền bạc & Công việc",
+                "subtotal_vnd": 100000, "discount_vnd": 0, "total_vnd": 100000,
+                "customer_name": "An", "customer_email": "an@example.com",
+                "gender": "Nam", "calendar_type": "solar", "birth_date": "1995-08-15",
+                "birth_time": "Giờ Thìn (07:00 - 09:00)", "consumes_slot": True,
+            },
+            transfer_prefix="TMD",
+            reserve_minutes=15,
+            idempotency_key="redis-idem-001",
+            request_hash="hash-aaa",
+        )
+        assert r_rep2 is True and ro1_replay["order_code"] == ro1["order_code"]
+        assert rdb.get_public_stats()["slots_remaining"] == 1
+        try:
+            rdb.create_order_with_idempotency(
+                {"product_id": "beta_single", "product_name": "Other", "subtotal_vnd": 100000, "discount_vnd": 0, "total_vnd": 100000, "customer_name": "An", "customer_email": "an@example.com", "gender": "Nam", "calendar_type": "solar", "birth_date": "1995-08-15", "consumes_slot": True},
+                transfer_prefix="TMD",
+                reserve_minutes=15,
+                idempotency_key="redis-idem-001",
+                request_hash="hash-bbb",
+            )
+            raise AssertionError("Expected IDEMPOTENCY_KEY_REUSED on Redis")
+        except Exception as exc:
+            assert getattr(exc, "code", "") == "IDEMPOTENCY_KEY_REUSED"
+
+        # 13. SQLite HTTP Idempotency-Key tests (malformed 400, replay 200, conflict 422, concurrent last-slot race)
+        idem_ctx = _make_ctx(tmp / "idem", slots_total=1)
+        idem_body = {
+            "product_id": "beta_single",
+            "topic_id": "tai-quan",
+            "customer_name": "Trùng Đơn",
+            "customer_email": "dup@example.com",
+            "gender": "Nam",
+            "calendar_type": "solar",
+            "birth_date": "1995-08-15",
+            "birth_hour_slots": ["thin"],
+            "consent": True,
+        }
+        st, _, _ = _req(idem_ctx, "POST", "/api/orders", idem_body, {"Idempotency-Key": "bad"})
+        assert st == 400
+        st, _, _ = _req(idem_ctx, "POST", "/api/orders", idem_body, {"Idempotency-Key": "has spaces invalid"})
+        assert st == 400
+
+        race_out: list[tuple[int, str, str]] = []
+        race_lock = threading.Lock()
+
+        def idem_worker():
+            code, payload_res, r_obj = _req(idem_ctx, "POST", "/api/orders", idem_body, {"Idempotency-Key": "client-req-uuid-12345"})
+            with race_lock:
+                race_out.append((code, payload_res["order"]["order_code"], r_obj.extra_headers.get("Idempotent-Replayed", "")))
+
+        rthreads = [threading.Thread(target=idem_worker) for _ in range(5)]
+        for t in rthreads:
+            t.start()
+        for t in rthreads:
+            t.join()
+        codes = [x[0] for x in race_out]
+        assert codes.count(201) == 1 and codes.count(200) == 4, race_out
+        assert len({x[1] for x in race_out}) == 1, race_out
+        assert sum(1 for x in race_out if x[2] == "true") == 4, race_out
+        assert idem_ctx.db.get_public_stats()["slots_remaining"] == 0
+
+        # Same key, different payload -> 422 IDEMPOTENCY_KEY_REUSED
+        st, err_d, _ = _req(
+            idem_ctx,
+            "POST",
+            "/api/orders",
+            {**idem_body, "topic_id": "hon-nhan"},
+            {"Idempotency-Key": "client-req-uuid-12345"},
+        )
+        assert st == 422 and err_d["error"]["code"] == "IDEMPOTENCY_KEY_REUSED", (st, err_d)
         rdb.set_payos_details(ro1["order_code"], {"paymentLinkId": "pl1", "checkoutUrl": "https://pay.payos.vn/web/pl1", "bin": "970422"})
         assert rdb.get_order_by_payos_code(ro1["payos_order_code"])["payos_checkout_url"] == "https://pay.payos.vn/web/pl1"
         ro1_paid, is_new = rdb.mark_paid(ro1["order_code"], provider="payos", payment_ref="REF1", amount_vnd=100000)

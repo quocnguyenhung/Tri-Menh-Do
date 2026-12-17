@@ -155,6 +155,13 @@ class Database:
                 );
                 CREATE UNIQUE INDEX IF NOT EXISTS idx_waitlist_email_interest
                     ON waitlist(email, interest);
+
+                CREATE TABLE IF NOT EXISTS idempotency_keys (
+                    idem_key TEXT PRIMARY KEY,
+                    request_hash TEXT NOT NULL,
+                    order_code TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
                 """
             )
             # Lightweight migration for pre-existing local SQLite databases
@@ -304,13 +311,44 @@ class Database:
                 return order_code, transfer_code, payos_order_code
         raise DatabaseError("CODE_GEN_FAILED", "Không sinh được mã đơn duy nhất, vui lòng thử lại.", 500)
 
-    def create_order(self, payload: dict[str, Any], *, transfer_prefix: str, reserve_minutes: int) -> dict[str, Any]:
+    def create_order_with_idempotency(
+        self,
+        payload: dict[str, Any],
+        *,
+        transfer_prefix: str,
+        reserve_minutes: int,
+        idempotency_key: str | None = None,
+        request_hash: str | None = None,
+    ) -> tuple[dict[str, Any], bool]:
         with self._lock:
             conn = self._connect()
             try:
                 conn.execute("BEGIN IMMEDIATE")
                 now = utc_now()
                 self._expire_stale_tx(conn, now)
+
+                if idempotency_key:
+                    cutoff_iso = iso(now - timedelta(hours=24))
+                    conn.execute("DELETE FROM idempotency_keys WHERE created_at < ?", (cutoff_iso,))
+                    idem_row = conn.execute(
+                        "SELECT request_hash, order_code FROM idempotency_keys WHERE idem_key = ?",
+                        (idempotency_key,),
+                    ).fetchone()
+                    if idem_row:
+                        if idem_row["request_hash"] != (request_hash or ""):
+                            raise DatabaseError(
+                                "IDEMPOTENCY_KEY_REUSED",
+                                "Khóa Idempotency-Key đã được dùng cho một đơn hàng có nội dung khác.",
+                                422,
+                            )
+                        existing = conn.execute(
+                            "SELECT * FROM orders WHERE order_code = ?",
+                            (idem_row["order_code"],),
+                        ).fetchone()
+                        if existing:
+                            conn.execute("COMMIT")
+                            return self._row_to_dict(existing), True
+
                 if payload.get("consumes_slot", True):
                     stats = self._stats_tx(conn, now)
                     if stats["slots_remaining"] <= 0:
@@ -373,15 +411,28 @@ class Database:
                         now_iso,
                     ),
                 )
+                if idempotency_key:
+                    conn.execute(
+                        "INSERT INTO idempotency_keys (idem_key, request_hash, order_code, created_at) VALUES (?, ?, ?, ?)",
+                        (idempotency_key, request_hash or "", order_code, now_iso),
+                    )
                 row = conn.execute("SELECT * FROM orders WHERE order_code = ?", (order_code,)).fetchone()
                 conn.execute("COMMIT")
-                return self._row_to_dict(row)
+                return self._row_to_dict(row), False
             except Exception:
                 if conn.in_transaction:
                     conn.execute("ROLLBACK")
                 raise
             finally:
                 conn.close()
+
+    def create_order(self, payload: dict[str, Any], *, transfer_prefix: str, reserve_minutes: int) -> dict[str, Any]:
+        order, _ = self.create_order_with_idempotency(
+            payload,
+            transfer_prefix=transfer_prefix,
+            reserve_minutes=reserve_minutes,
+        )
+        return order
 
     def _row_to_dict(self, row: sqlite3.Row | None) -> dict[str, Any] | None:
         if row is None:
