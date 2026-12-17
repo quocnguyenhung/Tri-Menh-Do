@@ -83,7 +83,7 @@ def _base_layout(brand_name: str, eyebrow: str, title: str, lead: str, body_html
 
 
 def _order_summary_table(order: dict[str, Any]) -> str:
-    topic_label = order.get("topic_name") or "Trọn cả 4 mảng"
+    topic_label = order.get("topic_name") or "Trọn cả 4 chủ đề"
     if order.get("second_topic_name"):
         topic_label = f"{topic_label} + {order['second_topic_name']}"
 
@@ -161,7 +161,7 @@ def render_payment_confirmed_email(order: dict[str, Any], settings: Settings) ->
     sla = campaign.get("delivery_sla", "24 - 72 giờ kể từ khi xác nhận thanh toán")
     voucher = campaign.get(
         "voucher_reward",
-        "Gửi nhận xét ngắn sau khi đọc bài để nhận mã giảm 100.000đ khi muốn mở thêm cả 4 mảng.",
+        "Gửi nhận xét ngắn sau khi đọc bài để nhận mã giảm 100.000đ khi nâng cấp lên trọn 4 chủ đề.",
     )
     lookup_url = f"{settings.public_base_url}/#lookup"
 
@@ -172,7 +172,7 @@ def render_payment_confirmed_email(order: dict[str, Any], settings: Settings) ->
     )
     if order.get("rectification_info"):
         r = order["rectification_info"]
-        lead += " Chúng tôi cũng đã nhận đủ các mốc quá khứ để đối chiếu chốt đúng giờ sinh trước khi xuất bài trọn 4 mảng."
+        lead += " Chúng tôi cũng đã nhận đủ các mốc quá khứ để đối chiếu chốt đúng giờ sinh trước khi xuất bài trọn 4 chủ đề."
         extra_rect = (
             f'<div style="border:1px solid #E5E5EA;border-radius:14px;padding:16px 20px;margin-bottom:20px;font-size:13px;line-height:1.6;color:#1D1D1F;">'
             f'<div style="font-size:11.5px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6E6E73;margin-bottom:8px;">Mốc đối chiếu tìm giờ sinh đã gửi</div>'
@@ -249,7 +249,7 @@ def render_reservation_email(order: dict[str, Any], settings: Settings) -> tuple
     )
     if order.get("rectification_info"):
         r = order["rectification_info"]
-        lead += " Chúng tôi cũng đã nhận đủ các mốc quá khứ để đối chiếu chốt đúng giờ sinh trước khi xuất bài trọn 4 mảng."
+        lead += " Chúng tôi cũng đã nhận đủ các mốc quá khứ để đối chiếu chốt đúng giờ sinh trước khi xuất bài trọn 4 chủ đề."
         extra_rect = (
             f'<div style="border:1px solid #E5E5EA;border-radius:14px;padding:16px 20px;margin-bottom:20px;font-size:13px;line-height:1.6;color:#1D1D1F;">'
             f'<div style="font-size:11.5px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6E6E73;margin-bottom:8px;">Mốc đối chiếu tìm giờ sinh đã gửi</div>'
@@ -309,7 +309,7 @@ def render_waitlist_email(entry: dict[str, Any], settings: Settings) -> tuple[st
     )
     body = """
     <p style="margin:0;font-size:14px;line-height:1.65;color:#1D1D1F;">
-      Ngay khi có suất trống hoặc đợt mở bán tiếp theo (bao gồm gói Dò lại giờ sinh + Trọn 4 mảng),
+      Ngay khi có suất trống hoặc đợt mở bán tiếp theo (bao gồm gói Dò lại giờ sinh + Trọn 4 chủ đề),
       chúng tôi sẽ gửi thông báo sớm cho bạn trước khi công bố rộng rãi.
     </p>
     """

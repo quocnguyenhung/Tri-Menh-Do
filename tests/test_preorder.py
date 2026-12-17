@@ -441,7 +441,7 @@ def run_all() -> None:
         rdb._cmd = fake_cmd  # type: ignore[method-assign]
         ro1, r_rep1 = rdb.create_order_with_idempotency(
             {
-                "product_id": "beta_single", "product_name": "1 mảng bạn chọn",
+                "product_id": "beta_single", "product_name": "1 chủ đề bạn chọn",
                 "topic_id": "tai-quan", "topic_name": "Tiền bạc & Công việc",
                 "subtotal_vnd": 100000, "discount_vnd": 0, "total_vnd": 100000,
                 "customer_name": "An", "customer_email": "an@example.com",
@@ -456,7 +456,7 @@ def run_all() -> None:
         assert r_rep1 is False
         ro1_replay, r_rep2 = rdb.create_order_with_idempotency(
             {
-                "product_id": "beta_single", "product_name": "1 mảng bạn chọn",
+                "product_id": "beta_single", "product_name": "1 chủ đề bạn chọn",
                 "topic_id": "tai-quan", "topic_name": "Tiền bạc & Công việc",
                 "subtotal_vnd": 100000, "discount_vnd": 0, "total_vnd": 100000,
                 "customer_name": "An", "customer_email": "an@example.com",

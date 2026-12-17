@@ -7,7 +7,7 @@
       "enabled": true,
       "consumes_slot": true,
       "requires_topic": true,
-      "name": "1 mảng bạn chọn",
+      "name": "1 chủ đề bạn chọn",
       "eyebrow": "Mở đầu 11 suất",
       "tagline": "Trả lời dứt khoát đúng chuyện bạn đang kẹt nhất lúc này.",
       "original_price": 150000,
@@ -20,9 +20,9 @@
         "Chọn 1: Tiền bạc, Tình yêu, Gia đình hoặc 5 năm tới",
         "Nói thẳng điều đang cản bạn và hướng nên đi tiếp",
         "Gửi riêng qua email trong 24 - 72 giờ",
-        "Tặng mã giảm 100k khi muốn mở thêm cả 4 mảng"
+        "Tặng mã giảm 100k khi nâng cấp lên trọn 4 chủ đề"
       ],
-      "cta_label": "Mở 1 mảng - 100.000đ"
+      "cta_label": "Mở 1 chủ đề - 100.000đ"
     },
     {
       "id": "beta_full",
@@ -30,7 +30,7 @@
       "enabled": true,
       "consumes_slot": true,
       "requires_topic": false,
-      "name": "Trọn cả 4 mảng",
+      "name": "Trọn cả 4 chủ đề",
       "eyebrow": "Đáng tiền nhất",
       "tagline": "Nhìn hết từ tiền bạc, tình duyên đến gia đình và 5 năm sắp tới.",
       "original_price": 600000,
@@ -41,7 +41,7 @@
       "dark_card": true,
       "plugin_topic_mode": "full",
       "features": [
-        "Đủ cả 4 mảng: Tiền bạc, Tình yêu, Gia đình & 5 năm tới",
+        "Đủ cả 4 chủ đề: Tiền bạc, Tình yêu, Gia đình & 5 năm tới",
         "Chỉ rõ năm nào thuận tiến, năm nào cần giữ an toàn",
         "Thêm gợi ý ngành hợp, thế mạnh ẩn và sức khỏe cần giữ",
         "Ưu tiên trả bài sớm trong 24 - 48 giờ"
@@ -54,9 +54,9 @@
       "enabled": true,
       "consumes_slot": true,
       "requires_topic": false,
-      "name": "Dò lại giờ sinh + Trọn 4 mảng",
+      "name": "Dò lại giờ sinh + Trọn 4 chủ đề",
       "eyebrow": "Khi không nhớ rõ giờ sinh",
-      "tagline": "Đối chiếu 2 - 3 khung giờ liên tiếp bằng các mốc quá khứ để chốt đúng giờ, sau đó đọc trọn cả 4 mảng.",
+      "tagline": "Đối chiếu 2 - 3 khung giờ liên tiếp bằng các mốc quá khứ để chốt đúng giờ, sau đó đọc trọn cả 4 chủ đề.",
       "original_price": 1200000,
       "price": 1000000,
       "badge": "Giảm 200k",
@@ -64,7 +64,7 @@
       "features": [
         "Đối chiếu 2 - 3 khung giờ liên tiếp qua sự kiện đã xảy ra",
         "Báo rõ lý do chốt giờ sinh trước khi xuất bài",
-        "Gồm trọn gói 4 mảng"
+        "Gồm trọn gói 4 chủ đề"
       ],
       "cta_label": "Chọn gói dò giờ sinh →"
     }
@@ -74,7 +74,7 @@
       "id": "addon_fifth_pillar",
       "enabled": true,
       "name": "Xem thêm cho 1 bé",
-      "description": "Nhập năm sinh của bé để xem tính cách, cách học và độ hợp với cha/mẹ.",
+      "description": "Nhập năm sinh của bé để xem duyên phận, điểm tương hợp và lưu ý khi đồng hành cùng con.",
       "original_price": 99000,
       "price": 79000,
       "requires_field": "child_birth_year",
@@ -84,12 +84,12 @@
       "id": "addon_second_topic",
       "enabled": true,
       "applies_to": ["beta_single"],
-      "name": "Thêm 1 mảng nữa",
+      "name": "Thêm 1 chủ đề nữa",
       "description": "Chỉ +79.000đ (rẻ hơn 21.000đ so với đặt riêng 2 lần).",
       "original_price": 150000,
       "price": 79000,
       "requires_field": "second_topic",
-      "field_label": "Chọn mảng thứ 2"
+      "field_label": "Chọn chủ đề thứ 2"
     }
   ]
 }

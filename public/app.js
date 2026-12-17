@@ -468,7 +468,7 @@ function syncStepPricingUI() {
   $('co-total-display').textContent = text;
   $('step2-total-display').textContent = fmtVnd(total);
   $('step3-total-display').textContent = fmtVnd(total);
-  $('step2-price-label').textContent = state.unsureBirthTime ? 'Dò lại giờ sinh + Trọn 4 mảng' : 'Tổng cộng';
+  $('step2-price-label').textContent = state.unsureBirthTime ? 'Dò lại giờ sinh + Trọn 4 chủ đề' : 'Tổng cộng';
   $('rectify-auto-notice').hidden = !state.unsureBirthTime;
   if (!$('step-2').hidden) {
     $('checkout-step-label').textContent = state.unsureBirthTime
@@ -700,7 +700,7 @@ function renderPaymentStep(order) {
     $('success-summary').innerHTML = `
       <div class="lookup-result-row"><span>Mã đơn</span><strong>${esc(order.order_code)}</strong></div>
       <div class="lookup-result-row"><span>Gói</span><strong>${esc(order.product_name)}</strong></div>
-      <div class="lookup-result-row"><span>Mảng đã chọn</span><strong>${esc(order.topic_name || 'Trọn cả 4 mảng')}</strong></div>
+      <div class="lookup-result-row"><span>Chủ đề đã chọn</span><strong>${esc(order.topic_name || 'Trọn cả 4 chủ đề')}</strong></div>
       <div class="lookup-result-row"><span>Giờ sinh</span><strong>${esc(order.birth_time || '-')}</strong></div>
       <div class="lookup-result-row"><span>Số tiền</span><strong>${esc(fmtVnd(order.total_vnd))}</strong></div>
       <div class="lookup-result-row"><span>Trạng thái</span><strong>${esc(STATUS_LABEL[order.status] || order.status)}</strong></div>
@@ -1041,7 +1041,7 @@ function bindEvents() {
     renderHourPicker();
     syncStepPricingUI();
     if (state.unsureBirthTime) {
-      showToast('Đã chuyển sang gói Dò lại giờ sinh + Trọn 4 mảng (1.000.000đ).');
+      showToast('Đã chuyển sang gói Dò lại giờ sinh + Trọn 4 chủ đề (1.000.000đ).');
     }
   });
 

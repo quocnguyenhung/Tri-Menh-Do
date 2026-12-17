@@ -2,7 +2,7 @@
   "brand": {
     "name": "Tri Mệnh Đồ",
     "short_mark": "TMD",
-    "tagline": "Đừng đoán nữa. Xem trước 5 năm của bạn.",
+    "tagline": "Hiểu rõ vận mình. Trước khi quyết định lớn.",
     "support_email": "trimenhdo@gmail.com",
     "zalo_label": "Zalo hỗ trợ",
     "footer_note": "Tri Mệnh Đồ - Thông tin ngày giờ sinh của bạn được giữ kín tuyệt đối, chỉ dùng để lập bản đọc riêng gửi về email của bạn."
@@ -10,12 +10,12 @@
   "campaign": {
     "badge": "Đợt mở đầu - Chỉ 11 suất",
     "title": "Tri Mệnh Đồ",
-    "subtitle": "Từ ngày giờ sinh của riêng bạn, chúng tôi đọc thẳng chuyện tiền bạc, tình yêu và những năm sắp đổi chiều. Không nói nước đôi.",
+    "subtitle": "Đọc thẳng tiền bạc, tình yêu, gia đình và vận hạn từ ngày giờ sinh. Không nói nước đôi.",
     "slots_total": 11,
     "deadline_iso": "2026-12-24T23:59:59+07:00",
     "reserve_minutes": 15,
     "delivery_sla": "24 - 72 giờ kể từ khi xác nhận thanh toán",
-    "voucher_reward": "Gửi nhận xét ngắn sau khi đọc bài để nhận mã giảm 100.000đ khi muốn mở thêm cả 4 mảng."
+    "voucher_reward": "Gửi nhận xét ngắn sau khi đọc bài để nhận mã giảm 100.000đ khi nâng cấp lên trọn 4 chủ đề."
   },
   "hour_slots": [
     { "id": "ty",   "index": 0,  "name": "Giờ Tý",   "range": "23:00 - 01:00" },
@@ -81,11 +81,11 @@
     },
     {
       "q": "Không nhớ rõ giờ sinh thì sao?",
-      "a": "Bạn chọn 2 - 3 khung giờ liên tiếp đang phân vân rồi trả lời vài mốc lớn đã qua (hôn nhân, ngành học, gia đình, năm biến cố). Gói Dò lại giờ sinh + Trọn 4 mảng là 1.000.000đ, chốt đúng giờ rồi mới luận."
+      "a": "Bạn chọn 2 - 3 khung giờ liên tiếp đang phân vân rồi trả lời vài mốc lớn đã qua (hôn nhân, ngành học, gia đình, năm biến cố). Gói Dò lại giờ sinh + Trọn 4 chủ đề là 1.000.000đ, chốt đúng giờ rồi mới luận."
     },
     {
       "q": "Thanh toán xong bao lâu tôi nhận được bài?",
-      "a": "Tiền vừa vào là có email biên lai gửi về ngay. Bản đọc hoàn chỉnh được gửi lại đúng email đó trong 24 - 72 giờ (gói Trọn 4 mảng ưu tiên 24 - 48 giờ)."
+      "a": "Tiền vừa vào là có email biên lai gửi về ngay. Bản đọc hoàn chỉnh được gửi lại đúng email đó trong 24 - 72 giờ (gói Trọn 4 chủ đề ưu tiên 24 - 48 giờ)."
     },
     {
       "q": "Ngày giờ sinh của tôi có bị lộ không?",
