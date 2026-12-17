@@ -170,8 +170,24 @@ def render_payment_confirmed_email(order: dict[str, Any], settings: Settings) ->
         f"Chào <strong>{_esc(order['customer_name'])}</strong>, chúng tôi đã nhận được thanh toán của bạn "
         f"vào lúc <strong>{_esc(_fmt_dt(order.get('paid_at')))}</strong>. Suất Beta của bạn đã được khóa chính thức."
     )
+    if order.get("rectification_info"):
+        r = order["rectification_info"]
+        lead += " Chúng tôi cũng đã nhận đủ các mốc quá khứ để đối chiếu xác lập đúng giờ sinh trước khi xuất bài Toàn Mệnh."
+        extra_rect = (
+            f'<div style="border:1px solid #E5E5EA;border-radius:14px;padding:16px 20px;margin-bottom:20px;font-size:13px;line-height:1.6;color:#1D1D1F;">'
+            f'<div style="font-size:11.5px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6E6E73;margin-bottom:8px;">Mốc đối chiếu tìm giờ sinh đã gửi</div>'
+            f'<div><strong>Hôn nhân:</strong> {_esc(r.get("marital_status"))}{" - " + _esc(r.get("marital_detail")) if r.get("marital_detail") else ""}</div>'
+            f'<div><strong>Học vấn / Ngành:</strong> {_esc(r.get("education"))}</div>'
+            f'<div><strong>Gia đình:</strong> {_esc(r.get("family_events"))}</div>'
+            f'<div><strong>Biến cố chính:</strong> {_esc(r.get("major_events"))}</div>'
+            f'</div>'
+        )
+    else:
+        extra_rect = ""
+
     body = f"""
     {_order_summary_table(order)}
+    {extra_rect}
     <div style="border:1px solid #E5E5EA;border-radius:14px;padding:18px 20px;margin-bottom:22px;">
       <div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6E6E73;margin-bottom:8px;">
         Các bước tiếp theo
@@ -231,8 +247,24 @@ def render_reservation_email(order: dict[str, Any], settings: Settings) -> tuple
         f"Chào <strong>{_esc(order['customer_name'])}</strong>, 1 suất Pre-order đang được giữ tạm cho bạn đến "
         f"<strong>{_esc(_fmt_dt(order.get('reserved_until')))}</strong>."
     )
+    if order.get("rectification_info"):
+        r = order["rectification_info"]
+        lead += " Chúng tôi cũng đã nhận đủ các mốc quá khứ để đối chiếu xác lập đúng giờ sinh trước khi xuất bài Toàn Mệnh."
+        extra_rect = (
+            f'<div style="border:1px solid #E5E5EA;border-radius:14px;padding:16px 20px;margin-bottom:20px;font-size:13px;line-height:1.6;color:#1D1D1F;">'
+            f'<div style="font-size:11.5px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6E6E73;margin-bottom:8px;">Mốc đối chiếu tìm giờ sinh đã gửi</div>'
+            f'<div><strong>Hôn nhân:</strong> {_esc(r.get("marital_status"))}{" - " + _esc(r.get("marital_detail")) if r.get("marital_detail") else ""}</div>'
+            f'<div><strong>Học vấn / Ngành:</strong> {_esc(r.get("education"))}</div>'
+            f'<div><strong>Gia đình:</strong> {_esc(r.get("family_events"))}</div>'
+            f'<div><strong>Biến cố chính:</strong> {_esc(r.get("major_events"))}</div>'
+            f'</div>'
+        )
+    else:
+        extra_rect = ""
+
     body = f"""
     {_order_summary_table(order)}
+    {extra_rect}
     {payos_btn}
     <div style="border:1px solid #000000;border-radius:14px;padding:18px 20px;margin-bottom:22px;">
       <div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6E6E73;margin-bottom:8px;">
@@ -461,12 +493,34 @@ class Mailer:
             f'<div><strong>Nguồn:</strong> {_esc(order.get("referral_source") or "Không ghi")}</div>'
             f'</div>'
         )
+        rect_html = ""
+        rect_txt = ""
+        if order.get("rectification_info"):
+            r = order["rectification_info"]
+            rect_html = (
+                f'<div style="border:1px solid #000000;border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:13px;line-height:1.65;color:#1D1D1F;">'
+                f'<div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6E6E73;margin-bottom:6px;">Dữ liệu Tìm giờ sinh (bắt buộc)</div>'
+                f'<div><strong>Hôn nhân:</strong> {_esc(r.get("marital_status"))}{" - " + _esc(r.get("marital_detail")) if r.get("marital_detail") else ""}</div>'
+                f'<div><strong>Ngành học / Bằng cấp:</strong> {_esc(r.get("education"))}</div>'
+                f'<div><strong>Gia đình / Con cái:</strong> {_esc(r.get("family_events"))}</div>'
+                f'<div><strong>Các năm biến cố lớn:</strong> {_esc(r.get("major_events"))}</div>'
+                f'<div><strong>Ngoại hình / Tính cách:</strong> {_esc(r.get("traits_note") or "Không ghi")}</div>'
+                f'</div>'
+            )
+            rect_txt = (
+                f"--- DU LIEU TIM GIO SINH ---\n"
+                f"Hon nhan: {r.get('marital_status')} {r.get('marital_detail') or ''}\n"
+                f"Hoc van: {r.get('education')}\n"
+                f"Gia dinh: {r.get('family_events')}\n"
+                f"Bien co: {r.get('major_events')}\n"
+                f"Dac diem: {r.get('traits_note') or '-'}\n"
+            )
         html_body = _base_layout(
             brand_name,
             "Thông báo quản trị",
             label,
             f"Hệ thống vừa ghi nhận đơn <strong>{_esc(order['order_code'])}</strong> từ <strong>{_esc(order['customer_name'])}</strong>.",
-            extra + _order_summary_table(order),
+            extra + rect_html + _order_summary_table(order),
             "Email thông báo nội bộ tự động từ hệ thống Tri Mệnh Đồ.",
         )
         text_body = (
@@ -475,6 +529,7 @@ class Mailer:
             f"Gói: {order['product_name']} | Số tiền: {fmt_vnd(order['total_vnd'])}\n"
             f"Ngày giờ sinh: {order['gender']} {order['birth_date']} ({order['calendar_type']}) {order.get('birth_time') or '-'}\n"
             f"Câu hỏi: {order.get('main_question') or '-'}\n"
+            f"{rect_txt}"
         )
         self.send(
             to_email=self.settings.admin_notify_email,

@@ -96,6 +96,7 @@ def _serialize_public_order(order: dict[str, Any], settings: Settings, *, includ
         "birth_time": order.get("birth_time"),
         "birth_place": order.get("birth_place"),
         "unsure_birth_time": order.get("unsure_birth_time", False),
+        "rectification_info": order.get("rectification_info"),
         "child_birth_year": order.get("child_birth_year"),
         "payment_provider": order.get("payment_provider"),
         "payos_order_code": order.get("payos_order_code"),
@@ -181,8 +182,43 @@ def _validate_and_format_hour_slots(
     return f"Phân vân {len(parts)} khung: " + " -> ".join(parts)
 
 
-def _compute_order_pricing(body: dict[str, Any], ctx: AppContext) -> dict[str, Any]:
-    product_id = str(body.get("product_id") or "").strip()
+def _validate_rectification_info(raw: Any, required: bool) -> dict[str, str] | None:
+    if not required:
+        return None
+    if not isinstance(raw, dict):
+        raise DatabaseError(
+            "RECTIFICATION_REQUIRED",
+            "Vui lòng điền đầy đủ thông tin các mốc quá khứ để đối chiếu tìm giờ sinh.",
+            400,
+        )
+    marital_status = str(raw.get("marital_status") or "").strip()[:120]
+    marital_detail = str(raw.get("marital_detail") or "").strip()[:300]
+    education = str(raw.get("education") or "").strip()[:300]
+    family_events = str(raw.get("family_events") or "").strip()[:600]
+    major_events = str(raw.get("major_events") or "").strip()[:800]
+    traits_note = str(raw.get("traits_note") or "").strip()[:400]
+
+    if not marital_status:
+        raise DatabaseError("RECTIFICATION_REQUIRED", "Vui lòng chọn tình trạng hôn nhân.", 400)
+    if len(education) < 2:
+        raise DatabaseError("RECTIFICATION_REQUIRED", "Vui lòng nhập ngành học hoặc bằng cấp cao nhất.", 400)
+    if len(family_events) < 4:
+        raise DatabaseError("RECTIFICATION_REQUIRED", "Vui lòng chia sẻ ngắn tình trạng cha mẹ / gia đình / con cái.", 400)
+    if len(major_events) < 8:
+        raise DatabaseError("RECTIFICATION_REQUIRED", "Vui lòng nêu ít nhất 2 mốc biến cố quá khứ (năm đổi việc, tài chính, bệnh/tai nạn...).", 400)
+
+    return {
+        "marital_status": marital_status,
+        "marital_detail": marital_detail,
+        "education": education,
+        "family_events": family_events,
+        "major_events": major_events,
+        "traits_note": traits_note,
+    }
+
+
+def _compute_order_pricing(body: dict[str, Any], ctx: AppContext, *, force_rectify: bool = False) -> dict[str, Any]:
+    product_id = "rectify_hour" if force_rectify else str(body.get("product_id") or "").strip()
     product = ctx.settings.get_product(product_id)
     if not product or not product.get("enabled", False):
         raise DatabaseError("INVALID_PRODUCT", "Gói bạn chọn hiện chưa mở bán.", 400)
@@ -336,7 +372,9 @@ def handle_request(
                     409,
                 )
             body = _parse_json_body(raw_body)
-            pricing = _compute_order_pricing(body, ctx)
+            raw_product_id = str(body.get("product_id") or "").strip()
+            unsure_time = bool(body.get("unsure_birth_time", False)) or raw_product_id == "rectify_hour"
+            pricing = _compute_order_pricing(body, ctx, force_rectify=unsure_time)
 
             name = str(body.get("customer_name") or "").strip()
             email = str(body.get("customer_email") or "").strip().lower()
@@ -345,8 +383,8 @@ def handle_request(
             cal_type = str(body.get("calendar_type") or "solar").strip().lower()
             birth_date = str(body.get("birth_date") or "").strip()
             birth_place = str(body.get("birth_place") or "").strip() or None
-            unsure_time = bool(body.get("unsure_birth_time", False))
             birth_time = _validate_and_format_hour_slots(body.get("birth_hour_slots"), unsure_time, ctx)
+            rectification_info = _validate_rectification_info(body.get("rectification_info"), unsure_time)
             main_question = str(body.get("main_question") or "").strip()[:1000] or None
             referral = str(body.get("referral_source") or "").strip()[:120] or None
             consent = bool(body.get("consent", False))
@@ -375,6 +413,7 @@ def handle_request(
                 "birth_time": birth_time,
                 "birth_place": birth_place,
                 "unsure_birth_time": unsure_time,
+                "rectification_info": rectification_info,
                 "main_question": main_question,
                 "referral_source": referral,
             }
@@ -794,6 +833,7 @@ def handle_request(
                         "birth_date",
                         "birth_time",
                         "unsure_birth_time",
+                        "rectification_info",
                         "birth_place",
                         "child_birth_year",
                         "main_question",
@@ -819,6 +859,7 @@ def handle_request(
                         "birth_date",
                         "birth_time",
                         "unsure_birth_time",
+                        "rectification_info",
                         "birth_place",
                         "child_birth_year",
                         "main_question",

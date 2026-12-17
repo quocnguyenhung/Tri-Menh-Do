@@ -368,7 +368,7 @@
 
       <!-- STEP 1: Package / Topic / Add-ons -->
       <div class="checkout-step" id="step-1">
-        <div class="modal-body">
+        <div class="modal-body modal-body-roomy">
           <div class="form-section">
             <label class="form-label">Chọn gói</label>
             <div class="segmented-cards" id="co-product-options"></div>
@@ -490,8 +490,12 @@
             </div>
             <label class="checkbox-inline unsure-toggle">
               <input type="checkbox" id="co-unsure-time" />
-              <span>Không rõ giờ sinh chính xác (cho phép chọn 2 - 3 khung liên tiếp đang phân vân)</span>
+              <span>Không rõ giờ sinh chính xác (tự động chuyển sang gói Tìm giờ sinh + Toàn Mệnh: <strong>1.000.000đ</strong>)</span>
             </label>
+            <div class="rectify-notice" id="rectify-auto-notice" hidden>
+              <strong>Đã bật chế độ Tìm giờ sinh + Toàn Mệnh (1.000.000đ)</strong>
+              <span>Bạn chọn 2 - 3 khung giờ liên tiếp đang phân vân bên dưới. Bước tiếp theo sẽ yêu cầu điền các mốc quá khứ để đối chiếu chính xác giờ sinh (khuyến nghị từ 25 tuổi trở lên).</span>
+            </div>
             <div class="hour-grid" id="hour-grid" role="group" aria-label="12 khung giờ sinh"></div>
             <p class="hour-hint" id="hour-selection-hint">
               Chọn đúng 1 khung giờ theo giấy khai sinh hoặc ký ức gia đình.
@@ -527,12 +531,72 @@
 
         <div class="summary-bar">
           <button class="btn btn-outline" type="button" id="co-back-step-1">← Quay lại</button>
-          <button class="btn btn-primary" type="submit" id="co-submit-order">Giữ suất &amp; tạo mã QR</button>
+          <div class="summary-right">
+            <div class="summary-inline-price">
+              <span class="summary-caption" id="step2-price-label">Tổng thanh toán</span>
+              <strong id="step2-total-display">100.000đ</strong>
+            </div>
+            <button class="btn btn-primary" type="submit" id="co-submit-order">Giữ suất &amp; tạo mã QR</button>
+          </div>
         </div>
       </form>
 
-      <!-- STEP 3: Payment VietQR PayOS & Clean Customer Success View (NO admin/test links!) -->
-      <div class="checkout-step" id="step-3" hidden>
+      <!-- STEP 3 (Conditional): Mandatory Past-Event Rectification Form -->
+      <form class="checkout-step" id="step-rectify" hidden novalidate>
+        <div class="modal-body" id="step-rectify-body">
+          <div class="rectify-intro">
+            <strong>Khai mốc quá khứ để đối chiếu giờ sinh (bắt buộc)</strong>
+            <p>Dữ liệu này giúp chúng tôi kiểm chứng 2 - 3 khung giờ bạn đang phân vân trước khi xuất bài Toàn Mệnh. Mọi thông tin được giữ kín tuyệt đối.</p>
+          </div>
+
+          <div class="field">
+            <label>Tình trạng hôn nhân *</label>
+            <div class="marital-grid" role="radiogroup" aria-label="Tình trạng hôn nhân">
+              <button type="button" class="marital-pill is-selected" data-marital="Độc thân">Độc thân</button>
+              <button type="button" class="marital-pill" data-marital="Đang yêu">Đang yêu</button>
+              <button type="button" class="marital-pill" data-marital="Đã kết hôn">Đã kết hôn</button>
+              <button type="button" class="marital-pill" data-marital="Đã ly hôn">Đã ly hôn</button>
+            </div>
+            <input type="text" id="rec-marital-detail" style="margin-top:8px" placeholder="Năm kết hôn / ly hôn hoặc ghi chú thêm (tùy chọn)" />
+          </div>
+
+          <div class="field">
+            <label for="rec-education">Ngành học / Bằng cấp cao nhất *</label>
+            <input type="text" id="rec-education" placeholder="Ví dụ: Cử nhân CNTT, Kinh tế, Luật, Y dược, Văn chương..." required />
+          </div>
+
+          <div class="field">
+            <label for="rec-family">Tình trạng cha mẹ, gia đình &amp; con cái *</label>
+            <textarea id="rec-family" rows="2" placeholder="Ví dụ: Cha mẹ còn khỏe (hoặc ly dị/mất năm...), con thứ mấy, có con trai/gái năm nào nếu có..." required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="rec-events">2 - 3 năm biến cố lớn trong quá khứ *</label>
+            <textarea id="rec-events" rows="3" placeholder="Ví dụ: 2019 đổi việc/chuyển tỉnh, 2022 thất thoát tài chính, 2020 phẫu thuật hoặc tai nạn ở chân/lưng/tay/đầu..." required></textarea>
+          </div>
+
+          <div class="field" style="margin-bottom:0">
+            <label for="rec-traits">Ngoại hình / Tính cách nổi bật (tùy chọn)</label>
+            <input type="text" id="rec-traits" placeholder="Ví dụ: Nóng tính/trầm lặng, giọng nói đặc trưng, vết sẹo cũ..." />
+          </div>
+
+          <p class="inline-feedback is-error" id="co-rectify-error" hidden></p>
+        </div>
+
+        <div class="summary-bar">
+          <button class="btn btn-outline" type="button" id="co-back-step-2">← Quay lại</button>
+          <div class="summary-right">
+            <div class="summary-inline-price">
+              <span class="summary-caption">Tìm giờ sinh + Toàn Mệnh</span>
+              <strong id="step3-total-display">1.000.000đ</strong>
+            </div>
+            <button class="btn btn-primary" type="submit" id="co-submit-rectify">Xác nhận &amp; tạo mã QR</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- PAYMENT STEP: Clean 2-button PayOS layout -->
+      <div class="checkout-step" id="step-pay" hidden>
         <div class="modal-body">
           <div id="pay-pending-view">
             <div class="hold-banner">
@@ -580,10 +644,13 @@
             </p>
 
             <div class="pay-actions">
-              <a class="btn btn-primary" id="btn-open-payos" href="#" target="_blank" rel="noopener" hidden>Mở trang thanh toán PayOS →</a>
-              <button class="btn btn-outline" type="button" id="btn-sync-payos" hidden>Kiểm tra thanh toán ngay</button>
+              <a class="btn btn-primary" id="btn-open-payos" href="#" target="_blank" rel="noopener" hidden>Mở PayOS thanh toán →</a>
+              <button class="btn btn-outline" type="button" id="btn-sync-payos" hidden>Kiểm tra thanh toán</button>
               <button class="btn btn-primary" type="button" id="btn-confirm-transfer">Tôi đã chuyển khoản</button>
             </div>
+            <p class="pay-helper-note" id="pay-helper-note" hidden>
+              Trên điện thoại, bấm <strong>Mở PayOS thanh toán</strong> để chuyển thẳng sang app ngân hàng. Hệ thống tự xác nhận sau khi tiền vào.
+            </p>
           </div>
 
           <div id="pay-success-view" class="success-view" hidden>

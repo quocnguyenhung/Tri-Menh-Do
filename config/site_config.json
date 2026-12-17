@@ -85,7 +85,7 @@
     },
     {
       "q": "Tôi không nhớ chính xác giờ sinh thì chọn thế nào?",
-      "a": "Khi chọn \"Không rõ giờ sinh chính xác\", bạn có thể tick 2 đến 3 khung giờ liên tiếp mà mình đang phân vân (ví dụ: Thìn - Tỵ - Ngọ, hoặc Hợi - Tý - Sửu). Chúng tôi sẽ chủ động đối chiếu và trao đổi cùng bạn trước khi chốt bài luận, tuyệt đối không xuất bài sai giờ."
+      "a": "Khi chọn \"Không rõ giờ sinh chính xác\", bạn tick 2 đến 3 khung giờ liên tiếp đang phân vân (ví dụ: Thìn - Tỵ - Ngọ, hoặc Hợi - Tý - Sửu). Hệ thống tự chuyển sang gói Tìm giờ sinh + Toàn Mệnh (1.000.000đ) và mở bước khai bắt buộc các mốc quá khứ (hôn nhân, ngành học, gia đình, năm biến cố) để đối chiếu xác lập đúng giờ sinh trước khi xuất bài."
     },
     {
       "q": "Thanh toán qua PayOS xong tôi nhận xác nhận ngay không?",

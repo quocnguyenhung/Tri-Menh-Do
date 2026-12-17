@@ -254,6 +254,7 @@ class UpstashRedisDatabase:
                 "birth_time": payload.get("birth_time"),
                 "birth_place": payload.get("birth_place"),
                 "unsure_birth_time": bool(payload.get("unsure_birth_time")),
+                "rectification_info": payload.get("rectification_info"),
                 "child_birth_year": payload.get("child_birth_year"),
                 "main_question": payload.get("main_question"),
                 "referral_source": payload.get("referral_source"),

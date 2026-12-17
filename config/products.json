@@ -50,23 +50,23 @@
     },
     {
       "id": "rectify_hour",
-      "kind": "upcoming",
-      "enabled": false,
-      "consumes_slot": false,
+      "kind": "addon_bundle",
+      "enabled": true,
+      "consumes_slot": true,
       "requires_topic": false,
-      "name": "Định giờ sinh + Toàn Mệnh",
-      "eyebrow": "Sắp mở",
-      "tagline": "Đối chiếu biến cố quá khứ qua nhiều khung giờ để xác lập giờ sinh chuẩn rồi luận Full.",
+      "name": "Tìm giờ sinh + Toàn Mệnh",
+      "eyebrow": "Khi không rõ giờ sinh",
+      "tagline": "Chọn 2 - 3 khung giờ liên tiếp, điền các mốc quá khứ để đối chiếu xác lập đúng giờ sinh rồi luận trọn Toàn Mệnh.",
       "original_price": 1200000,
       "price": 1000000,
-      "badge": "Danh sách chờ",
+      "badge": "Tiết kiệm 200k",
       "plugin_topic_mode": "full",
       "features": [
-        "Dành cho người phân vân 2 - 3 khung giờ (khuyến nghị từ 25 tuổi)",
-        "Bảng đối chứng mốc quá khứ trước khi xuất bài Toàn Mệnh",
-        "Giới hạn số suất mỗi tuần để rà soát thủ công"
+        "Đối chiếu 2 - 3 khung giờ liên tiếp dựa trên các sự kiện quá khứ",
+        "Gửi bảng giải thích lý do chốt giờ sinh trước khi xuất bài",
+        "Bao gồm trọn gói Toàn Mệnh (~3.500 - 5.000 chữ)"
       ],
-      "cta_label": "Đăng ký ưu tiên"
+      "cta_label": "Đặt gói Tìm giờ sinh"
     }
   ],
   "addons": [

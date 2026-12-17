@@ -105,6 +105,9 @@ function renderOverview(data) {
           : 'Toàn Mệnh (Full)';
         const unsureTag = o.unsure_birth_time ? ' · <strong>Chưa chắc giờ</strong>' : '';
         const childTag = o.child_birth_year ? `<span class="cell-sub">Trụ 5 bé: ${esc(o.child_birth_year)}</span>` : '';
+        const rectTag = o.rectification_info
+          ? `<span class="cell-sub"><strong>Mốc tìm giờ:</strong> ${esc(o.rectification_info.marital_status)} | ${esc(o.rectification_info.education)} | ${esc(o.rectification_info.family_events)} | ${esc(o.rectification_info.major_events)}</span>`
+          : '';
         return `
           <tr>
             <td>
@@ -116,6 +119,7 @@ function renderOverview(data) {
               <span class="cell-sub">${esc(o.customer_email)}${o.customer_phone ? ` · ${esc(o.customer_phone)}` : ''}</span>
               <span class="cell-sub">${esc(o.gender)} · ${esc(o.birth_date)} (${o.calendar_type === 'lunar' ? 'Âm' : 'Dương'}) · ${esc(o.birth_time || '-')}${unsureTag}</span>
               ${childTag}
+              ${rectTag}
             </td>
             <td>
               <strong>${esc(o.product_name)}</strong>

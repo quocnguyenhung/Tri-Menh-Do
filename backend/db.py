@@ -88,6 +88,7 @@ class Database:
                     birth_time TEXT,
                     birth_place TEXT,
                     unsure_birth_time INTEGER NOT NULL DEFAULT 0,
+                    rectification_json TEXT,
                     child_birth_year TEXT,
                     main_question TEXT,
                     referral_source TEXT,
@@ -168,6 +169,7 @@ class Database:
                 ("payos_bin", "TEXT"),
                 ("payos_account_number", "TEXT"),
                 ("payos_account_name", "TEXT"),
+                ("rectification_json", "TEXT"),
             ]
             for col_name, col_type in migrations:
                 if col_name not in existing_cols:
@@ -333,9 +335,9 @@ class Database:
                         subtotal_vnd, discount_vnd, total_vnd, promo_code,
                         customer_name, customer_email, customer_phone,
                         gender, calendar_type, birth_date, birth_time, birth_place,
-                        unsure_birth_time, child_birth_year, main_question, referral_source,
+                        unsure_birth_time, rectification_json, child_birth_year, main_question, referral_source,
                         reserved_until, created_at, updated_at
-                    ) VALUES (?, ?, ?, 'PENDING_PAYMENT', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, 'PENDING_PAYMENT', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         order_code,
@@ -362,6 +364,7 @@ class Database:
                         payload.get("birth_time"),
                         payload.get("birth_place"),
                         1 if payload.get("unsure_birth_time") else 0,
+                        json.dumps(payload["rectification_info"], ensure_ascii=False) if payload.get("rectification_info") else None,
                         payload.get("child_birth_year"),
                         payload.get("main_question"),
                         payload.get("referral_source"),
@@ -385,6 +388,8 @@ class Database:
             return None
         d = dict(row)
         d["addons"] = json.loads(d.pop("addons_json", "[]") or "[]")
+        raw_rect = d.pop("rectification_json", None)
+        d["rectification_info"] = json.loads(raw_rect) if raw_rect else None
         d["consumes_slot"] = bool(d.get("consumes_slot"))
         d["unsure_birth_time"] = bool(d.get("unsure_birth_time"))
         return d
