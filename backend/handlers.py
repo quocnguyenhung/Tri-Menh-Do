@@ -336,6 +336,7 @@ def handle_request(
                         order = updated
                 except Exception as exc:
                     payos_error = str(exc)
+                    print(f"[PAYOS ERROR] {order['order_code']}: {payos_error}", flush=True)
 
             email_result = ctx.mailer.send_reservation_email(order)
             order = ctx.db.get_order_by_code(order["order_code"]) or order
@@ -508,6 +509,9 @@ def handle_request(
                 },
                 status=201,
             )
+
+        if method == "GET" and path in ("/api/webhooks/payment", "/api/webhooks/payos"):
+            return json_resp({"ok": True, "endpoint": "payos webhook expects POST"}, status=200)
 
         # ---- Payment Webhook (PayOS official + SePay / Casso generic) ----
         if method == "POST" and path in ("/api/webhooks/payment", "/api/webhooks/payos"):

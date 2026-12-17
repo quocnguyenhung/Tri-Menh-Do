@@ -703,7 +703,8 @@ function bindEvents() {
       renderStats(res.stats);
       openOrderPayment(res.order);
       if (res.payos_warning) {
-        showToast(`Lưu ý PayOS: ${res.payos_warning}`);
+        $('pay-status-line').textContent = `Chưa tạo được mã PayOS: ${res.payos_warning}`;
+        showToast('Chưa tạo được mã PayOS, xem chi tiết trong khung thanh toán.');
       } else {
         showToast('Đã giữ chỗ 15 phút và gửi hướng dẫn về email.');
       }

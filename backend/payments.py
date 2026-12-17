@@ -6,13 +6,22 @@ import hashlib
 import hmac
 import json
 import re
+import ssl
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
 from backend.settings import Settings
+
+PAYOS_USER_AGENT = "TriMenhDo/1.0 (+https://tri-menh-do.vercel.app)"
+
+
+def _ssl_context() -> ssl.SSLContext:
+    cafile = "/etc/ssl/cert.pem" if Path("/etc/ssl/cert.pem").is_file() else None
+    return ssl.create_default_context(cafile=cafile) if cafile else ssl.create_default_context()
 
 
 # ---------- PayOS Canonical Signing & Verification (https://payos.vn/docs/) ----------
@@ -157,11 +166,12 @@ def create_payos_payment_link(order: dict[str, Any], settings: Settings) -> dict
             "x-api-key": settings.payos_api_key,
             "Content-Type": "application/json",
             "Accept": "application/json",
+            "User-Agent": PAYOS_USER_AGENT,
         },
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, context=_ssl_context(), timeout=15) as resp:
             parsed = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", "replace")
@@ -183,11 +193,12 @@ def get_payos_payment_link(payos_order_code: int | str, settings: Settings) -> d
             "x-client-id": settings.payos_client_id,
             "x-api-key": settings.payos_api_key,
             "Accept": "application/json",
+            "User-Agent": PAYOS_USER_AGENT,
         },
         method="GET",
     )
     try:
-        with urllib.request.urlopen(req, timeout=12) as resp:
+        with urllib.request.urlopen(req, context=_ssl_context(), timeout=12) as resp:
             parsed = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", "replace")
@@ -208,10 +219,11 @@ def confirm_payos_webhook_url(webhook_url: str, settings: Settings) -> dict[str,
             "x-client-id": settings.payos_client_id,
             "x-api-key": settings.payos_api_key,
             "Content-Type": "application/json",
+            "User-Agent": PAYOS_USER_AGENT,
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=15) as resp:
+    with urllib.request.urlopen(req, context=_ssl_context(), timeout=15) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
