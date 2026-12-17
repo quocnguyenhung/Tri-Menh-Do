@@ -605,16 +605,35 @@ function prefillSolarDate(dateObj) {
 
 const LOCK_ICON_SVG = '<svg class="lock-svg" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
 
+const ELEMENT_CLASS = {
+  'Mộc': 'el-moc',
+  'Hỏa': 'el-hoa',
+  'Thổ': 'el-tho',
+  'Kim': 'el-kim',
+  'Thủy': 'el-thuy',
+};
+
 function renderTeaserResult(teaser) {
   $('tz-date-display').textContent = teaser.birth_date_display;
   const pillarsHtml = (teaser.pillars || [])
     .map((p) => {
       const dmCls = p.is_day_master ? 'is-dm' : '';
+      const canCls = ELEMENT_CLASS[p.can_element] || '';
+      const chiCls = ELEMENT_CLASS[p.chi_element] || '';
       return `
         <div class="pillar-col ${dmCls}">
           <div class="pillar-label">${esc(p.label)}</div>
-          <div class="pillar-canchi">${esc(p.can)} ${esc(p.chi)}</div>
-          <div class="pillar-elem">${esc(p.can_element)} / ${esc(p.chi_element)}</div>
+          <div class="pillar-canchi">
+            <span class="${canCls}">${esc(p.can)}</span>
+            <span class="${chiCls}">${esc(p.chi)}</span>
+          </div>
+          <div class="pillar-elem">
+            <span class="el-pair">
+              <span class="${canCls}"><i class="el-dot"></i>${esc(p.can_element)}</span>
+              <span aria-hidden="true">·</span>
+              <span class="${chiCls}"><i class="el-dot"></i>${esc(p.chi_element)}</span>
+            </span>
+          </div>
         </div>`;
     })
     .join('');
@@ -627,7 +646,8 @@ function renderTeaserResult(teaser) {
   $('tz-pillars').innerHTML = pillarsHtml + lockedHourHtml;
 
   const dm = teaser.day_master || {};
-  $('tz-dm-tag').textContent = `Bản tính gốc - ${dm.can || ''} (${dm.image || ''})`;
+  const dmElCls = ELEMENT_CLASS[dm.element] || '';
+  $('tz-dm-tag').innerHTML = `Bản tính gốc - <span class="el-chip ${dmElCls}"><i class="el-dot"></i>${esc(dm.can || '')}</span> (${esc(dm.image || '')})`;
   $('tz-dm-headline').textContent = dm.headline || '';
   $('tz-dm-body').textContent = dm.body || '';
   $('tz-locked-list').innerHTML = (dm.locked || [])

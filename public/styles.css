@@ -1,17 +1,29 @@
 /* Tri Mệnh Đồ - Warm Human Editorial Monochrome Design System */
 :root {
-  --paper: #faf9f7;
+  --paper: #fcfcfa;
   --surface: #ffffff;
   --ink: #141414;
   --ink-strong: #0d0d0d;
   --ink-soft: #4e4c47;
-  --ink-muted: #726f69;
+  --ink-muted: #706d67;
   --ink-on-dark: #f7f5f2;
   --ink-on-dark-muted: #a6a29a;
 
-  --line: #e2e0dc;
-  --line-strong: #c8c4bc;
+  --line: #e6e4e0;
+  --line-strong: #cac6be;
   --line-dark: rgba(255, 255, 255, 0.14);
+
+  /* Mineral-ink Ngu Hanh accents (strictly scoped to Can-Chi chart reading) */
+  --el-moc: #2f5d46;
+  --el-hoa: #9e3b33;
+  --el-tho: #8a6529;
+  --el-kim: #5a5e66;
+  --el-thuy: #264c6e;
+  --el-moc-dark: #8fc3a9;
+  --el-hoa-dark: #e4958c;
+  --el-tho-dark: #dfba7b;
+  --el-kim-dark: #cbd0d8;
+  --el-thuy-dark: #8cb7dc;
 
   --error: #9e2a2b;
   --error-bg: #fbf2f2;
@@ -58,7 +70,7 @@ button, input, select, textarea { font: inherit; }
   top: 0;
   z-index: 40;
   height: 58px;
-  background: rgba(250, 249, 247, 0.88);
+  background: rgba(252, 252, 250, 0.9);
   backdrop-filter: saturate(140%) blur(14px);
   -webkit-backdrop-filter: saturate(140%) blur(14px);
   border-bottom: 1px solid var(--line);
@@ -474,11 +486,48 @@ button, input, select, textarea { font: inherit; }
   font-family: var(--font-serif);
   font-size: 22px;
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.25;
   color: var(--ink-strong);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
 }
 .pillar-col.is-dm .pillar-canchi { color: var(--paper); }
+
+.el-moc  { color: var(--el-moc); }
+.el-hoa  { color: var(--el-hoa); }
+.el-tho  { color: var(--el-tho); }
+.el-kim  { color: var(--el-kim); }
+.el-thuy { color: var(--el-thuy); }
+.pillar-col.is-dm .el-moc  { color: var(--el-moc-dark); }
+.pillar-col.is-dm .el-hoa  { color: var(--el-hoa-dark); }
+.pillar-col.is-dm .el-tho  { color: var(--el-tho-dark); }
+.pillar-col.is-dm .el-kim  { color: var(--el-kim-dark); }
+.pillar-col.is-dm .el-thuy { color: var(--el-thuy-dark); }
+
+.el-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 3px;
+  vertical-align: middle;
+  transform: translateY(-1px);
+}
+.el-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dm-tag .el-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
 .pillar-col.is-locked .pillar-canchi {
   display: inline-flex;
   align-items: center;
