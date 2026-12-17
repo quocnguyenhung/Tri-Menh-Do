@@ -406,14 +406,15 @@ class Mailer:
         msg.set_content(text_body)
         msg.add_alternative(html_body, subtype="html")
 
+        cafile = "/etc/ssl/cert.pem" if Path("/etc/ssl/cert.pem").is_file() else None
+        ctx = ssl.create_default_context(cafile=cafile) if cafile else ssl.create_default_context()
         if self.settings.smtp_use_ssl:
-            ctx = ssl.create_default_context()
             with smtplib.SMTP_SSL(self.settings.smtp_host, self.settings.smtp_port, context=ctx, timeout=15) as server:
                 server.login(self.settings.smtp_user, self.settings.smtp_password)
                 server.send_message(msg)
         else:
             with smtplib.SMTP(self.settings.smtp_host, self.settings.smtp_port, timeout=15) as server:
-                server.starttls(context=ssl.create_default_context())
+                server.starttls(context=ctx)
                 server.login(self.settings.smtp_user, self.settings.smtp_password)
                 server.send_message(msg)
 
