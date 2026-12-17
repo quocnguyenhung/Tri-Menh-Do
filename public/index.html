@@ -49,7 +49,7 @@
           Từ ngày giờ sinh của riêng bạn, chúng tôi đọc thẳng chuyện tiền bạc, tình yêu và những năm sắp đổi chiều. Không nói nước đôi.
         </p>
 
-        <!-- Quiet inline meta strip: Price anchor + Countdown + 11 slots -->
+        <!-- High-contrast monochrome meta strip: Tight Gestalt grouping -->
         <div class="meta-strip" aria-label="Ưu đãi và số suất còn lại">
           <div class="meta-price">
             <strong class="anchor-now">100.000đ</strong>
@@ -57,25 +57,27 @@
             <span class="sale-mark">Giảm 33%</span>
           </div>
           <span class="meta-sep" aria-hidden="true"></span>
-          <div class="meta-cd" aria-live="polite">
-            <span class="meta-label" id="countdown-label">Còn</span>
-            <span class="countdown-inline" id="countdown-grid">
-              <strong><span id="cd-days">07</span>d</strong>
-              <i>:</i>
-              <strong><span id="cd-hours">00</span>h</strong>
-              <i>:</i>
-              <strong><span id="cd-minutes">00</span>m</strong>
-              <i>:</i>
-              <strong><span id="cd-seconds">00</span>s</strong>
-            </span>
-          </div>
-          <span class="meta-sep" aria-hidden="true"></span>
-          <div class="meta-slots">
-            <div class="slot-line">
-              <strong id="slot-headline">Còn 11 / 11 suất</strong>
-              <span class="slot-meta-inline" id="slot-meta">Đang mở</span>
+          <div class="meta-status-pair">
+            <div class="meta-cd" aria-live="polite">
+              <span class="meta-label" id="countdown-label">Kết thúc sau</span>
+              <span class="countdown-inline" id="countdown-grid">
+                <strong><span id="cd-days">07</span>d</strong>
+                <i>:</i>
+                <strong><span id="cd-hours">00</span>h</strong>
+                <i>:</i>
+                <strong><span id="cd-minutes">00</span>m</strong>
+                <i>:</i>
+                <strong><span id="cd-seconds">00</span>s</strong>
+              </span>
             </div>
-            <div class="slot-dots" id="slot-dots" role="img" aria-label="Biểu đồ trạng thái 11 suất"></div>
+            <span class="meta-sep meta-sep-inner" aria-hidden="true"></span>
+            <div class="meta-slots">
+              <div class="slot-line">
+                <strong id="slot-headline">Còn 11 / 11 suất</strong>
+                <span class="slot-meta-inline" id="slot-meta">Đang mở</span>
+              </div>
+              <div class="slot-dots" id="slot-dots" role="img" aria-label="Biểu đồ trạng thái 11 suất"></div>
+            </div>
           </div>
         </div>
 
@@ -144,10 +146,14 @@
           </div>
         </div>
 
+        <div class="hero-action-row">
+          <button class="btn btn-outline btn-sm hero-buy-btn" type="button" data-open-checkout="beta_single">
+            Đặt ngay - 100.000đ
+          </button>
+          <a href="#packages" class="hero-direct-link" id="hero-primary-cta">So sánh 2 gói</a>
+        </div>
         <p class="hero-footnote">
-          <a href="#packages" class="hero-direct-link" id="hero-primary-cta">Xem bảng giá 100.000đ</a>
-          <span aria-hidden="true"> · </span>
-          Thanh toán PayOS · Biên lai gửi ngay về email · Bài đọc trả trong 24 - 72 giờ
+          Thanh toán PayOS · Biên lai gửi ngay về email · Bản đọc trả trong 24 - 72 giờ
         </p>
       </div>
     </section>
@@ -193,12 +199,14 @@
           </p>
         </div>
 
+        <div class="mobile-compare" id="mobile-compare" aria-label="So sánh nhanh 2 gói trên điện thoại"></div>
+
         <div class="pricing-grid" id="primary-products"></div>
 
         <!-- 4 plain-language clickable topic links -->
         <div class="topics-ledger">
           <div class="topics-ledger-head">
-            <h3>4 mảng bạn có thể chọn ở gói 100.000đ</h3>
+            <h3>4 mảng bạn có thể chọn</h3>
             <span>Bấm để mở ngay</span>
           </div>
           <div class="topics-list" id="topics-grid"></div>
@@ -216,43 +224,20 @@
       </div>
     </section>
 
-    <!-- SECTION 5: Lookup & Waitlist (Open hairline split, no bulky cards) -->
+    <!-- SECTION 5: Order Lookup (Waitlist removed for minimalism) -->
     <section class="section" id="lookup">
-      <div class="container">
-        <div class="utility-split">
-          <div class="utility-col">
-            <h3>Tra cứu đơn hàng</h3>
-            <p class="utility-desc">Xem trạng thái thanh toán hoặc mở lại mã VietQR PayOS nếu bạn đang giữ chỗ.</p>
-            <form id="lookup-form" class="stack-form">
-              <div class="field-row">
-                <input type="text" id="lookup-code" placeholder="Mã đơn: TMD-..." required autocomplete="off" />
-                <input type="email" id="lookup-email" placeholder="Email đã đặt" required />
-              </div>
-              <button class="btn btn-outline" type="submit">Tra cứu đơn</button>
-            </form>
-            <div id="lookup-result" class="lookup-result" hidden></div>
-          </div>
-
-          <div class="utility-col" id="waitlist">
-            <h3>Đăng ký chờ đợt sau</h3>
-            <p class="utility-desc">Để lại email nếu bạn muốn được báo sớm khi mở thêm suất hoặc ưu đãi mới.</p>
-            <form id="waitlist-form" class="stack-form">
-              <div class="field-row">
-                <input type="text" id="wl-name" placeholder="Tên của bạn" />
-                <input type="email" id="wl-email" placeholder="Email nhận tin" required />
-              </div>
-              <div class="field-row">
-                <input type="tel" id="wl-phone" placeholder="SĐT / Zalo (tùy chọn)" />
-                <select id="wl-interest">
-                  <option value="Đợt mở tiếp theo">Đợt mở tiếp theo</option>
-                  <option value="Dò lại giờ sinh + Trọn 4 mảng (1.000.000đ)">Dò lại giờ sinh + Trọn 4 mảng</option>
-                  <option value="Trọn cả 4 mảng (399.000đ)">Trọn cả 4 mảng (399k)</option>
-                </select>
-              </div>
-              <button class="btn btn-primary" type="submit">Nhận thông báo sớm</button>
-            </form>
-            <p class="inline-feedback" id="waitlist-feedback" hidden></p>
-          </div>
+      <div class="container container-narrow">
+        <div class="lookup-single">
+          <h3>Tra cứu đơn hàng</h3>
+          <p class="utility-desc">Xem trạng thái thanh toán hoặc mở lại mã VietQR PayOS nếu bạn đang giữ chỗ.</p>
+          <form id="lookup-form" class="stack-form">
+            <div class="field-row">
+              <input type="text" id="lookup-code" placeholder="Mã đơn: TMD-..." required autocomplete="off" />
+              <input type="email" id="lookup-email" placeholder="Email đã đặt" required />
+            </div>
+            <button class="btn btn-primary" type="submit">Tra cứu đơn</button>
+          </form>
+          <div id="lookup-result" class="lookup-result" hidden></div>
         </div>
       </div>
     </section>

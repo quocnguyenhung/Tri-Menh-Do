@@ -170,13 +170,13 @@ function renderStats(stats) {
   const heroBtn = $('hero-primary-cta');
   if (heroBtn) {
     if (state.campaignEnded) {
-      heroBtn.textContent = 'Hết hạn - Đăng ký chờ đợt sau';
-      heroBtn.setAttribute('href', '#waitlist');
+      heroBtn.textContent = 'Hết hạn - Liên hệ email';
+      heroBtn.setAttribute('href', 'mailto:trimenhdo@gmail.com');
     } else if (soldOut) {
-      heroBtn.textContent = 'Hết 11 suất - Đăng ký chờ đợt sau';
-      heroBtn.setAttribute('href', '#waitlist');
+      heroBtn.textContent = 'Hết 11 suất - Liên hệ email';
+      heroBtn.setAttribute('href', 'mailto:trimenhdo@gmail.com');
     } else {
-      heroBtn.textContent = 'Xem bảng giá 100.000đ';
+      heroBtn.textContent = 'So sánh 2 gói';
       heroBtn.setAttribute('href', '#packages');
     }
   }
@@ -214,6 +214,21 @@ function renderProducts() {
   const primary = products.filter((p) => p.kind === 'primary' && p.enabled);
   const upcoming = products.filter((p) => !p.enabled || p.kind === 'upcoming' || p.kind === 'addon_bundle');
 
+  const mcEl = $('mobile-compare');
+  if (mcEl && primary.length >= 2) {
+    mcEl.innerHTML = primary
+      .map((p) => {
+        const dark = Boolean(p.dark_card);
+        return `
+          <button type="button" class="mc-pill ${dark ? 'is-dark' : ''}" data-open-checkout="${esc(p.id)}">
+            <span class="mc-name">${esc(p.name)}</span>
+            <strong class="mc-price">${esc(fmtVnd(p.price))}</strong>
+            <span class="mc-old">${esc(p.original_price > p.price ? fmtVnd(p.original_price) : '')}</span>
+          </button>`;
+      })
+      .join('');
+  }
+
   $('primary-products').innerHTML = primary
     .map((p) => {
       const dark = Boolean(p.dark_card);
@@ -227,7 +242,7 @@ function renderProducts() {
       const feats = (p.features || []).map((f) => `<li>${esc(f)}</li>`).join('');
       return `
         <article class="price-card ${dark ? 'is-dark' : ''}">
-          <div>
+          <div class="price-card-body">
             <div class="price-card-top">
               <span class="card-eyebrow">${esc(p.eyebrow || '')}</span>
               ${p.badge ? `<span class="badge-mono">${esc(p.badge)}</span>` : ''}
@@ -248,19 +263,25 @@ function renderProducts() {
 
   $('upcoming-products').innerHTML = upcoming
     .map((p) => {
-      const actionBtn = p.enabled && p.id === 'rectify_hour'
-        ? `<button class="btn btn-primary" type="button" data-open-rectify="true">${esc(p.cta_label || 'Đặt gói Tìm giờ sinh')}</button>`
-        : `<button class="btn btn-outline" type="button" data-waitlist-interest="${esc(`${p.name} (${fmtVnd(p.price)})`)}">${esc(p.cta_label || 'Đăng ký chờ')}</button>`;
+      if (!(p.enabled && p.id === 'rectify_hour')) return '';
+      const oldRect = p.original_price && p.original_price > p.price
+        ? `<span class="upcoming-old">${esc(fmtVnd(p.original_price))}</span>`
+        : '';
+      const badgeRect = p.badge ? `<span class="sale-mark">${esc(p.badge)}</span>` : '';
       return `
       <div class="upcoming-bar">
         <div class="upcoming-copy">
-          <span class="card-eyebrow">${esc(p.eyebrow || 'Sắp mở')}</span>
+          <span class="card-eyebrow">${esc(p.eyebrow || '')}</span>
           <h3>${esc(p.name)}</h3>
           <p>${esc(p.tagline || '')}</p>
         </div>
         <div class="upcoming-meta">
-          <span class="upcoming-price">${esc(fmtVnd(p.price))}</span>
-          ${actionBtn}
+          <div class="upcoming-price-group">
+            <span class="upcoming-price">${esc(fmtVnd(p.price))}</span>
+            ${oldRect}
+            ${badgeRect}
+          </div>
+          <button class="btn btn-primary" type="button" data-open-rectify="true">${esc(p.cta_label || 'Chọn gói dò giờ sinh →')}</button>
         </div>
       </div>`;
     })
@@ -619,8 +640,7 @@ function renderTeaserResult(teaser) {
 
 function openCheckout(productId = 'beta_single', topicId = null, startRectify = false) {
   if (state.campaignEnded || state.config?.stats?.sold_out) {
-    document.getElementById('waitlist').scrollIntoView({ behavior: 'smooth' });
-    showToast('Hiện đã hết suất khả dụng - vui lòng đăng ký danh sách chờ.');
+    showToast('Hiện đã hết 11 suất - vui lòng liên hệ trimenhdo@gmail.com.');
     return;
   }
   state.selectedProductId = productId === 'rectify_hour' ? 'beta_full' : productId;
@@ -849,21 +869,6 @@ function bindEvents() {
     const topicTile = e.target.closest('[data-pick-topic]');
     if (topicTile) {
       openCheckout('beta_single', topicTile.dataset.pickTopic);
-      return;
-    }
-    const wlBtn = e.target.closest('[data-waitlist-interest]');
-    if (wlBtn) {
-      const sel = $('wl-interest');
-      const val = wlBtn.dataset.waitlistInterest;
-      if (!Array.from(sel.options).some((opt) => opt.value === val)) {
-        const opt = document.createElement('option');
-        opt.value = val;
-        opt.textContent = val;
-        sel.appendChild(opt);
-      }
-      sel.value = val;
-      document.getElementById('waitlist').scrollIntoView({ behavior: 'smooth' });
-      $('wl-email').focus();
       return;
     }
     const copyBtn = e.target.closest('[data-copy-target], [data-copy-raw]');
@@ -1279,31 +1284,7 @@ function bindEvents() {
     }
   });
 
-  // Waitlist
-  $('waitlist-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const fb = $('waitlist-feedback');
-    try {
-      await apiFetch('/api/waitlist', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: $('wl-name').value.trim(),
-          email: $('wl-email').value.trim(),
-          phone: $('wl-phone').value.trim(),
-          interest: $('wl-interest').value,
-        }),
-      });
-      fb.textContent = 'Đã ghi nhận bạn vào danh sách ưu tiên và gửi email xác nhận.';
-      fb.classList.remove('is-error');
-      fb.hidden = false;
-      $('waitlist-form').reset();
-      refreshStats();
-    } catch (err) {
-      fb.textContent = err.message;
-      fb.classList.add('is-error');
-      fb.hidden = false;
-    }
-  });
+  // Lookup only (waitlist section removed for minimalism)
 }
 
 async function init() {

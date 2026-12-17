@@ -42,6 +42,7 @@
       "plugin_topic_mode": "full",
       "features": [
         "Đủ cả 4 mảng: Tiền bạc, Tình yêu, Gia đình & 5 năm tới",
+        "Chỉ rõ năm nào thuận tiến, năm nào cần giữ an toàn",
         "Thêm gợi ý ngành hợp, thế mạnh ẩn và sức khỏe cần giữ",
         "Ưu tiên trả bài sớm trong 24 - 48 giờ"
       ],
@@ -65,7 +66,7 @@
         "Báo rõ lý do chốt giờ sinh trước khi xuất bài",
         "Gồm trọn gói 4 mảng"
       ],
-      "cta_label": "Dò giờ sinh - 1.000.000đ"
+      "cta_label": "Chọn gói dò giờ sinh →"
     }
   ],
   "addons": [
