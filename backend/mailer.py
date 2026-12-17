@@ -446,6 +446,44 @@ class Mailer:
         except urllib.error.HTTPError as exc:
             raise RuntimeError(f"Resend HTTP {exc.code}: {exc.read().decode('utf-8', 'replace')}") from exc
 
+    def _send_admin_order_notice(self, order: dict[str, Any], *, label: str, template: str) -> None:
+        if not self.settings.admin_notify_email:
+            return
+        brand_name = self.settings.site_config.get("brand", {}).get("name", "Tri Mệnh Đồ")
+        subject = f"[{label}] {order['order_code']} · {fmt_vnd(order['total_vnd'])}"
+        extra = (
+            f'<div style="background:#F5F5F7;border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:13px;line-height:1.65;color:#1D1D1F;">'
+            f'<div><strong>Khách hàng:</strong> {_esc(order["customer_name"])}</div>'
+            f'<div><strong>Email:</strong> {_esc(order["customer_email"])}</div>'
+            f'<div><strong>SĐT / Zalo:</strong> {_esc(order.get("customer_phone") or "Không để lại")}</div>'
+            f'<div><strong>Câu hỏi chính:</strong> {_esc(order.get("main_question") or "Không ghi")}</div>'
+            f'<div><strong>Nguồn:</strong> {_esc(order.get("referral_source") or "Không ghi")}</div>'
+            f'</div>'
+        )
+        html_body = _base_layout(
+            brand_name,
+            "Thông báo quản trị",
+            label,
+            f"Hệ thống vừa ghi nhận đơn <strong>{_esc(order['order_code'])}</strong> từ <strong>{_esc(order['customer_name'])}</strong>.",
+            extra + _order_summary_table(order),
+            "Email thông báo nội bộ tự động từ hệ thống Tri Mệnh Đồ.",
+        )
+        text_body = (
+            f"[{label}] {order['order_code']}\n"
+            f"Khách: {order['customer_name']} | Email: {order['customer_email']} | SĐT: {order.get('customer_phone') or '-'}\n"
+            f"Gói: {order['product_name']} | Số tiền: {fmt_vnd(order['total_vnd'])}\n"
+            f"Ngày giờ sinh: {order['gender']} {order['birth_date']} ({order['calendar_type']}) {order.get('birth_time') or '-'}\n"
+            f"Câu hỏi: {order.get('main_question') or '-'}\n"
+        )
+        self.send(
+            to_email=self.settings.admin_notify_email,
+            subject=subject,
+            html_body=html_body,
+            text_body=text_body,
+            template=template,
+            order_code=order["order_code"],
+        )
+
     def send_reservation_email(self, order: dict[str, Any]) -> dict[str, Any]:
         subject, html_body, text_body = render_reservation_email(order, self.settings)
         res = self.send(
@@ -458,6 +496,7 @@ class Mailer:
         )
         if res["ok"]:
             self.db.mark_email_sent_on_order(order["order_code"], "reservation_email_sent_at")
+        self._send_admin_order_notice(order, label="Đơn mới giữ chỗ", template="admin_notify_reserved")
         return res
 
     def send_payment_confirmed_email(self, order: dict[str, Any], *, force: bool = False) -> dict[str, Any]:
@@ -476,21 +515,13 @@ class Mailer:
         if res["ok"]:
             self.db.mark_email_sent_on_order(order["order_code"], "confirmation_email_sent_at")
 
-        # Optional owner notification email
-        if res["ok"] and self.settings.admin_notify_email and not force:
-            self.send(
-                to_email=self.settings.admin_notify_email,
-                subject=f"[Đơn mới ĐÃ THANH TOÁN] {order['order_code']} · {fmt_vnd(order['total_vnd'])}",
-                html_body=html_body,
-                text_body=text_body,
-                template="admin_notify_paid",
-                order_code=order["order_code"],
-            )
+        if res["ok"] and not force:
+            self._send_admin_order_notice(order, label="Đơn mới ĐÃ THANH TOÁN", template="admin_notify_paid")
         return res
 
     def send_waitlist_email(self, entry: dict[str, Any]) -> dict[str, Any]:
         subject, html_body, text_body = render_waitlist_email(entry, self.settings)
-        return self.send(
+        res = self.send(
             to_email=entry["email"],
             subject=subject,
             html_body=html_body,
@@ -498,3 +529,22 @@ class Mailer:
             template="waitlist",
             order_code=None,
         )
+        if self.settings.admin_notify_email:
+            brand_name = self.settings.site_config.get("brand", {}).get("name", "Tri Mệnh Đồ")
+            admin_html = _base_layout(
+                brand_name,
+                "Danh sách chờ mới",
+                "Có khách mới đăng ký chờ.",
+                f"<strong>{_esc(entry.get('name') or 'Ẩn danh')}</strong> ({_esc(entry['email'])}) vừa đăng ký quan tâm mục <strong>{_esc(entry.get('interest'))}</strong>.",
+                f'<p style="margin:0;font-size:14px;color:#1D1D1F;">SĐT / Zalo: <strong>{_esc(entry.get("phone") or "Không để lại")}</strong></p>',
+                "Email thông báo nội bộ tự động từ hệ thống Tri Mệnh Đồ.",
+            )
+            self.send(
+                to_email=self.settings.admin_notify_email,
+                subject=f"[Waitlist mới] {entry['email']} · {entry.get('interest')}",
+                html_body=admin_html,
+                text_body=f"Waitlist mới: {entry.get('name') or '-'} | {entry['email']} | {entry.get('phone') or '-'} | {entry.get('interest')}",
+                template="admin_notify_waitlist",
+                order_code=None,
+            )
+        return res
