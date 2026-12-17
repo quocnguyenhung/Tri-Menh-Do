@@ -439,19 +439,41 @@
               </div>
             </div>
 
-            <!-- Solar date picker -->
+            <!-- Solar date picker (100% Vietnamese, replaces ugly native date input) -->
             <div class="field" id="solar-date-field">
-              <label for="co-birth-date">Ngày tháng năm sinh (Dương) *</label>
-              <input id="co-birth-date" type="date" required />
+              <label>Ngày sinh Dương lịch *</label>
+              <div class="date-3col">
+                <div class="date-cell">
+                  <span class="date-sub">Ngày</span>
+                  <input id="co-solar-day" type="text" inputmode="numeric" maxlength="2" placeholder="15" autocomplete="bday-day" aria-label="Ngày sinh dương lịch" />
+                </div>
+                <div class="date-cell">
+                  <span class="date-sub">Tháng</span>
+                  <input id="co-solar-month" type="text" inputmode="numeric" maxlength="2" placeholder="08" autocomplete="bday-month" aria-label="Tháng sinh dương lịch" />
+                </div>
+                <div class="date-cell">
+                  <span class="date-sub">Năm</span>
+                  <input id="co-solar-year" type="text" inputmode="numeric" maxlength="4" placeholder="1995" autocomplete="bday-year" aria-label="Năm sinh dương lịch" />
+                </div>
+              </div>
             </div>
 
             <!-- Lunar date picker (supports dates like 30/02 and leap month!) -->
             <div class="field" id="lunar-date-field" hidden>
-              <label>Ngày / Tháng / Năm sinh (Âm) *</label>
-              <div class="lunar-inputs">
-                <input id="co-lunar-day" type="number" min="1" max="30" placeholder="Ngày" inputmode="numeric" />
-                <input id="co-lunar-month" type="number" min="1" max="12" placeholder="Tháng" inputmode="numeric" />
-                <input id="co-lunar-year" type="number" min="1920" max="2026" placeholder="Năm" inputmode="numeric" />
+              <label>Ngày sinh Âm lịch *</label>
+              <div class="date-3col">
+                <div class="date-cell">
+                  <span class="date-sub">Ngày</span>
+                  <input id="co-lunar-day" type="text" inputmode="numeric" maxlength="2" placeholder="15" aria-label="Ngày sinh âm lịch" />
+                </div>
+                <div class="date-cell">
+                  <span class="date-sub">Tháng</span>
+                  <input id="co-lunar-month" type="text" inputmode="numeric" maxlength="2" placeholder="08" aria-label="Tháng sinh âm lịch" />
+                </div>
+                <div class="date-cell">
+                  <span class="date-sub">Năm</span>
+                  <input id="co-lunar-year" type="text" inputmode="numeric" maxlength="4" placeholder="1995" aria-label="Năm sinh âm lịch" />
+                </div>
               </div>
               <label class="checkbox-inline" style="margin-top:6px">
                 <input type="checkbox" id="co-lunar-leap" />

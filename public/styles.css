@@ -1013,10 +1013,47 @@ input:focus, select:focus, textarea:focus {
 .form-grid-2 .field { margin-bottom: 0; }
 .field label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-bottom: 6px; }
 
-.lunar-inputs {
+.date-3col {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.25fr;
+  grid-template-columns: 1fr 1fr 1.35fr;
   gap: 8px;
+}
+.date-cell {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: #ffffff;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.date-cell:focus-within {
+  border-color: #000000;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+.date-sub {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+  margin-bottom: 1px;
+}
+.date-cell input {
+  width: 100%;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 2px 0 0 0 !important;
+  font-size: 15px !important;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  color: var(--ink-strong);
+  outline: none;
+}
+.date-cell input::placeholder {
+  color: #c7c7cc;
+  font-weight: 400;
 }
 
 .ios-segment {

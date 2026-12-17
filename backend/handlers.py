@@ -309,6 +309,8 @@ def handle_request(
                     "email_provider": ctx.settings.email_provider,
                     "payment_provider": ctx.settings.payment_provider,
                     "payos_configured": ctx.settings.payos_configured,
+                    "storage_backend": getattr(ctx.db, "backend_name", "sqlite"),
+                    "ephemeral_storage": ctx.settings.is_ephemeral_storage,
                     "is_vercel": ctx.settings.is_vercel,
                     "bazi_script_available": is_bazi_script_available(ctx.settings),
                 }
@@ -690,7 +692,8 @@ def handle_request(
                         "ok": True,
                         "demo_mode": ctx.settings.demo_mode,
                         "is_vercel": ctx.settings.is_vercel,
-                        "ephemeral_storage": ctx.settings.is_vercel,
+                        "storage_backend": getattr(ctx.db, "backend_name", "sqlite"),
+                        "ephemeral_storage": ctx.settings.is_ephemeral_storage,
                         "email_provider": ctx.settings.email_provider,
                         "payment_provider": ctx.settings.payment_provider,
                         "payos_configured": ctx.settings.payos_configured,

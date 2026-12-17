@@ -92,10 +92,20 @@ class Settings:
     smtp_password: str
     resend_api_key: str
     bazi_script_path: str
+    upstash_redis_rest_url: str
+    upstash_redis_rest_token: str
     db_path: Path
     outbox_dir: Path
     site_config: dict[str, Any]
     products_config: dict[str, Any]
+
+    @property
+    def redis_configured(self) -> bool:
+        return bool(self.upstash_redis_rest_url and self.upstash_redis_rest_token)
+
+    @property
+    def is_ephemeral_storage(self) -> bool:
+        return self.is_vercel and not self.redis_configured
 
     @property
     def deadline_dt(self) -> datetime:
@@ -238,6 +248,14 @@ def load_settings(
             "BAZI_SCRIPT_PATH",
             "/Users/quocnguyenhung/.gemini/config/plugins/manh-phai-bazi/skills/manh-phai-luan-menh/scripts/bazi_chart.py",
         ).strip(),
+        upstash_redis_rest_url=(
+            os.getenv("UPSTASH_REDIS_REST_URL", "").strip()
+            or os.getenv("KV_REST_API_URL", "").strip()
+        ),
+        upstash_redis_rest_token=(
+            os.getenv("UPSTASH_REDIS_REST_TOKEN", "").strip()
+            or os.getenv("KV_REST_API_TOKEN", "").strip()
+        ),
         db_path=resolved_db,
         outbox_dir=resolved_outbox,
         site_config=site_config,

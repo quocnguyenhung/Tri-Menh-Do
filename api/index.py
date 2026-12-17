@@ -10,15 +10,15 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend.db import Database
 from backend.handlers import AppContext, handle_request
 from backend.mailer import Mailer
 from backend.settings import load_settings
+from server import create_database
 
 MAX_BODY_BYTES = 1024 * 256
 
 _settings = load_settings()
-_db = Database(_settings.db_path, slots_total=_settings.slots_total)
+_db = create_database(_settings)
 _mailer = Mailer(_settings, _db)
 _ctx = AppContext(_settings, _db, _mailer)
 

@@ -334,7 +334,118 @@ def run_all() -> None:
 
         assert issubclass(vercel_entry.handler, BaseHTTPRequestHandler)
 
-    print("ALL TRI MENH DO + PAYOS + VERCEL TESTS PASSED!")
+        # 11. Zero native <input type="date"> in public HTML (pure Vietnamese 3-box picker)
+        assert 'type="date"' not in (ROOT / "public" / "index.html").read_text(encoding="utf-8")
+
+        # 12. UpstashRedisDatabase adapter behavioral test (in-memory fake REST)
+        from backend.redis_db import UpstashRedisDatabase
+
+        rdb = UpstashRedisDatabase("https://fake.upstash.io", "fake-token", slots_total=2)
+        store: dict = {}
+
+        def fake_cmd(*args):
+            op = args[0]
+            if op == "INCR":
+                store[args[1]] = int(store.get(args[1], 0)) + 1
+                return store[args[1]]
+            if op == "HSET":
+                store.setdefault(args[1], {})[args[2]] = args[3]
+                return 1
+            if op == "HGET":
+                return store.get(args[1], {}).get(args[2])
+            if op == "HGETALL":
+                d = store.get(args[1], {})
+                flat = []
+                for k, v in d.items():
+                    flat.extend([k, v])
+                return flat
+            if op == "HLEN":
+                return len(store.get(args[1], {}))
+            if op == "SADD":
+                store.setdefault(args[1], set()).add(args[2])
+                return 1
+            if op == "SISMEMBER":
+                return 1 if args[2] in store.get(args[1], set()) else 0
+            if op == "LPUSH":
+                store.setdefault(args[1], []).insert(0, args[2])
+                return len(store[args[1]])
+            if op == "LTRIM":
+                store[args[1]] = store.get(args[1], [])[args[2] : args[3] + 1]
+                return "OK"
+            if op == "LRANGE":
+                return store.get(args[1], [])[args[2] : args[3] + 1]
+            if op == "EVAL":
+                _, _, _, orders_k, tr_k, pay_k, oc, tc, pc, now_i, cap_s, consumes_s, ojson = args
+                orders_h = store.setdefault(orders_k, {})
+                used = 0
+                for k, v in list(orders_h.items()):
+                    obj = json.loads(v)
+                    if obj["status"] == "PENDING_PAYMENT" and obj.get("reserved_until", "") < now_i:
+                        obj["status"] = "EXPIRED"
+                        orders_h[k] = json.dumps(obj)
+                    elif obj.get("consumes_slot") and obj["status"] in ("PAID", "DELIVERED", "AWAITING_CONFIRMATION", "PENDING_PAYMENT"):
+                        used += 1
+                if consumes_s == "1" and used >= int(cap_s):
+                    return "ERR:SOLD_OUT"
+                orders_h[oc] = ojson
+                store.setdefault(tr_k, {})[tc] = oc
+                store.setdefault(pay_k, {})[pc] = oc
+                return "OK"
+            raise AssertionError(f"Unhandled op: {op}")
+
+        rdb._cmd = fake_cmd  # type: ignore[method-assign]
+        ro1 = rdb.create_order(
+            {
+                "product_id": "beta_single", "product_name": "Pre-order",
+                "topic_id": "tai-quan", "topic_name": "Tài Quan",
+                "subtotal_vnd": 100000, "discount_vnd": 0, "total_vnd": 100000,
+                "customer_name": "An", "customer_email": "an@example.com",
+                "gender": "Nam", "calendar_type": "solar", "birth_date": "1995-08-15",
+                "birth_time": "Giờ Thìn (07:00 - 09:00)", "consumes_slot": True,
+            },
+            transfer_prefix="TMD",
+            reserve_minutes=15,
+        )
+        rdb.set_payos_details(ro1["order_code"], {"paymentLinkId": "pl1", "checkoutUrl": "https://pay.payos.vn/web/pl1", "bin": "970422"})
+        assert rdb.get_order_by_payos_code(ro1["payos_order_code"])["payos_checkout_url"] == "https://pay.payos.vn/web/pl1"
+        ro1_paid, is_new = rdb.mark_paid(ro1["order_code"], provider="payos", payment_ref="REF1", amount_vnd=100000)
+        assert is_new is True and ro1_paid["status"] == "PAID"
+        _, is_new2 = rdb.mark_paid(ro1["order_code"], provider="payos", payment_ref="REF1", amount_vnd=100000)
+        assert is_new2 is False
+        assert rdb.get_public_stats()["slots_remaining"] == 1
+        rdb.create_order(
+            {
+                "product_id": "beta_single", "product_name": "Pre-order",
+                "topic_id": "hon-nhan", "topic_name": "Hôn Nhân",
+                "subtotal_vnd": 100000, "discount_vnd": 0, "total_vnd": 100000,
+                "customer_name": "Bình", "customer_email": "binh@example.com",
+                "gender": "Nữ", "calendar_type": "solar", "birth_date": "1996-02-29",
+                "birth_time": "Giờ Ngọ (11:00 - 13:00)", "consumes_slot": True,
+            },
+            transfer_prefix="TMD",
+            reserve_minutes=15,
+        )
+        try:
+            rdb.create_order(
+                {
+                    "product_id": "beta_single", "product_name": "Pre-order",
+                    "subtotal_vnd": 100000, "discount_vnd": 0, "total_vnd": 100000,
+                    "customer_name": "Overflow", "customer_email": "o@example.com",
+                    "gender": "Nam", "calendar_type": "solar", "birth_date": "1997-01-01",
+                    "birth_time": "Giờ Tý (23:00 - 01:00)", "consumes_slot": True,
+                },
+                transfer_prefix="TMD",
+                reserve_minutes=15,
+            )
+            raise AssertionError("Expected SOLD_OUT on Redis adapter")
+        except Exception as exc:
+            assert "SOLD_OUT" in str(getattr(exc, "code", ""))
+
+        rdb.add_waitlist(name="Cúc", email="c@example.com", phone="", interest="Định giờ sinh", note="")
+        assert rdb.get_public_stats()["waitlist_count"] == 1
+        assert rdb.get_admin_stats()["orders_total"] == 2
+
+    print("ALL TRI MENH DO + PAYOS + VERCEL + REDIS TESTS PASSED!")
 
 
 if __name__ == "__main__":

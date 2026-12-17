@@ -61,11 +61,23 @@ def make_handler_class(ctx: AppContext):
     return PreorderHandler
 
 
+def create_database(settings: Settings):
+    if settings.redis_configured:
+        from backend.redis_db import UpstashRedisDatabase
+
+        return UpstashRedisDatabase(
+            settings.upstash_redis_rest_url,
+            settings.upstash_redis_rest_token,
+            slots_total=settings.slots_total,
+        )
+    return Database(settings.db_path, slots_total=settings.slots_total)
+
+
 def create_server(settings: Settings | None = None) -> tuple[ThreadingHTTPServer, AppContext]:
     cfg = settings or load_settings()
     if not cfg.demo_mode and not cfg.admin_token:
         raise RuntimeError("Khi DEMO_MODE=false bắt buộc phải thiết lập ADMIN_TOKEN trong .env")
-    db = Database(cfg.db_path, slots_total=cfg.slots_total)
+    db = create_database(cfg)
     mailer = Mailer(cfg, db)
     ctx = AppContext(cfg, db, mailer)
     server = ThreadingHTTPServer((cfg.host, cfg.port), make_handler_class(ctx))

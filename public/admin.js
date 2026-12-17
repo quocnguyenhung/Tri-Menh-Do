@@ -70,9 +70,11 @@ function badgeClass(status) {
 
 function renderOverview(data) {
   const s = data.stats;
-  const storagePill = data.ephemeral_storage
-    ? '<span class="env-pill">Lưu trữ: <strong>/tmp (tạm trên Vercel - nên gắn DB bền vững)</strong></span>'
-    : '<span class="env-pill">Lưu trữ: <strong>SQLite (bền vững local)</strong></span>';
+  const storagePill = data.storage_backend === 'upstash_redis'
+    ? '<span class="env-pill">Lưu trữ: <strong>Upstash Redis (bền vững)</strong></span>'
+    : (data.ephemeral_storage
+      ? '<span class="env-pill">Lưu trữ: <strong>/tmp (tạm trên Vercel - nên gắn Upstash Redis)</strong></span>'
+      : '<span class="env-pill">Lưu trữ: <strong>SQLite (bền vững local)</strong></span>');
   $('env-strip').innerHTML = `
     <span class="env-pill">Demo Mode: <strong>${data.demo_mode ? 'Bật' : 'Tắt (Prod)'}</strong></span>
     <span class="env-pill">Email: <strong>${esc(data.email_provider)}</strong></span>

@@ -690,15 +690,28 @@ async function refreshStats() {
 
 function getBirthDateValue() {
   if (state.calendarType === 'solar') {
-    return $('co-birth-date').value.trim();
+    const d = $('co-solar-day').value.replace(/\D/g, '');
+    const m = $('co-solar-month').value.replace(/\D/g, '');
+    const y = $('co-solar-year').value.replace(/\D/g, '');
+    const dd = Number(d);
+    const mm = Number(m);
+    const yy = Number(y);
+    if (!d || !m || y.length !== 4 || dd < 1 || dd > 31 || mm < 1 || mm > 12 || yy < 1920 || yy > 2026) {
+      return '';
+    }
+    const check = new Date(yy, mm - 1, dd);
+    if (check.getFullYear() !== yy || check.getMonth() !== mm - 1 || check.getDate() !== dd) {
+      return '';
+    }
+    return `${yy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
   }
-  const d = $('co-lunar-day').value.trim();
-  const m = $('co-lunar-month').value.trim();
-  const y = $('co-lunar-year').value.trim();
+  const d = $('co-lunar-day').value.replace(/\D/g, '');
+  const m = $('co-lunar-month').value.replace(/\D/g, '');
+  const y = $('co-lunar-year').value.replace(/\D/g, '');
   const dd = Number(d);
   const mm = Number(m);
   const yy = Number(y);
-  if (!d || !m || !y || dd < 1 || dd > 30 || mm < 1 || mm > 12 || yy < 1920 || yy > 2026) {
+  if (!d || !m || y.length !== 4 || dd < 1 || dd > 30 || mm < 1 || mm > 12 || yy < 1920 || yy > 2026) {
     return '';
   }
   const leap = $('co-lunar-leap').checked ? ', nhuận' : '';
@@ -809,6 +822,22 @@ function bindEvents() {
     renderCheckoutConfig();
   });
 
+  // Numeric-only + smooth auto-advance on 3-box Vietnamese date pickers
+  const bindDateAutoJump = (dayId, monthId, yearId) => {
+    const dayEl = $(dayId);
+    const monthEl = $(monthId);
+    const yearEl = $(yearId);
+    [dayEl, monthEl, yearEl].forEach((el) => {
+      el.addEventListener('input', () => {
+        el.value = el.value.replace(/\D/g, '');
+        if (el === dayEl && el.value.length === 2) monthEl.focus();
+        else if (el === monthEl && el.value.length === 2) yearEl.focus();
+      });
+    });
+  };
+  bindDateAutoJump('co-solar-day', 'co-solar-month', 'co-solar-year');
+  bindDateAutoJump('co-lunar-day', 'co-lunar-month', 'co-lunar-year');
+
   // Gender & Calendar segments
   document.querySelectorAll('[data-gender]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -844,8 +873,8 @@ function bindEvents() {
     const birthDateVal = getBirthDateValue();
     if (!birthDateVal) {
       errBox.textContent = state.calendarType === 'solar'
-        ? 'Vui lòng chọn ngày tháng năm sinh Dương lịch.'
-        : 'Vui lòng nhập đầy đủ Ngày (1-30), Tháng (1-12), Năm (1920-2026) Âm lịch.';
+        ? 'Vui lòng nhập đúng Ngày / Tháng / Năm sinh Dương lịch (ví dụ: 15 / 08 / 1995).'
+        : 'Vui lòng nhập đúng Ngày (1-30) / Tháng (1-12) / Năm (1920-2026) Âm lịch.';
       errBox.hidden = false;
       $('step-2-body').scrollTop = $('step-2-body').scrollHeight;
       return;
