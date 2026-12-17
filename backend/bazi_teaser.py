@@ -122,6 +122,162 @@ DAY_MASTER_NOTES = {
 }
 
 
+CHI_MAIN_STEM = [
+    "Quý", "Kỷ", "Giáp", "Ất", "Mậu", "Bính", "Đinh", "Kỷ", "Canh", "Tân", "Mậu", "Nhâm",
+]
+
+# Classic Manh Phai Day Pillar notes grounded in So_cap.md / Trung_cap.md (can-chi-tuong-rules.md)
+SPECIAL_DAY_PILLARS = {
+    "Đinh Sửu": (
+        "Nội Thực thần · Kim Tài khố",
+        "Trụ Đinh Sửu mang tượng riêng trong Manh Phái: bề ngoài trầm tĩnh nhưng bên trong có chiều sâu với nghiên cứu khó, tư duy hệ thống hoặc huyền học.",
+    ),
+    "Tân Sửu": (
+        "Trong đục thấy trong",
+        "Sách gốc gọi Tân Sửu là cách gạn lọc trong hoàn cảnh rối: môi trường càng thử thách bạn càng dễ giữ chuẩn mực và đứng vững lâu hơn người khác.",
+    ),
+    "Giáp Dần": (
+        "Tọa Lộc · Mộc sống",
+        "Cây lớn đứng vững trên rễ thật. Sách ghi người ngày Giáp Dần thường có trí nhớ và sức bền tinh thần nổi bật, chỉ kỵ bị va chạm mạnh vào trụ ngày.",
+    ),
+    "Bính Tuất": (
+        "Mang tượng · Hỏa khố",
+        "Nguồn sáng nằm sẵn trên kho kín. Bạn thường giấu thực lực chứ không khoe sớm; điều cần soi kỹ là năm và vận nào mở được kho này ra.",
+    ),
+    "Đinh Mùi": (
+        "Mang tượng · Đất nóng",
+        "Ánh đèn đi cùng đất khô nóng: nội lực bền và tự trọng cao, nhưng dễ tự gồng quá lâu trong chuyện gia đình hoặc sức khỏe nếu thiếu tiết chế.",
+    ),
+    "Bính Thìn": (
+        "Mang tượng · Thủy khố",
+        "Mặt trời soi qua vùng ẩm thấp: vẻ ngoài rõ ràng nhưng nội tâm nhiều tầng nghĩ; thành bại phụ thuộc mạnh vào việc trụ Giờ có giữ được độ sáng hay không.",
+    ),
+    "Mậu Thìn": (
+        "Mang tượng · Thủy khố",
+        "Đất dày ôm kho nước lớn, thường có duyên với tài sản bền, quy hoạch hoặc công việc tầm nhìn dài. Điểm mấu chốt là kho này đang đóng hay đang mở.",
+    ),
+    "Mậu Thân": (
+        "Mang tượng · Thực sinh Tài",
+        "Đất lớn sinh Kim chắc: hợp làm việc cần logic, số liệu, kỹ thuật hoặc tài chính thực chiến; hiếm khi thích kiểu nói suông không ra kết quả.",
+    ),
+    "Kỷ Dậu": (
+        "Mang tượng · Đất nuôi ngọc",
+        "Khéo sắp xếp chi tiết và có gu thẩm mỹ rõ. Bạn hay nhìn ra điểm chưa ổn trước người khác, nhưng dễ mệt nếu cái gì cũng muốn tự tay chỉnh cho hoàn hảo.",
+    ),
+    "Canh Tý": (
+        "Mang tượng · Kim sinh Thủy",
+        "Sắt thép gặp dòng chảy linh hoạt: đầu óc sắc bén, quyết nhanh và trọng sự sòng phẳng; điều dễ làm bạn phân tâm là cảm xúc ẩn phía sau vẻ cứng rắn.",
+    ),
+    "Tân Hợi": (
+        "Mang tượng · Ngọc gặp nước tĩnh",
+        "Sách ví tổ hợp Tân + Hợi gần với bút mực, viết lách hoặc chuyên môn tinh tế: bạn hợp làm sâu bằng chất xám riêng hơn là chạy theo ồn ào.",
+    ),
+    "Nhâm Dần": (
+        "Mang tượng · Nước sinh Mộc",
+        "Dòng nước lớn nuôi cây vươn thẳng: thông minh nhanh nhạy, càng bước ra ngoài và xoay chuyển nhiều bạn càng dễ gặp cơ hội lớn.",
+    ),
+    "Quý Mão": (
+        "Mang tượng · Mưa nuôi hoa",
+        "Tinh tế, khéo cảm nhận và dễ tạo thiện cảm với người đối diện. Trụ Giờ sẽ quyết định bạn hợp đi đường an toàn hay nên bứt khỏi vùng quen thuộc.",
+    ),
+    "Ất Tỵ": (
+        "Mang tượng · Hoa cỏ gặp sáng",
+        "Lanh lợi, thích ứng nhanh và biết cách làm nổi bật năng lực đúng lúc. Điểm đáng soi là nguồn sáng bên dưới đang giúp bạn bật lên hay làm hao sức.",
+    ),
+    "Giáp Ngọ": (
+        "Mang tượng · Gỗ gặp lửa",
+        "Thẳng tính, nhiệt huyết và dễ được chú ý khi vào việc; nhưng vì năng lượng đốt nhanh nên dễ kiệt sức nếu ôm đồm quá nhiều vai cùng lúc.",
+    ),
+}
+
+# Exact Yang-stem Yangren (Duong Nhan) branches in Manh Phai (Trung_cap Ch. IV)
+DUONG_NHAN_MAP = {"Giáp": "Mão", "Bính": "Ngọ", "Mậu": "Mùi", "Canh": "Dậu", "Nhâm": "Tý"}
+
+# Exact Ten-God fallback hints grounded in thap-than-y-tu.md
+TEN_GOD_HINTS = {
+    "Tỷ Kiên": (
+        "Tọa Lộc tại ngày",
+        "Bạn tự trụ vững bằng chính nội lực của mình, độc lập và khó dựa dẫm người khác. Sách Manh Phái lưu ý: trụ ngày tọa Lộc rất kỵ va chạm mạnh vì chạm thẳng nền tảng thân thể và gia đạo.",
+    ),
+    "Kiếp Tài": (
+        "Tọa Tỷ Kiếp",
+        "Bạn có sức chịu áp lực cao và tinh thần cạnh tranh rõ. Khi hợp tác hoặc chuyện tình cảm căng lên, ranh giới giữa bản lĩnh và bốc đồng lại rất sát nhau.",
+    ),
+    "Thực Thần": (
+        "Tọa Thực Thần",
+        "Bên trong bạn có sự điềm đạm, trọng trải nghiệm thật và khá tinh về chuyên môn hoặc khẩu tài. Điểm mấu chốt cần soi ở trụ Giờ là sức sáng tạo này có ra thành tiền bền hay không.",
+    ),
+    "Thương Quan": (
+        "Tọa Thương Quan",
+        "Thông minh nhanh nhạy, không thích bị đóng khung; nhưng sách Manh Phái nói rõ phía sau sự sắc sảo ấy bạn lại khá nhạy cảm và dễ bất an với hiện trạng.",
+    ),
+    "Chính Tài": (
+        "Tọa Chính Tài",
+        "Bạn thực tế, giữ chữ tín và coi trọng giá trị cầm nắm được hơn là lời hứa đẹp. Cần thêm trụ Giờ để biết bạn hợp giữ nhịp ổn định hay sẽ có năm bật mạnh.",
+    ),
+    "Thiên Tài": (
+        "Tọa Thiên Tài",
+        "Nhạy với cơ hội và thích sự xoay chuyển rộng rãi hơn là gò bó một nguồn thu cố định. Đường tiền bền hay bấp bênh phụ thuộc trực tiếp vào cách 4 trụ tương tác.",
+    ),
+    "Chính Quan": (
+        "Tọa Chính Quan",
+        "Có nguyên tắc, trọng trách nhiệm và dễ được giao vai trò cầm trịch. Đôi khi vì giữ khuôn phép quá kỹ mà bạn tự đặt lên vai nhiều áp lực không cần thiết.",
+    ),
+    "Thất Sát": (
+        "Tọa Thất Sát",
+        "Chịu lực tốt, ý chí mạnh và ít khi chịu đứng yên dưới bóng người khác. Sách gốc phân rất rõ: nếu Sát có đường hóa giải thì thành bản lĩnh lớn, thiếu hóa giải dễ tự mệt vì đa nghi hoặc căng thẳng.",
+    ),
+    "Chính Ấn": (
+        "Tọa Chính Ấn",
+        "Bạn coi trọng sự tử tế, nền tảng kiến thức và cảm giác an tâm lâu dài. Điểm dễ vướng là khi ở vùng an toàn quá lâu, bạn có thể chậm ra quyết định trước cơ hội mới.",
+    ),
+    "Thiên Ấn": (
+        "Tọa Thiên Ấn",
+        "Trực giác sắc và hay nhìn ra lối đi riêng mà số đông ít để ý; bạn hợp chiều sâu chuyên môn, tư vấn hoặc lĩnh vực đặc thù hơn là làm việc đại trà.",
+    ),
+}
+
+
+def _ten_god(dm_idx: int, target_idx: int) -> str:
+    dm_el = dm_idx // 2
+    tg_el = target_idx // 2
+    same_pol = (dm_idx % 2) == (target_idx % 2)
+    diff = (tg_el - dm_el) % 5
+    if diff == 0:
+        return "Tỷ Kiên" if same_pol else "Kiếp Tài"
+    if diff == 1:
+        return "Thực Thần" if same_pol else "Thương Quan"
+    if diff == 2:
+        return "Thiên Tài" if same_pol else "Chính Tài"
+    if diff == 3:
+        return "Thất Sát" if same_pol else "Chính Quan"
+    return "Thiên Ấn" if same_pol else "Chính Ấn"
+
+
+def _day_pillar_hint(day_can_idx: int, day_chi_idx: int) -> dict:
+    dm_name = CAN[day_can_idx]
+    chi_name = CHI[day_chi_idx]
+    pillar_name = f"{dm_name} {chi_name}"
+    if pillar_name in SPECIAL_DAY_PILLARS:
+        tag, text = SPECIAL_DAY_PILLARS[pillar_name]
+    elif DUONG_NHAN_MAP.get(dm_name) == chi_name:
+        tag = "Tọa Dương Nhận"
+        text = (
+            f"Ngày {pillar_name} mang khí Dương Nhận ở trụ ngày: quyết liệt, dám xông pha việc khó "
+            "nhưng khi đối đầu căng thẳng rất dễ mất hòa khí hoặc hao sức."
+        )
+    else:
+        main_stem = CHI_MAIN_STEM[day_chi_idx]
+        tg = _ten_god(day_can_idx, CAN.index(main_stem))
+        tag, text = TEN_GOD_HINTS[tg]
+    return {
+        "pillar": pillar_name,
+        "tag": tag,
+        "text": text,
+        "hook": f"Cùng là trụ {pillar_name}, nhưng chỉ cần khác giờ sinh là khác hẳn đường tiền bạc, tình duyên và năm đổi vận.",
+    }
+
+
 def _julian_day_utc(year: int, month: int, day: int, hour: float = 0.0) -> float:
     y, m = year, month
     if m <= 2:
@@ -211,6 +367,7 @@ def compute_solar_three_pillars(year: int, month: int, day: int) -> dict:
         ],
         "day_master": {
             "can": dm_name,
+            "chi": CHI[day_chi],
             "polarity": CAN_POLARITY[day_can],
             "element": CAN_ELEMENT[day_can],
             "image": note["image"],
@@ -218,5 +375,6 @@ def compute_solar_three_pillars(year: int, month: int, day: int) -> dict:
             "body": note["body"],
             "locked": note["locked"],
         },
+        "pillar_hint": _day_pillar_hint(day_can, day_chi),
         "disclaimer": "Đây mới là tầng ngày sinh (chưa gồm giờ sinh). Để đọc chính xác tiền bạc, tình yêu và 5 năm tới cần đủ giờ sinh.",
     }

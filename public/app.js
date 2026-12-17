@@ -647,9 +647,35 @@ function renderTeaserResult(teaser) {
 
   const dm = teaser.day_master || {};
   const dmElCls = ELEMENT_CLASS[dm.element] || '';
-  $('tz-dm-tag').innerHTML = `Bản tính gốc - <span class="el-chip ${dmElCls}"><i class="el-dot"></i>${esc(dm.can || '')}</span> (${esc(dm.image || '')})`;
+  $('tz-dm-tag').innerHTML = `
+    <span class="dm-eyebrow">Nhật chủ</span>
+    <span class="dm-pill ${dmElCls}">
+      <i class="el-dot"></i>
+      <span>${esc(dm.can || '')}</span>
+      <span class="dm-pill-sep">·</span>
+      <span>${esc(dm.element || '')}</span>
+      <span class="dm-pill-sep">·</span>
+      <span>${esc(dm.image || '')}</span>
+    </span>`;
   $('tz-dm-headline').textContent = dm.headline || '';
   $('tz-dm-body').textContent = dm.body || '';
+
+  const hint = teaser.pillar_hint;
+  const hintBox = $('tz-pillar-hint');
+  if (hintBox && hint) {
+    const dayPillar = (teaser.pillars || []).find((p) => p.is_day_master);
+    const canCls = dayPillar ? (ELEMENT_CLASS[dayPillar.can_element] || '') : '';
+    const chiCls = dayPillar ? (ELEMENT_CLASS[dayPillar.chi_element] || '') : '';
+    const pairHtml = dayPillar
+      ? `<span class="${canCls}">${esc(dayPillar.can)}</span> <span class="${chiCls}">${esc(dayPillar.chi)}</span>`
+      : esc(hint.pillar || '');
+    $('tz-hint-head').innerHTML = `<span>Tổ hợp ngày sinh: ${pairHtml}</span><span class="pillar-hint-tag">${esc(hint.tag || '')}</span>`;
+    $('tz-hint-text').textContent = hint.text || '';
+    $('tz-hint-hook').textContent = hint.hook || '';
+    hintBox.hidden = false;
+  } else if (hintBox) {
+    hintBox.hidden = true;
+  }
   $('tz-locked-list').innerHTML = (dm.locked || [])
     .map((q) => `<li>${LOCK_ICON_SVG}<span>${esc(q)}</span></li>`)
     .join('');

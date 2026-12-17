@@ -122,12 +122,18 @@ def run_all() -> None:
             for forbidden in ("1.500 - 2.500 chữ", "3.500 - 5.000 chữ", "Tài Quan", "Lục Thân"):
                 assert forbidden not in cfg_txt, f"Forbidden jargon/word-count in {cfg_name}: {forbidden}"
 
-        # 2b3. Verify POST /api/teaser (Lập Xuân boundary + classic date + invalid date)
+        # 2b3. Verify POST /api/teaser (Lập Xuân boundary + classic date + pillar_hint + invalid date)
         st, tz, _ = _req(ctx, "POST", "/api/teaser", {"day": 15, "month": 8, "year": 1995})
         assert st == 200 and tz["ok"] is True
         pillars = tz["teaser"]["pillars"]
         assert [(p["can"], p["chi"]) for p in pillars] == [("Ất", "Hợi"), ("Giáp", "Thân"), ("Mậu", "Dần")], pillars
         assert tz["teaser"]["day_master"]["can"] == "Mậu" and len(tz["teaser"]["day_master"]["locked"]) == 3
+        assert tz["teaser"]["pillar_hint"]["pillar"] == "Mậu Dần" and tz["teaser"]["pillar_hint"]["tag"] == "Tọa Thất Sát"
+
+        # 2026-10-30 is Đinh Sửu (special Manh Phai Day Pillar)
+        st, tz_ds, _ = _req(ctx, "POST", "/api/teaser", {"day": 30, "month": 10, "year": 2026})
+        assert st == 200 and tz_ds["teaser"]["pillar_hint"]["pillar"] == "Đinh Sửu"
+        assert "Nội Thực thần" in tz_ds["teaser"]["pillar_hint"]["tag"]
 
         st, tz_pre, _ = _req(ctx, "POST", "/api/teaser", {"day": 3, "month": 2, "year": 2000})
         assert st == 200 and [(p["can"], p["chi"]) for p in tz_pre["teaser"]["pillars"]] == [("Kỷ", "Mão"), ("Đinh", "Sửu"), ("Tân", "Mão")]
