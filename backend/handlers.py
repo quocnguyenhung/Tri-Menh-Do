@@ -340,7 +340,7 @@ def handle_request(
         if method == "GET" and path.startswith("/assets/"):
             rel = unquote(path[len("/assets/") :])
             return _serve_static(rel)
-        if method == "GET" and path in ("/styles.css", "/app.js", "/admin.css", "/admin.js"):
+        if method == "GET" and path in ("/styles.css", "/app.js", "/admin.css", "/admin.js", "/robots.txt", "/sitemap.xml", "/favicon.svg"):
             return _serve_static(path.lstrip("/"))
 
         # ---- Public API ----
