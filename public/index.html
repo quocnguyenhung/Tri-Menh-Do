@@ -230,12 +230,13 @@
         <div class="lookup-single">
           <h3>Tra cứu đơn hàng</h3>
           <p class="utility-desc">Xem trạng thái thanh toán hoặc mở lại mã VietQR PayOS nếu bạn đang giữ chỗ.</p>
-          <form id="lookup-form" class="stack-form">
+          <form id="lookup-form" class="stack-form" novalidate>
             <div class="field-row">
               <input type="text" id="lookup-code" placeholder="Mã đơn: TMD-..." required autocomplete="off" />
               <input type="email" id="lookup-email" placeholder="Email đã đặt" required />
             </div>
             <button class="btn btn-primary" type="submit">Tra cứu đơn</button>
+            <p class="inline-feedback is-error" id="lookup-error" hidden></p>
           </form>
           <div id="lookup-result" class="lookup-result" hidden></div>
         </div>

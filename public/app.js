@@ -381,7 +381,8 @@ function onHourTileClick(slotId) {
   const hint = $('hour-selection-hint');
 
   if (!state.unsureBirthTime) {
-    state.selectedHourSlots = [slotId];
+    clearFieldInvalid(document.querySelector('.hour-section'));
+  state.selectedHourSlots = [slotId];
     renderHourPicker();
     return;
   }
@@ -412,6 +413,7 @@ function onHourTileClick(slotId) {
   }
 
   state.selectedHourSlots = [...cur, slotId];
+  clearFieldInvalid(document.querySelector('.hour-section'));
   renderHourPicker();
 }
 
@@ -653,8 +655,8 @@ function openCheckout(productId = 'beta_single', topicId = null, startRectify = 
   if (state.lastTeaserDate && !$('co-solar-year').value.trim()) {
     prefillSolarDate(state.lastTeaserDate);
   }
-  $('co-step2-error').hidden = true;
-  $('co-rectify-error').hidden = true;
+  clearFormErrors($('step-2'), $('co-step2-error'));
+  clearFormErrors($('step-rectify'), $('co-rectify-error'));
   renderCheckoutConfig();
   renderHourPicker();
   syncStepPricingUI();
@@ -838,7 +840,62 @@ function getBirthDateValue() {
   return `${String(dd).padStart(2, '0')}/${String(mm).padStart(2, '0')}/${yy} (Âm lịch${leap})`;
 }
 
+function clearFieldInvalid(el) {
+  el?.classList.remove('is-invalid');
+  el?.removeAttribute('aria-invalid');
+}
+
+function markInvalid(el) {
+  if (!el) return;
+  el.classList.add('is-invalid');
+  el.setAttribute('aria-invalid', 'true');
+}
+
+function clearFormErrors(scopeEl, errBoxEl) {
+  scopeEl?.querySelectorAll('.is-invalid').forEach(clearFieldInvalid);
+  if (errBoxEl) {
+    errBoxEl.hidden = true;
+    errBoxEl.textContent = '';
+  }
+}
+
+function showFormError(errBoxEl, message, firstTarget) {
+  if (errBoxEl) {
+    errBoxEl.textContent = message;
+    errBoxEl.classList.add('is-error');
+    errBoxEl.hidden = false;
+  }
+  if (firstTarget) {
+    firstTarget.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    if (typeof firstTarget.focus === 'function' && !firstTarget.matches('div, label')) {
+      firstTarget.focus({ preventScroll: true });
+    }
+  }
+}
+
+function bindAutoClearInvalid() {
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.matches?.('input, textarea, select')) {
+      clearFieldInvalid(t);
+      const cell = t.closest('.u-date-cell, .date-cell');
+      if (cell) clearFieldInvalid(cell);
+      const form = t.closest('form');
+      if (form && !form.querySelector('.is-invalid')) {
+        form.querySelector('.inline-feedback.is-error')?.setAttribute('hidden', '');
+      }
+    }
+  });
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.id === 'co-consent') {
+      clearFieldInvalid(t.closest('.consent-row'));
+    }
+  });
+}
+
 function bindEvents() {
+  bindAutoClearInvalid();
   // Sample report tabs
   document.querySelectorAll('[data-sample-tab]').forEach((tab) => {
     tab.addEventListener('click', () => {
@@ -959,26 +1016,38 @@ function bindEvents() {
   bindDateAutoJump('co-solar-day', 'co-solar-month', 'co-solar-year');
   bindDateAutoJump('co-lunar-day', 'co-lunar-month', 'co-lunar-year');
 
-  // Free 3-pillar Teaser form
+  // Free 3-pillar Teaser form (Unified validation)
   const tzForm = $('teaser-form');
   if (tzForm) {
     tzForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const errEl = $('tz-error');
-      errEl.hidden = true;
-      const dRaw = $('tz-day').value.replace(/\D/g, '');
-      const mRaw = $('tz-month').value.replace(/\D/g, '');
-      const yRaw = $('tz-year').value.replace(/\D/g, '');
+      clearFormErrors(tzForm, errEl);
+      const dEl = $('tz-day');
+      const mEl = $('tz-month');
+      const yEl = $('tz-year');
+      const dRaw = dEl.value.replace(/\D/g, '');
+      const mRaw = mEl.value.replace(/\D/g, '');
+      const yRaw = yEl.value.replace(/\D/g, '');
       const dd = Number(dRaw);
       const mm = Number(mRaw);
       const yy = Number(yRaw);
-      const check = new Date(yy, mm - 1, dd);
-      const valid = dRaw && mRaw && yRaw.length === 4
-        && dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12 && yy >= 1920 && yy <= 2026
-        && check.getFullYear() === yy && check.getMonth() === mm - 1 && check.getDate() === dd;
-      if (!valid) {
-        errEl.textContent = 'Vui lòng nhập đúng Ngày / Tháng / Năm Dương lịch (ví dụ: 15 / 08 / 1995).';
-        errEl.hidden = false;
+      const invalidCells = [];
+      if (!dRaw || dd < 1 || dd > 31) invalidCells.push(dEl);
+      if (!mRaw || mm < 1 || mm > 12) invalidCells.push(mEl);
+      if (yRaw.length !== 4 || yy < 1920 || yy > 2026) invalidCells.push(yEl);
+      if (invalidCells.length === 0) {
+        const check = new Date(yy, mm - 1, dd);
+        if (check.getFullYear() !== yy || check.getMonth() !== mm - 1 || check.getDate() !== dd) {
+          invalidCells.push(dEl, mEl, yEl);
+        }
+      }
+      if (invalidCells.length > 0) {
+        invalidCells.forEach((inp) => markInvalid(inp.closest('.u-date-cell')));
+        const msg = !dRaw && !mRaw && !yRaw
+          ? 'Vui lòng nhập ngày sinh Dương lịch (ví dụ: 15 / 08 / 1995).'
+          : 'Ngày sinh chưa hợp lệ. Kiểm tra lại các ô được đánh dấu.';
+        showFormError(errEl, msg, invalidCells[0]);
         return;
       }
 
@@ -993,8 +1062,7 @@ function bindEvents() {
         state.lastTeaserDate = { day: dd, month: mm, year: yy };
         renderTeaserResult(res.teaser);
       } catch (err) {
-        errEl.textContent = err.message;
-        errEl.hidden = false;
+        showFormError(errEl, err.message, dEl);
       } finally {
         btn.disabled = false;
         btn.innerHTML = 'Xem thử miễn phí <span aria-hidden="true">→</span>';
@@ -1003,7 +1071,7 @@ function bindEvents() {
   }
   $('tz-reset')?.addEventListener('click', () => {
     $('teaser-result').hidden = true;
-    $('tz-error').hidden = true;
+    clearFormErrors($('teaser-form'), $('tz-error'));
     $('tz-day').focus();
   });
   $('tz-open-checkout')?.addEventListener('click', () => {
@@ -1110,55 +1178,64 @@ function bindEvents() {
     }
   }
 
-  // Step 2 submit: validate -> either go to mandatory Step 3 (Rectification) OR create order directly
+  // Step 2 submit: unified multi-field validation -> Step 3 (Rectification) OR create order directly
   $('step-2').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const form = $('step-2');
     const errBox = $('co-step2-error');
-    errBox.hidden = true;
+    clearFormErrors(form, errBox);
 
-    const name = $('co-name').value.trim();
-    const email = $('co-email').value.trim();
-    if (name.length < 2) {
-      errBox.textContent = 'Vui lòng nhập họ và tên đầy đủ.';
-      errBox.hidden = false;
-      $('step-2-body').scrollTop = 0;
-      $('co-name').focus();
-      return;
+    const issues = [];
+    const nameEl = $('co-name');
+    const emailEl = $('co-email');
+    if (nameEl.value.trim().length < 2) {
+      markInvalid(nameEl);
+      issues.push({ el: nameEl, msg: 'Vui lòng nhập họ và tên đầy đủ.' });
     }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      errBox.textContent = 'Vui lòng nhập địa chỉ email hợp lệ.';
-      errBox.hidden = false;
-      $('step-2-body').scrollTop = 0;
-      $('co-email').focus();
-      return;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailEl.value.trim())) {
+      markInvalid(emailEl);
+      issues.push({ el: emailEl, msg: 'Vui lòng nhập địa chỉ email hợp lệ.' });
     }
 
     const birthDateVal = getBirthDateValue();
     if (!birthDateVal) {
-      errBox.textContent = state.calendarType === 'solar'
-        ? 'Vui lòng nhập đúng Ngày / Tháng / Năm sinh Dương lịch (ví dụ: 15 / 08 / 1995).'
-        : 'Vui lòng nhập đúng Ngày (1-30) / Tháng (1-12) / Năm (1920-2026) Âm lịch.';
-      errBox.hidden = false;
-      return;
+      const ids = state.calendarType === 'solar'
+        ? ['co-solar-day', 'co-solar-month', 'co-solar-year']
+        : ['co-lunar-day', 'co-lunar-month', 'co-lunar-year'];
+      ids.forEach((id) => markInvalid($(id)?.closest('.date-cell')));
+      issues.push({
+        el: $(ids[0]),
+        msg: state.calendarType === 'solar'
+          ? 'Vui lòng nhập đúng Ngày / Tháng / Năm Dương lịch (ví dụ: 15 / 08 / 1995).'
+          : 'Vui lòng nhập đúng Ngày (1-30) / Tháng (1-12) / Năm (1920-2026) Âm lịch.',
+      });
     }
+
+    const hourBox = document.querySelector('.hour-section');
     if (state.selectedHourSlots.length === 0) {
-      errBox.textContent = 'Vui lòng chọn giờ sinh (1 trong 12 khung giờ).';
-      errBox.hidden = false;
-      return;
+      markInvalid(hourBox);
+      issues.push({ el: hourBox, msg: 'Vui lòng chọn giờ sinh (1 trong 12 khung giờ).' });
+    } else if (state.unsureBirthTime && (state.selectedHourSlots.length < 2 || state.selectedHourSlots.length > 3)) {
+      markInvalid(hourBox);
+      issues.push({ el: hourBox, msg: 'Khi không rõ giờ sinh chính xác, vui lòng chọn 2 - 3 khung giờ liên tiếp.' });
     }
-    if (state.unsureBirthTime && (state.selectedHourSlots.length < 2 || state.selectedHourSlots.length > 3)) {
-      errBox.textContent = 'Khi không rõ giờ sinh chính xác, vui lòng chọn 2 đến 3 khung giờ liên tiếp bạn phân vân.';
-      errBox.hidden = false;
-      return;
-    }
+
     if (!$('co-consent').checked) {
-      errBox.textContent = 'Vui lòng xác nhận đồng ý lưu thông tin để nhận bản đọc.';
-      errBox.hidden = false;
+      const consentRow = $('co-consent').closest('.consent-row');
+      markInvalid(consentRow);
+      issues.push({ el: consentRow, msg: 'Vui lòng đánh dấu đồng ý lưu thông tin để nhận bản đọc.' });
+    }
+
+    if (issues.length > 0) {
+      const summary = issues.length === 1
+        ? issues[0].msg
+        : `Vui lòng hoàn thiện ${issues.length} mục được đánh dấu bên trên.`;
+      showFormError(errBox, summary, issues[0].el);
       return;
     }
 
     if (state.unsureBirthTime) {
-      $('co-rectify-error').hidden = true;
+      clearFormErrors($('step-rectify'), $('co-rectify-error'));
       syncStepPricingUI();
       setStep('rectify');
       return;
@@ -1167,34 +1244,40 @@ function bindEvents() {
     await submitOrderToApi(null, $('co-submit-order'), errBox, 'Giữ suất & tạo mã QR');
   });
 
-  // Step 3 (Rectification) submit: mandatory past-event validation -> create 1.000.000đ order
+  // Step 3 (Rectification) submit: unified mandatory past-event validation
   $('step-rectify').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const form = $('step-rectify');
     const errBox = $('co-rectify-error');
-    errBox.hidden = true;
+    clearFormErrors(form, errBox);
 
-    const education = $('rec-education').value.trim();
-    const familyEvents = $('rec-family').value.trim();
-    const majorEvents = $('rec-events').value.trim();
+    const eduEl = $('rec-education');
+    const famEl = $('rec-family');
+    const evtEl = $('rec-events');
+    const education = eduEl.value.trim();
+    const familyEvents = famEl.value.trim();
+    const majorEvents = evtEl.value.trim();
     const maritalDetail = $('rec-marital-detail').value.trim();
     const traitsNote = $('rec-traits').value.trim();
 
+    const issues = [];
     if (education.length < 2) {
-      errBox.textContent = 'Vui lòng nhập ngành học hoặc bằng cấp cao nhất.';
-      errBox.hidden = false;
-      $('rec-education').focus();
-      return;
+      markInvalid(eduEl);
+      issues.push({ el: eduEl, msg: 'Vui lòng nhập ngành học hoặc bằng cấp cao nhất.' });
     }
     if (familyEvents.length < 4) {
-      errBox.textContent = 'Vui lòng chia sẻ ngắn tình trạng cha mẹ / gia đình / con cái.';
-      errBox.hidden = false;
-      $('rec-family').focus();
-      return;
+      markInvalid(famEl);
+      issues.push({ el: famEl, msg: 'Vui lòng chia sẻ ngắn tình trạng cha mẹ / gia đình / con cái.' });
     }
     if (majorEvents.length < 8) {
-      errBox.textContent = 'Vui lòng nêu ít nhất 2 mốc biến cố lớn trong quá khứ (đổi việc, tài chính, tai nạn/bệnh...).';
-      errBox.hidden = false;
-      $('rec-events').focus();
+      markInvalid(evtEl);
+      issues.push({ el: evtEl, msg: 'Vui lòng nêu ít nhất 2 mốc biến cố lớn trong quá khứ.' });
+    }
+    if (issues.length > 0) {
+      const summary = issues.length === 1
+        ? issues[0].msg
+        : `Vui lòng điền đủ ${issues.length} mục bắt buộc được đánh dấu bên trên.`;
+      showFormError(errBox, summary, issues[0].el);
       return;
     }
 
@@ -1257,15 +1340,37 @@ function bindEvents() {
     }
   });
 
-  // Lookup
+  // Lookup (unified validation)
   $('lookup-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const form = $('lookup-form');
+    const errEl = $('lookup-error');
     const box = $('lookup-result');
+    clearFormErrors(form, errEl);
+    box.hidden = true;
+
+    const codeEl = $('lookup-code');
+    const emailEl = $('lookup-email');
+    const code = codeEl.value.trim().toUpperCase();
+    const email = emailEl.value.trim();
+    const issues = [];
+    if (code.length < 4) {
+      markInvalid(codeEl);
+      issues.push({ el: codeEl, msg: 'Vui lòng nhập mã đơn hàng (ví dụ: TMD-...).' });
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      markInvalid(emailEl);
+      issues.push({ el: emailEl, msg: 'Vui lòng nhập email đã dùng khi đặt đơn.' });
+    }
+    if (issues.length > 0) {
+      const msg = issues.length === 1 ? issues[0].msg : 'Vui lòng nhập cả mã đơn hàng và email đã đặt.';
+      showFormError(errEl, msg, issues[0].el);
+      return;
+    }
+
     box.hidden = false;
     box.innerHTML = 'Đang tra cứu...';
     try {
-      const code = $('lookup-code').value.trim().toUpperCase();
-      const email = $('lookup-email').value.trim();
       const res = await apiFetch(`/api/orders/lookup?code=${encodeURIComponent(code)}&email=${encodeURIComponent(email)}`);
       const o = res.order;
       const canReopen = o.status === 'PENDING_PAYMENT' || o.status === 'AWAITING_CONFIRMATION';
@@ -1280,7 +1385,8 @@ function bindEvents() {
       const reopen = $('btn-reopen-pay');
       if (reopen) reopen.addEventListener('click', () => openOrderPayment(o));
     } catch (err) {
-      box.innerHTML = `<strong>Không tìm thấy:</strong> ${esc(err.message)}`;
+      box.hidden = true;
+      showFormError(errEl, err.message, codeEl);
     }
   });
 

@@ -13,6 +13,10 @@
   --line-strong: #c8c4bc;
   --line-dark: rgba(255, 255, 255, 0.14);
 
+  --error: #9e2a2b;
+  --error-bg: #fbf2f2;
+  --error-line: #e0b0b0;
+
   --radius-xs: 6px;
   --radius-sm: 10px;
   --radius-md: 14px;
@@ -802,8 +806,21 @@ button, input, select, textarea { font: inherit; }
   color: var(--ink);
 }
 .is-dark .feature-list { border-top-color: var(--line-dark); color: #ebe8e2; }
-.feature-list li { display: flex; align-items: flex-start; gap: 9px; line-height: 1.48; }
-.feature-list li::before { content: "-"; color: var(--ink-muted); flex-shrink: 0; }
+.feature-list li { display: flex; align-items: flex-start; gap: 10px; line-height: 1.48; }
+.feature-list li::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230d0d0d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.2 8.4l3 3 6.6-6.8'/%3E%3C/svg%3E");
+}
+.is-dark .feature-list li::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.2 8.4l3 3 6.6-6.8'/%3E%3C/svg%3E");
+}
 
 /* 4 Plain-Language Topic Rows (open ledger, no heavy boxes) */
 .topics-ledger {
@@ -994,14 +1011,67 @@ input:focus, select:focus, textarea:focus {
 .lookup-result-row span { color: var(--ink-muted); white-space: nowrap; flex-shrink: 0; }
 .lookup-result-row strong { text-align: right; overflow-wrap: break-word; }
 
-.inline-feedback { margin: 10px 0 0 0; font-size: 13px; color: var(--ink); }
+.inline-feedback { margin: 10px 0 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); text-align: left; }
 .inline-feedback.is-error {
-  color: var(--ink-strong);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--error);
   font-weight: 500;
-  background: #f1efeb;
-  border-left: 2.5px solid var(--ink-strong);
-  padding: 8px 12px;
-  border-radius: var(--radius-xs);
+  background: var(--error-bg);
+  border: 1px solid var(--error-line);
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+}
+.inline-feedback.is-error[hidden] { display: none; }
+.inline-feedback.is-error::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  background-repeat: no-repeat;
+  background-size: 15px 15px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239e2a2b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.5'/%3E%3Cpath d='M8 4.8v3.6M8 11h.01'/%3E%3C/svg%3E");
+}
+
+/* Unified invalid field highlights across all forms */
+.u-date-cell.is-invalid {
+  border-bottom-color: var(--error);
+}
+.u-date-cell.is-invalid span {
+  color: var(--error);
+  font-weight: 600;
+}
+input.is-invalid,
+textarea.is-invalid,
+select.is-invalid {
+  border-color: var(--error) !important;
+  background: var(--error-bg) !important;
+}
+input.is-invalid:focus,
+textarea.is-invalid:focus,
+select.is-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(158, 42, 43, 0.14) !important;
+}
+.date-cell.is-invalid {
+  border-color: var(--error);
+  background: var(--error-bg);
+}
+.date-cell.is-invalid .date-sub {
+  color: var(--error);
+  font-weight: 600;
+}
+.hour-section.is-invalid {
+  border-color: var(--error);
+  background: var(--error-bg);
+}
+.consent-row.is-invalid {
+  color: var(--error) !important;
+  background: var(--error-bg);
+  border: 1px solid var(--error-line);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
 }
 
 /* ---------- Footer ---------- */
