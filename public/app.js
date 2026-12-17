@@ -459,11 +459,16 @@ function renderCheckoutConfig() {
       if (checked && a.requires_field === 'child_birth_year') {
         extra = `<div class="addon-extra"><input type="text" id="addon-child-year" inputmode="numeric" maxlength="4" placeholder="${esc(a.field_label || 'Năm sinh bé')}" value="${esc(state.childBirthYear)}" /></div>`;
       } else if (checked && a.requires_field === 'second_topic') {
-        const opts = topics
-          .filter((t) => t.id !== state.selectedTopicId)
-          .map((t) => `<option value="${esc(t.id)}" ${t.id === state.secondTopicId ? 'selected' : ''}>${esc(t.name)}</option>`)
+        const remainingTopics = topics.filter((t) => t.id !== state.selectedTopicId);
+        if (!remainingTopics.some((t) => t.id === state.secondTopicId) && remainingTopics[0]) {
+          state.secondTopicId = remainingTopics[0].id;
+        }
+        const pills = remainingTopics
+          .map(
+            (t) => `<button type="button" class="second-topic-pill ${t.id === state.secondTopicId ? 'is-selected' : ''}" data-second-topic="${esc(t.id)}" aria-pressed="${t.id === state.secondTopicId ? 'true' : 'false'}">${esc(t.name)}</button>`
+          )
           .join('');
-        extra = `<div class="addon-extra"><select id="addon-second-topic">${opts}</select></div>`;
+        extra = `<div class="addon-extra"><div class="addon-extra-label">${esc(a.field_label || 'Chọn chủ đề thứ 2')}</div><div class="second-topic-grid" role="radiogroup" aria-label="Chọn chủ đề thứ 2">${pills}</div></div>`;
       }
       return `
         <div class="addon-item ${checked ? 'is-selected' : ''}">
@@ -513,10 +518,12 @@ function renderCheckoutConfig() {
   if (childInput) {
     childInput.addEventListener('input', () => { state.childBirthYear = childInput.value.trim(); });
   }
-  const secondSel = $('addon-second-topic');
-  if (secondSel) {
-    secondSel.addEventListener('change', () => { state.secondTopicId = secondSel.value; });
-  }
+  document.querySelectorAll('[data-second-topic]').forEach((el) => {
+    el.addEventListener('click', () => {
+      state.secondTopicId = el.dataset.secondTopic;
+      renderCheckoutConfig();
+    });
+  });
 
   const { total, discount } = computeClientTotal();
   $('co-total-display').textContent = discount > 0
