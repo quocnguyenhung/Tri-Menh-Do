@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Comprehensive end-to-end tests for Tri Mệnh Đồ Pre-order (including PayOS v2 & Vercel)."""
+
+from __future__ import annotations
+
+import hmac
+import hashlib
+import json
+import sqlite3
+import sys
+import tempfile
+import threading
+from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from backend.bazi_bridge import resolve_topics_for_order
+from backend.db import Database
+from backend.handlers import AppContext, handle_request
+from backend.mailer import Mailer
+from backend.payments import (
+    build_payos_query_string,
+    sign_payos_data,
+    sign_payos_payment_request,
+    verify_payos_webhook_signature,
+)
+from backend.settings import load_settings
+
+
+def _req(ctx: AppContext, method: str, path: str, body: dict | None = None, headers: dict | None = None):
+    raw = json.dumps(body).encode("utf-8") if body is not None else b""
+    hdrs = {"Content-Type": "application/json", **(headers or {})}
+    resp = handle_request(method, path, hdrs, raw, ctx)
+    ctype = resp.content_type
+    data = json.loads(resp.body.decode("utf-8")) if "application/json" in ctype else resp.body.decode("utf-8")
+    return resp.status, data, resp
+
+
+def _make_ctx(tmp: Path, **overrides) -> AppContext:
+    cfg = load_settings(
+        db_path=tmp / "test.db",
+        outbox_dir=tmp / "outbox",
+        overrides={
+            "demo_mode": True,
+            "slots_total": 11,
+            "deadline_iso": (datetime.now(timezone.utc) + timedelta(days=5)).isoformat(),
+            "admin_token": "secret-admin",
+            "transfer_prefix": "TMD",
+            "payment_provider": "manual",  # avoid external HTTP in unit test
+            "payos_client_id": "test-client",
+            "payos_api_key": "test-api-key",
+            "payos_checksum_key": "test-checksum-key",
+            "payment_webhook_secret": "sepay-secret-123",
+            "email_provider": "outbox",
+            **overrides,
+        },
+    )
+    db = Database(cfg.db_path, slots_total=cfg.slots_total)
+    mailer = Mailer(cfg, db)
+    return AppContext(cfg, db, mailer)
+
+
+def run_all() -> None:
+    # 0. Zero long dashes across UI / config / mailer
+    for folder in (ROOT / "public", ROOT / "config"):
+        for p in folder.rglob("*"):
+            if p.is_file() and p.suffix in (".html", ".css", ".js", ".json"):
+                txt = p.read_text(encoding="utf-8")
+                assert "—" not in txt and "–" not in txt, f"Found long dash in {p}"
+    mailer_txt = (ROOT / "backend" / "mailer.py").read_text(encoding="utf-8")
+    assert "—" not in mailer_txt and "–" not in mailer_txt, "Found long dash in mailer.py"
+
+    # 1. PayOS canonical signing check
+    sig_req = sign_payos_payment_request(
+        amount=100000,
+        cancel_url="https://example.com/cancel",
+        description="TMD1217ABCD",
+        order_code=26121716250042,
+        return_url="https://example.com/return",
+        checksum_key="secret",
+    )
+    expected_str = (
+        "amount=100000&cancelUrl=https://example.com/cancel"
+        "&description=TMD1217ABCD&orderCode=26121716250042"
+        "&returnUrl=https://example.com/return"
+    )
+    expected_sig = hmac.new(b"secret", expected_str.encode(), hashlib.sha256).hexdigest()
+    assert sig_req == expected_sig, (sig_req, expected_sig)
+    qs = build_payos_query_string({"b": None, "a": "undefined", "c": True})
+    assert qs == "a=&b=&c=true", qs
+
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        ctx = _make_ctx(tmp)
+
+        # 2. Health, config, static assets & traversal guard
+        st, d, _ = _req(ctx, "GET", "/api/health")
+        assert st == 200 and d["ok"] is True and d["payos_configured"] is True
+        st, cfg, _ = _req(ctx, "GET", "/api/config")
+        assert st == 200 and cfg["brand"]["name"] == "Tri Mệnh Đồ" and cfg["stats"]["slots_remaining"] == 11
+        for p in ("/", "/styles.css", "/app.js", "/admin", "/admin.css", "/admin.js"):
+            st, body, _ = _req(ctx, "GET", p)
+            assert st == 200 and len(body) > 100, (p, st)
+        st, _, _ = _req(ctx, "GET", "/assets/../server.py")
+        assert st == 404
+
+        # 3. Order creation + server-side price calculation + PayOS orderCode
+        st, created, _ = _req(
+            ctx,
+            "POST",
+            "/api/orders",
+            {
+                "product_id": "beta_single",
+                "topic_id": "tai-quan",
+                "addon_ids": ["addon_fifth_pillar", "addon_second_topic"],
+                "second_topic_id": "hon-nhan",
+                "child_birth_year": "2021",
+                "total_vnd": 1,
+                "customer_name": "=Nguyễn Test",
+                "customer_email": "alice@example.com",
+                "customer_phone": "0901234567",
+                "gender": "Nam",
+                "calendar_type": "solar",
+                "birth_date": "1991-01-15",
+                "birth_time": "08:30",
+                "unsure_birth_time": True,
+                "birth_place": "TP.HCM",
+                "consent": True,
+            },
+        )
+        assert st == 201, created
+        o1 = created["order"]
+        assert o1["order_code"].startswith("TMD-")
+        assert isinstance(o1["payos_order_code"], int) and o1["payos_order_code"] > 0
+        assert o1["total_vnd"] == 278000
+        assert o1["reservation_email_sent"] is True
+        assert created["stats"]["slots_remaining"] == 10
+        assert resolve_topics_for_order(o1, ctx.settings) == "tai-quan,hon-nhan"
+
+        # 4. PayOS webhook: bad signature -> 401, test ping (123) -> 200, valid -> PAID + email, duplicate -> idempotent
+        bad_wh = {"code": "00", "success": True, "data": {"orderCode": o1["payos_order_code"], "amount": 278000}, "signature": "bad"}
+        st, _, _ = _req(ctx, "POST", "/api/webhooks/payos", bad_wh)
+        assert st == 401
+
+        ping_data = {"orderCode": 123, "amount": 3000, "description": "VQRIO123", "code": "00"}
+        ping_wh = {"code": "00", "desc": "success", "success": True, "data": ping_data, "signature": sign_payos_data(ping_data, "test-checksum-key")}
+        st, pr, _ = _req(ctx, "POST", "/api/webhooks/payos", ping_wh)
+        assert st == 200 and pr.get("test_ping") is True
+
+        pay_data = {
+            "orderCode": o1["payos_order_code"],
+            "amount": 278000,
+            "description": o1["transfer_code"],
+            "reference": "FT261217999",
+            "counterAccountBankId": None,
+            "code": "00",
+        }
+        pay_wh = {
+            "code": "00",
+            "desc": "success",
+            "success": True,
+            "data": pay_data,
+            "signature": sign_payos_data(pay_data, "test-checksum-key"),
+        }
+        assert verify_payos_webhook_signature(pay_wh, "test-checksum-key") is True
+        st, wr1, _ = _req(ctx, "POST", "/api/webhooks/payos", pay_wh)
+        assert st == 200 and wr1["error"] == 0 and wr1["newly_paid"] is True
+        st, wr2, _ = _req(ctx, "POST", "/api/webhooks/payos", pay_wh)
+        assert st == 200 and wr2["newly_paid"] is False and wr2["email_result"].get("skipped") is True
+
+        html_files = list((tmp / "outbox").glob(f"*_{o1['order_code']}_payment_confirmed.html"))
+        assert len(html_files) == 1
+        email_html = html_files[0].read_text(encoding="utf-8")
+        assert "Tri Mệnh Đồ" in email_html and "278.000đ" in email_html
+
+        # 5. Lookup, admin auth, SePay fallback underpayment check (422) & valid payment
+        st, lk, _ = _req(ctx, "GET", f"/api/orders/lookup?code={o1['order_code']}&email=alice@example.com")
+        assert st == 200 and lk["order"]["status"] == "PAID"
+        st, _, _ = _req(ctx, "GET", "/api/admin/overview")
+        assert st == 401
+
+        st, created2, _ = _req(
+            ctx,
+            "POST",
+            "/api/orders",
+            {
+                "product_id": "beta_full",
+                "customer_name": "Bình",
+                "customer_email": "binh@example.com",
+                "gender": "Nữ",
+                "calendar_type": "solar",
+                "birth_date": "1992-09-22",
+                "consent": True,
+            },
+        )
+        o2 = created2["order"]
+        assert st == 201 and o2["total_vnd"] == 399000
+        st, _, _ = _req(
+            ctx,
+            "POST",
+            "/api/webhooks/payment",
+            {"id": "tx-low", "transferType": "in", "transferAmount": 100000, "content": f"CK {o2['transfer_code']}"},
+            {"Authorization": "Apikey sepay-secret-123"},
+        )
+        assert st == 422
+        st, _, _ = _req(
+            ctx,
+            "POST",
+            "/api/webhooks/payment",
+            {"id": "tx-ok", "transferType": "in", "transferAmount": 399000, "content": f"CK {o2['transfer_code']}"},
+            {"Authorization": "Apikey sepay-secret-123"},
+        )
+        assert st == 200
+
+        # 6. Simulate pay & race condition on last of 11 slots
+        for i in range(8):
+            st, _, _ = _req(
+                ctx,
+                "POST",
+                "/api/orders",
+                {
+                    "product_id": "beta_single",
+                    "topic_id": "luc-than",
+                    "customer_name": f"Khach {i}",
+                    "customer_email": f"k{i}@example.com",
+                    "gender": "Nam",
+                    "calendar_type": "solar",
+                    "birth_date": "1990-01-01",
+                    "consent": True,
+                },
+            )
+            assert st == 201
+
+        results: list[int] = []
+        lock = threading.Lock()
+
+        def worker(idx: int):
+            code, _, _ = _req(
+                ctx,
+                "POST",
+                "/api/orders",
+                {
+                    "product_id": "beta_single",
+                    "topic_id": "ung-ky",
+                    "customer_name": f"Race {idx}",
+                    "customer_email": f"race{idx}@example.com",
+                    "gender": "Nam",
+                    "calendar_type": "solar",
+                    "birth_date": "1994-04-04",
+                    "consent": True,
+                },
+            )
+            with lock:
+                results.append(code)
+
+        threads = [threading.Thread(target=worker, args=(i,)) for i in range(5)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        assert results.count(201) == 1 and results.count(409) == 4, results
+
+        # 7. Auto-expiration reopens slot
+        conn = ctx.db._connect()
+        conn.execute(
+            "UPDATE orders SET reserved_until = ? WHERE customer_email = 'k0@example.com'",
+            ((datetime.now(timezone.utc) - timedelta(minutes=2)).isoformat(),),
+        )
+        conn.close()
+        st, cfg_after, _ = _req(ctx, "GET", "/api/config")
+        assert cfg_after["stats"]["slots_remaining"] == 1
+
+        # 8. Waitlist, CSV formula guard, outbox traversal guard, prod simulate-pay block
+        st, wl, _ = _req(ctx, "POST", "/api/waitlist", {"name": "Dương", "email": "d@example.com", "interest": "Định giờ sinh"})
+        assert st == 201 and wl["email_sent"] is True
+        st, csv_text, _ = _req(ctx, "GET", "/api/admin/export.csv", headers={"Authorization": "Bearer secret-admin"})
+        assert st == 200 and "'=Nguyễn Test" in csv_text
+        st, _, _ = _req(ctx, "GET", "/api/admin/outbox?file=../test.db", headers={"Authorization": "Bearer secret-admin"})
+        assert st == 400
+        prod_ctx = _make_ctx(tmp, demo_mode=False)
+        st, _, _ = _req(prod_ctx, "POST", f"/api/orders/{o1['order_code']}/simulate-pay", {"email": "alice@example.com"})
+        assert st == 403
+
+        # 9. SQLite schema migration test on legacy table without PayOS columns
+        legacy_db = tmp / "legacy.db"
+        lconn = sqlite3.connect(str(legacy_db))
+        lconn.execute(
+            "CREATE TABLE orders (id INTEGER PRIMARY KEY, order_code TEXT UNIQUE, transfer_code TEXT UNIQUE, status TEXT, customer_email TEXT)"
+        )
+        lconn.commit()
+        lconn.close()
+        Database(legacy_db, slots_total=11)
+        lconn = sqlite3.connect(str(legacy_db))
+        cols = {r[1] for r in lconn.execute("PRAGMA table_info(orders)").fetchall()}
+        lconn.close()
+        assert "payos_order_code" in cols and "payos_checkout_url" in cols
+
+        # 10. Vercel serverless entrypoint import check
+        import api.index as vercel_entry
+
+        assert issubclass(vercel_entry.handler, BaseHTTPRequestHandler)
+
+    print("ALL TRI MENH DO + PAYOS + VERCEL TESTS PASSED!")
+
+
+if __name__ == "__main__":
+    run_all()

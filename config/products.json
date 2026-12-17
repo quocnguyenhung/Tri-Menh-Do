@@ -1,0 +1,93 @@
+{
+  "currency": "VND",
+  "products": [
+    {
+      "id": "beta_single",
+      "kind": "primary",
+      "enabled": true,
+      "consumes_slot": true,
+      "requires_topic": true,
+      "name": "Pre-order 1 Chủ đề",
+      "eyebrow": "Beta Early Bird",
+      "tagline": "Soi rõ đúng một bước ngoặt bạn muốn biết trước nhất.",
+      "original_price": 150000,
+      "price": 100000,
+      "badge": "Tiết kiệm 33%",
+      "highlight": true,
+      "plugin_topic_mode": "selected",
+      "features": [
+        "Chọn 1 trong 4: Tài Quan, Hôn Nhân, Lục Thân hoặc Vận hạn 5 năm",
+        "Đủ nền tảng Ý tứ Đảng thế, Sứ mệnh & 8 Đại vận liên quan",
+        "Thanh toán VietQR qua PayOS & email xác nhận tự động",
+        "Tặng voucher 100.000đ nâng cấp Toàn Mệnh sau khi gửi feedback"
+      ],
+      "cta_label": "Giữ suất 100.000đ"
+    },
+    {
+      "id": "beta_full",
+      "kind": "primary",
+      "enabled": true,
+      "consumes_slot": true,
+      "requires_topic": false,
+      "name": "Toàn Mệnh (Full Beta)",
+      "eyebrow": "Trọn bộ giá trị nhất",
+      "tagline": "Toàn bộ 4 chủ đề cùng bản đồ tài năng, học vấn và sức khỏe.",
+      "original_price": 600000,
+      "price": 399000,
+      "badge": "Tiết kiệm 201k",
+      "highlight": false,
+      "dark_card": true,
+      "plugin_topic_mode": "full",
+      "features": [
+        "Trọn vẹn 4 chủ đề: Tài Quan, Hôn Nhân, Lục Thân & Vận hạn 5 năm",
+        "Tặng kèm Định hướng Bằng cấp / Văn - Lý",
+        "Tặng kèm Bản đồ Tài năng ẩn vs hiện & Thân thể 4 trụ",
+        "Ưu tiên giao bài sớm trong 24 - 48 giờ"
+      ],
+      "cta_label": "Giữ suất 399.000đ"
+    },
+    {
+      "id": "rectify_hour",
+      "kind": "upcoming",
+      "enabled": false,
+      "consumes_slot": false,
+      "requires_topic": false,
+      "name": "Định giờ sinh + Toàn Mệnh",
+      "eyebrow": "Sắp mở",
+      "tagline": "Đối chiếu biến cố thực tế qua nhiều khung giờ để xác lập giờ sinh chuẩn rồi luận Full.",
+      "original_price": 1200000,
+      "price": 1000000,
+      "badge": "Danh sách chờ",
+      "plugin_topic_mode": "full",
+      "features": [
+        "Dành cho người khoanh vùng 2 - 4 giờ (khuyến nghị từ 25 tuổi)",
+        "Bảng đối chứng mốc quá khứ trước khi xuất bài Toàn Mệnh",
+        "Số lượng giới hạn mỗi tuần để chuyên gia rà soát thủ công"
+      ],
+      "cta_label": "Đăng ký ưu tiên"
+    }
+  ],
+  "addons": [
+    {
+      "id": "addon_fifth_pillar",
+      "enabled": true,
+      "name": "Trụ thứ 5 - Phân tích con cái",
+      "description": "Thêm năm sinh của 1 bé để xét tính cách, học lực và tương tác với Trụ Giờ của cha/mẹ.",
+      "original_price": 99000,
+      "price": 79000,
+      "requires_field": "child_birth_year",
+      "field_label": "Năm sinh của bé (ví dụ: 2021)"
+    },
+    {
+      "id": "addon_second_topic",
+      "enabled": true,
+      "applies_to": ["beta_single"],
+      "name": "Mở thêm chủ đề thứ 2 (giá Beta)",
+      "description": "Tiết kiệm thêm 51.000đ so với mua lẻ khi ghép đôi Tài Quan + Hôn Nhân hoặc Vận hạn.",
+      "original_price": 150000,
+      "price": 99000,
+      "requires_field": "second_topic",
+      "field_label": "Chọn chủ đề thứ 2"
+    }
+  ]
+}

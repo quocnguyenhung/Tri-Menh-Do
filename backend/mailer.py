@@ -1,0 +1,500 @@
+"""Email adapter layer (outbox HTML preview / SMTP / Resend) with Apple-inspired B&W receipts."""
+
+from __future__ import annotations
+
+import html
+import json
+import smtplib
+import ssl
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from email.message import EmailMessage
+from pathlib import Path
+from typing import Any
+
+from backend.db import Database
+from backend.settings import Settings
+
+
+def fmt_vnd(amount: int) -> str:
+    return f"{int(amount):,}".replace(",", ".") + "đ"
+
+
+def _fmt_dt(iso_str: str | None) -> str:
+    if not iso_str:
+        return "-"
+    try:
+        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+        from datetime import timedelta
+
+        vn = dt.astimezone(timezone(timedelta(hours=7)))
+        return vn.strftime("%H:%M · %d/%m/%Y (GMT+7)")
+    except ValueError:
+        return str(iso_str)
+
+
+def _esc(val: Any) -> str:
+    return html.escape(str(val if val is not None else "-"))
+
+
+def _base_layout(brand_name: str, eyebrow: str, title: str, lead: str, body_html: str, footer_note: str) -> str:
+    return f"""<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{_esc(title)}</title>
+</head>
+<body style="margin:0;padding:0;background:#F5F5F7;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;color:#1D1D1F;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F5F5F7;padding:40px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid #E5E5EA;">
+          <tr>
+            <td style="padding:36px 36px 24px 36px;border-bottom:1px solid #F0F0F2;">
+              <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#6E6E73;margin-bottom:18px;">
+                {_esc(brand_name)} · {_esc(eyebrow)}
+              </div>
+              <h1 style="margin:0 0 10px 0;font-size:28px;line-height:1.18;font-weight:700;letter-spacing:-0.025em;color:#000000;">
+                {_esc(title)}
+              </h1>
+              <p style="margin:0;font-size:15px;line-height:1.55;color:#515154;">
+                {lead}
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 36px 36px 36px;">
+              {body_html}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:20px 36px 28px 36px;background:#FAFAFC;border-top:1px solid #F0F0F2;font-size:12px;line-height:1.55;color:#86868B;">
+              {_esc(footer_note)}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>"""
+
+
+def _order_summary_table(order: dict[str, Any]) -> str:
+    topic_label = order.get("topic_name") or "Toàn bộ 4 chủ đề + Bonus Toàn Mệnh"
+    if order.get("second_topic_name"):
+        topic_label = f"{topic_label} + {order['second_topic_name']}"
+
+    addons = order.get("addons") or []
+    addon_rows = "".join(
+        f"""
+        <tr>
+          <td style="padding:8px 0;font-size:13px;color:#515154;">+ {_esc(a.get('name'))}</td>
+          <td align="right" style="padding:8px 0;font-size:13px;color:#1D1D1F;font-variant-numeric:tabular-nums;">{_esc(fmt_vnd(a.get('price', 0)))}</td>
+        </tr>"""
+        for a in addons
+    )
+    discount_row = ""
+    if int(order.get("discount_vnd", 0)) > 0:
+        discount_row = f"""
+        <tr>
+          <td style="padding:8px 0;font-size:13px;color:#515154;">Ưu đãi mã {_esc(order.get('promo_code') or '')}</td>
+          <td align="right" style="padding:8px 0;font-size:13px;color:#1D1D1F;font-variant-numeric:tabular-nums;">-{_esc(fmt_vnd(order['discount_vnd']))}</td>
+        </tr>"""
+
+    unsure = " (Chưa chắc giờ sinh - sẽ xác minh trước)" if order.get("unsure_birth_time") else ""
+    birth_time = order.get("birth_time") or "Chưa rõ"
+    cal = "Âm lịch" if order.get("calendar_type") == "lunar" else "Dương lịch"
+
+    extra_child = ""
+    if order.get("child_birth_year"):
+        extra_child = f"""
+        <tr>
+          <td style="padding:6px 0;font-size:13px;color:#6E6E73;width:40%;">Năm sinh bé (Trụ 5)</td>
+          <td style="padding:6px 0;font-size:13px;color:#1D1D1F;font-weight:500;">{_esc(order['child_birth_year'])}</td>
+        </tr>"""
+
+    return f"""
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F5F5F7;border-radius:14px;padding:18px 20px;margin:0 0 22px 0;">
+      <tr>
+        <td style="padding:6px 0;font-size:13px;color:#6E6E73;width:40%;">Mã đơn hàng</td>
+        <td style="padding:6px 0;font-size:13px;color:#000000;font-weight:700;font-variant-numeric:tabular-nums;">{_esc(order['order_code'])}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;font-size:13px;color:#6E6E73;">Gói đã chọn</td>
+        <td style="padding:6px 0;font-size:13px;color:#1D1D1F;font-weight:600;">{_esc(order['product_name'])}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;font-size:13px;color:#6E6E73;">Chủ đề</td>
+        <td style="padding:6px 0;font-size:13px;color:#1D1D1F;">{_esc(topic_label)}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;font-size:13px;color:#6E6E73;">Lá số đăng ký</td>
+        <td style="padding:6px 0;font-size:13px;color:#1D1D1F;">{_esc(order['gender'])} · {_esc(order['birth_date'])} ({cal}) · {_esc(birth_time)}{_esc(unsure)}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;font-size:13px;color:#6E6E73;">Nơi sinh</td>
+        <td style="padding:6px 0;font-size:13px;color:#1D1D1F;">{_esc(order.get('birth_place') or 'Chưa ghi')}</td>
+      </tr>
+      {extra_child}
+    </table>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #E5E5EA;margin:0 0 22px 0;">
+      <tr>
+        <td style="padding:12px 0 8px 0;font-size:13px;color:#515154;">{_esc(order['product_name'])}</td>
+        <td align="right" style="padding:12px 0 8px 0;font-size:13px;color:#1D1D1F;font-variant-numeric:tabular-nums;">{_esc(fmt_vnd(order['subtotal_vnd'] - sum(int(a.get('price', 0)) for a in addons)))}</td>
+      </tr>
+      {addon_rows}
+      {discount_row}
+      <tr>
+        <td style="padding:12px 0 0 0;border-top:1px solid #1D1D1F;font-size:15px;font-weight:700;color:#000000;">Tổng thanh toán</td>
+        <td align="right" style="padding:12px 0 0 0;border-top:1px solid #1D1D1F;font-size:17px;font-weight:700;color:#000000;font-variant-numeric:tabular-nums;">{_esc(fmt_vnd(order['total_vnd']))}</td>
+      </tr>
+    </table>"""
+
+
+def render_payment_confirmed_email(order: dict[str, Any], settings: Settings) -> tuple[str, str, str]:
+    brand = settings.site_config.get("brand", {})
+    campaign = settings.site_config.get("campaign", {})
+    brand_name = brand.get("name", "Tri Mệnh Đồ")
+    sla = campaign.get("delivery_sla", "24 - 72 giờ kể từ khi xác nhận thanh toán")
+    voucher = campaign.get(
+        "voucher_reward",
+        "Hoàn thành đánh giá 2 phút sau khi nhận bài để nhận voucher 100.000đ nâng cấp Toàn Mệnh.",
+    )
+    lookup_url = f"{settings.public_base_url}/#lookup"
+
+    subject = f"Xác nhận thanh toán thành công · {order['order_code']}"
+    lead = (
+        f"Chào <strong>{_esc(order['customer_name'])}</strong>, chúng tôi đã nhận được thanh toán của bạn "
+        f"vào lúc <strong>{_esc(_fmt_dt(order.get('paid_at')))}</strong>. Suất Beta của bạn đã được khóa chính thức."
+    )
+    body = f"""
+    {_order_summary_table(order)}
+    <div style="border:1px solid #E5E5EA;border-radius:14px;padding:18px 20px;margin-bottom:22px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6E6E73;margin-bottom:8px;">
+        Các bước tiếp theo
+      </div>
+      <ol style="margin:0;padding-left:18px;font-size:14px;line-height:1.65;color:#1D1D1F;">
+        <li>Hệ thống kiểm tra lại thông tin giờ sinh &amp; tiết khí (liên hệ trước nếu bạn đánh dấu chưa chắc giờ sinh).</li>
+        <li>Lập cấu trúc Manh Phái thuần túy và rà soát chất lượng bài luận.</li>
+        <li>Gửi bài luận hoàn chỉnh về email <strong>{_esc(order['customer_email'])}</strong> trong <strong>{_esc(sla)}</strong>.</li>
+      </ol>
+    </div>
+    <div style="background:#000000;color:#FFFFFF;border-radius:14px;padding:16px 20px;margin-bottom:24px;font-size:13px;line-height:1.55;">
+      <strong style="display:block;margin-bottom:4px;">Quyền lợi Early Bird</strong>
+      {_esc(voucher)}
+    </div>
+    <a href="{_esc(lookup_url)}" style="display:inline-block;background:#000000;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:999px;">
+      Tra cứu trạng thái đơn hàng
+    </a>
+    """
+    html_body = _base_layout(
+        brand_name,
+        "Biên lai thanh toán",
+        "Thanh toán đã được xác nhận.",
+        lead,
+        body,
+        f"Bạn nhận email này vì đã đặt suất Pre-order tại {brand_name}. Phản hồi trực tiếp email {settings.email_reply_to} nếu cần sửa thông tin giờ sinh.",
+    )
+    text_body = (
+        f"{brand_name} - Xác nhận thanh toán thành công\n"
+        f"Mã đơn: {order['order_code']}\n"
+        f"Gói: {order['product_name']}\n"
+        f"Số tiền: {fmt_vnd(order['total_vnd'])}\n"
+        f"Thời gian thanh toán: {_fmt_dt(order.get('paid_at'))}\n"
+        f"Thời gian giao bài: {sla}\n"
+        f"Tra cứu: {lookup_url}\n"
+    )
+    return subject, html_body, text_body
+
+
+def render_reservation_email(order: dict[str, Any], settings: Settings) -> tuple[str, str, str]:
+    brand = settings.site_config.get("brand", {})
+    brand_name = brand.get("name", "Tri Mệnh Đồ")
+    payos_url = order.get("payos_checkout_url")
+    payos_btn = (
+        f'<div style="margin:0 0 20px 0;"><a href="{_esc(payos_url)}" style="display:inline-block;background:#000000;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:999px;">Mở trang thanh toán PayOS</a></div>'
+        if payos_url
+        else ""
+    )
+    bank_label = (
+        f"PayOS VietQR (BIN {order['payos_bin']})"
+        if order.get("payos_bin")
+        else (settings.bank_name or settings.bank_code or "PayOS / Chưa cấu hình STK")
+    )
+    acc_label = order.get("payos_account_number") or settings.bank_account or "Xem trên trang PayOS"
+    owner_label = order.get("payos_account_name") or settings.bank_owner or "TRI MENH DO"
+    subject = f"Đã giữ suất tạm thời ({settings.reserve_minutes} phút) · {order['order_code']}"
+    lead = (
+        f"Chào <strong>{_esc(order['customer_name'])}</strong>, 1 suất Pre-order đang được giữ tạm cho bạn đến "
+        f"<strong>{_esc(_fmt_dt(order.get('reserved_until')))}</strong>."
+    )
+    body = f"""
+    {_order_summary_table(order)}
+    {payos_btn}
+    <div style="border:1px solid #000000;border-radius:14px;padding:18px 20px;margin-bottom:22px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6E6E73;margin-bottom:8px;">
+        Thông tin chuyển khoản
+      </div>
+      <div style="font-size:14px;line-height:1.75;color:#1D1D1F;">
+        <div>Ngân hàng: <strong>{_esc(bank_label)}</strong></div>
+        <div>Số tài khoản: <strong>{_esc(acc_label)}</strong></div>
+        <div>Chủ tài khoản: <strong>{_esc(owner_label)}</strong></div>
+        <div>Số tiền: <strong>{_esc(fmt_vnd(order['total_vnd']))}</strong></div>
+        <div>Nội dung bắt buộc: <strong style="background:#F5F5F7;padding:2px 8px;border-radius:6px;">{_esc(order['transfer_code'])}</strong></div>
+      </div>
+    </div>
+    <p style="margin:0;font-size:13px;line-height:1.6;color:#6E6E73;">
+      Sau khi thanh toán thành công, hệ thống sẽ gửi thêm một email xác nhận biên lai chính thức về địa chỉ này.
+    </p>
+    """
+    html_body = _base_layout(
+        brand_name,
+        "Giữ chỗ Pre-order",
+        "Suất của bạn đang chờ thanh toán.",
+        lead,
+        body,
+        f"Nếu quá {settings.reserve_minutes} phút chưa nhận được thanh toán, suất sẽ tự động nhả lại cho người tiếp theo.",
+    )
+    text_body = (
+        f"{brand_name} - Giữ chỗ tạm thời\n"
+        f"Mã đơn: {order['order_code']}\n"
+        f"Số tiền: {fmt_vnd(order['total_vnd'])}\n"
+        f"Nội dung CK: {order['transfer_code']}\n"
+        f"Giữ đến: {_fmt_dt(order.get('reserved_until'))}\n"
+    )
+    return subject, html_body, text_body
+
+
+def render_waitlist_email(entry: dict[str, Any], settings: Settings) -> tuple[str, str, str]:
+    brand_name = settings.site_config.get("brand", {}).get("name", "Tri Mệnh Đồ")
+    subject = f"Đã ghi nhận danh sách chờ ưu tiên · {brand_name}"
+    lead = (
+        f"Chào <strong>{_esc(entry.get('name') or 'bạn')}</strong>, email của bạn đã nằm trong danh sách ưu tiên "
+        f"cho mục <strong>{_esc(entry.get('interest'))}</strong>."
+    )
+    body = """
+    <p style="margin:0;font-size:14px;line-height:1.65;color:#1D1D1F;">
+      Ngay khi có suất trống hoặc đợt mở bán tiếp theo (bao gồm gói Định giờ sinh + Toàn Mệnh),
+      chúng tôi sẽ gửi thông báo sớm cho bạn trước khi công bố rộng rãi.
+    </p>
+    """
+    html_body = _base_layout(
+        brand_name,
+        "Danh sách chờ",
+        "Bạn đã vào danh sách ưu tiên.",
+        lead,
+        body,
+        f"Nếu không muốn nhận email khi mở đợt mới, bạn chỉ cần phản hồi email {settings.email_reply_to}.",
+    )
+    text_body = f"{brand_name}: Đã ghi nhận bạn vào danh sách chờ ({entry.get('interest')})."
+    return subject, html_body, text_body
+
+
+class Mailer:
+    def __init__(self, settings: Settings, db: Database):
+        self.settings = settings
+        self.db = db
+
+    def send(
+        self,
+        *,
+        to_email: str,
+        subject: str,
+        html_body: str,
+        text_body: str,
+        template: str,
+        order_code: str | None = None,
+    ) -> dict[str, Any]:
+        provider = self.settings.email_provider
+        preview_file: str | None = None
+
+        # Always store preview copy when in outbox mode or demo mode for easy inspection
+        if provider == "outbox" or self.settings.demo_mode:
+            preview_file = self._save_outbox_copy(
+                to_email=to_email,
+                subject=subject,
+                html_body=html_body,
+                text_body=text_body,
+                template=template,
+                order_code=order_code,
+            )
+
+        try:
+            if provider == "outbox":
+                status = "SENT"
+                error = None
+            elif provider == "smtp":
+                self._send_smtp(to_email, subject, html_body, text_body)
+                status = "SENT"
+                error = None
+            elif provider == "resend":
+                self._send_resend(to_email, subject, html_body, text_body)
+                status = "SENT"
+                error = None
+            else:
+                raise ValueError(f"EMAIL_PROVIDER không hợp lệ: {provider}")
+        except Exception as exc:
+            status = "FAILED"
+            error = str(exc)
+
+        log_id = self.db.log_email(
+            order_code=order_code,
+            recipient=to_email,
+            template=template,
+            subject=subject,
+            provider=provider,
+            status=status,
+            error_message=error,
+            preview_file=preview_file,
+        )
+        return {
+            "ok": status == "SENT",
+            "log_id": log_id,
+            "provider": provider,
+            "status": status,
+            "preview_file": preview_file,
+            "error": error,
+        }
+
+    def _save_outbox_copy(
+        self,
+        *,
+        to_email: str,
+        subject: str,
+        html_body: str,
+        text_body: str,
+        template: str,
+        order_code: str | None,
+    ) -> str:
+        self.settings.outbox_dir.mkdir(parents=True, exist_ok=True)
+        ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        safe_code = (order_code or "general").replace("/", "_")
+        filename = f"{ts}_{safe_code}_{template}.html"
+        target = self.settings.outbox_dir / filename
+        target.write_text(html_body, encoding="utf-8")
+
+        meta_path = self.settings.outbox_dir / f"{filename}.json"
+        meta_path.write_text(
+            json.dumps(
+                {
+                    "to": to_email,
+                    "subject": subject,
+                    "template": template,
+                    "order_code": order_code,
+                    "text": text_body,
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        return filename
+
+    def _send_smtp(self, to_email: str, subject: str, html_body: str, text_body: str) -> None:
+        if not (self.settings.smtp_host and self.settings.smtp_user and self.settings.smtp_password):
+            raise RuntimeError("Thiếu cấu hình SMTP_HOST / SMTP_USER / SMTP_PASSWORD")
+
+        msg = EmailMessage()
+        msg["Subject"] = subject
+        msg["From"] = self.settings.email_from
+        msg["To"] = to_email
+        msg["Reply-To"] = self.settings.email_reply_to
+        msg.set_content(text_body)
+        msg.add_alternative(html_body, subtype="html")
+
+        if self.settings.smtp_use_ssl:
+            ctx = ssl.create_default_context()
+            with smtplib.SMTP_SSL(self.settings.smtp_host, self.settings.smtp_port, context=ctx, timeout=15) as server:
+                server.login(self.settings.smtp_user, self.settings.smtp_password)
+                server.send_message(msg)
+        else:
+            with smtplib.SMTP(self.settings.smtp_host, self.settings.smtp_port, timeout=15) as server:
+                server.starttls(context=ssl.create_default_context())
+                server.login(self.settings.smtp_user, self.settings.smtp_password)
+                server.send_message(msg)
+
+    def _send_resend(self, to_email: str, subject: str, html_body: str, text_body: str) -> None:
+        if not self.settings.resend_api_key:
+            raise RuntimeError("Thiếu RESEND_API_KEY")
+        body = json.dumps(
+            {
+                "from": self.settings.email_from,
+                "to": [to_email],
+                "reply_to": self.settings.email_reply_to,
+                "subject": subject,
+                "html": html_body,
+                "text": text_body,
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=body,
+            headers={
+                "Authorization": f"Bearer {self.settings.resend_api_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                if resp.status >= 300:
+                    raise RuntimeError(f"Resend HTTP {resp.status}: {resp.read().decode('utf-8', 'replace')}")
+        except urllib.error.HTTPError as exc:
+            raise RuntimeError(f"Resend HTTP {exc.code}: {exc.read().decode('utf-8', 'replace')}") from exc
+
+    def send_reservation_email(self, order: dict[str, Any]) -> dict[str, Any]:
+        subject, html_body, text_body = render_reservation_email(order, self.settings)
+        res = self.send(
+            to_email=order["customer_email"],
+            subject=subject,
+            html_body=html_body,
+            text_body=text_body,
+            template="reservation",
+            order_code=order["order_code"],
+        )
+        if res["ok"]:
+            self.db.mark_email_sent_on_order(order["order_code"], "reservation_email_sent_at")
+        return res
+
+    def send_payment_confirmed_email(self, order: dict[str, Any], *, force: bool = False) -> dict[str, Any]:
+        if order.get("confirmation_email_sent_at") and not force:
+            return {"ok": True, "skipped": True, "reason": "already_sent"}
+
+        subject, html_body, text_body = render_payment_confirmed_email(order, self.settings)
+        res = self.send(
+            to_email=order["customer_email"],
+            subject=subject,
+            html_body=html_body,
+            text_body=text_body,
+            template="payment_confirmed",
+            order_code=order["order_code"],
+        )
+        if res["ok"]:
+            self.db.mark_email_sent_on_order(order["order_code"], "confirmation_email_sent_at")
+
+        # Optional owner notification email
+        if res["ok"] and self.settings.admin_notify_email and not force:
+            self.send(
+                to_email=self.settings.admin_notify_email,
+                subject=f"[Đơn mới ĐÃ THANH TOÁN] {order['order_code']} · {fmt_vnd(order['total_vnd'])}",
+                html_body=html_body,
+                text_body=text_body,
+                template="admin_notify_paid",
+                order_code=order["order_code"],
+            )
+        return res
+
+    def send_waitlist_email(self, entry: dict[str, Any]) -> dict[str, Any]:
+        subject, html_body, text_body = render_waitlist_email(entry, self.settings)
+        return self.send(
+            to_email=entry["email"],
+            subject=subject,
+            html_body=html_body,
+            text_body=text_body,
+            template="waitlist",
+            order_code=None,
+        )

@@ -1,0 +1,89 @@
+{
+  "brand": {
+    "name": "Tri Mệnh Đồ",
+    "short_mark": "TMD",
+    "tagline": "Thấy trước bước ngoặt. Chủ động tương lai.",
+    "support_email": "support@trimenhdo.vn",
+    "zalo_label": "Zalo hỗ trợ (cập nhật trong site_config.json)",
+    "footer_note": "Tri Mệnh Đồ - Phiên bản Beta Pre-order. Thông tin ngày giờ sinh của bạn được bảo mật nội bộ, không chia sẻ cho bên thứ ba."
+  },
+  "campaign": {
+    "badge": "Đợt Beta giới hạn",
+    "title": "Pre-order Tri Mệnh Đồ",
+    "subtitle": "Mỗi lá số đều ẩn sẵn những năm rẽ nhánh, cơ hội lớn và điểm mù cần tránh. Khám phá bản đồ phía trước theo Manh Phái thuần túy - chỉ mở 11 suất Beta đầu tiên.",
+    "slots_total": 11,
+    "deadline_iso": "2026-12-24T23:59:59+07:00",
+    "reserve_minutes": 15,
+    "delivery_sla": "24 - 72 giờ kể từ khi xác nhận thanh toán",
+    "voucher_reward": "Hoàn thành đánh giá 2 phút sau khi nhận bài để nhận voucher 100.000đ nâng cấp lên Toàn Mệnh."
+  },
+  "topics": [
+    {
+      "id": "tai-quan",
+      "name": "Tài Quan & Sự nghiệp",
+      "subtitle": "Nguồn tài, hiệu suất tố công, chức vị, hướng ngành và tài năng nổi trội.",
+      "plugin_topic": "tai-quan",
+      "beta_open": true,
+      "tag": "Phổ biến nhất"
+    },
+    {
+      "id": "hon-nhan",
+      "name": "Hôn Nhân & Đào hoa",
+      "subtitle": "Chính vị - thiên vị, phó cung, chất lượng duyên, hôn kỳ và những mốc cần lưu tâm.",
+      "plugin_topic": "hon-nhan",
+      "beta_open": true,
+      "tag": "Đặt nhiều"
+    },
+    {
+      "id": "luc-than",
+      "name": "Lục Thân",
+      "subtitle": "Duyên cha mẹ theo chuẩn Manh Phái, con cái và tương tác Trụ Giờ.",
+      "plugin_topic": "luc-than",
+      "beta_open": true,
+      "tag": "Sâu sắc"
+    },
+    {
+      "id": "ung-ky",
+      "name": "Vận Hạn 5 Năm",
+      "subtitle": "Soi Thể-Dụng Đại vận hiện hành và điểm nhấn 5 năm tới để chủ động lên kế hoạch.",
+      "plugin_topic": "ung-ky",
+      "beta_open": true,
+      "tag": "Cần ngày sinh dương rõ"
+    }
+  ],
+  "promo_codes": [
+    {
+      "code": "EARLY10",
+      "type": "percent",
+      "value": 10,
+      "label": "Giảm thêm 10% (mã demo trong site_config.json)",
+      "active": false
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Tri Mệnh Đồ khác gì Bát Tự đại trà?",
+      "a": "Khác với cách xem thiếu ngũ hành nào bù ngũ hành đó hay cân bằng thân vượng/nhược đại trà, Tri Mệnh Đồ dùng Manh Phái thuần túy để đọc thẳng ý tứ Đảng thế, sứ mệnh đi chế chữ nào, hiệu suất tố công và quan hệ Khách - Chủ trước khi luận ra nhân sự thực tế."
+    },
+    {
+      "q": "Sau khi thanh toán qua PayOS tôi nhận xác nhận và bài luận thế nào?",
+      "a": "Ngay khi PayOS ghi nhận giao dịch thành công, hệ thống tự động khóa suất chính thức và gửi email biên lai về hộp thư của bạn. Bài luận hoàn chỉnh được gửi lại đúng email đó trong vòng 24 - 72 giờ ở đợt Beta này."
+    },
+    {
+      "q": "Nếu tôi không chắc giờ sinh chính xác thì sao?",
+      "a": "Bạn vẫn có thể đặt suất và đánh dấu ô \"Chưa chắc giờ sinh\". Chúng tôi sẽ chủ động liên hệ xác nhận trước khi luận và ưu tiên mời bạn tham gia đợt Định giờ sinh sắp mở (nếu cần), không xuất bài sai giờ cho khách."
+    },
+    {
+      "q": "Tại sao đợt này chỉ mở 11 suất?",
+      "a": "Mỗi bài luận Beta đều được kiểm tra cấu trúc lá số và rà soát chất lượng từng câu chữ trước khi gửi. Giới hạn 11 suất đảm bảo đúng thời hạn 24 - 72 giờ và giúp chúng tôi lắng nghe phản hồi thật từ từng khách đầu tiên."
+    },
+    {
+      "q": "15 phút giữ chỗ hoạt động ra sao?",
+      "a": "Khi bạn nhấn giữ suất, hệ thống khóa tạm 1 trong 11 suất và link PayOS cho riêng bạn trong 15 phút để thanh toán. Nếu quá thời gian chưa thanh toán, suất đó tự động mở lại cho người tiếp theo."
+    },
+    {
+      "q": "Thông tin ngày giờ sinh của tôi có được bảo mật?",
+      "a": "Thông tin cá nhân chỉ dùng để lập lá số, gửi xác nhận đơn hàng và giao bài luận đúng email bạn cung cấp. Không công khai, không bán dữ liệu cho bên thứ ba."
+    }
+  ]
+}

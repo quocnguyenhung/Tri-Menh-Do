@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quản trị - Tri Mệnh Đồ Pre-order</title>
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <strong>Tri Mệnh Đồ</strong>
+        <span>Quản trị Pre-order</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-outline btn-sm" href="/">← Xem trang web</a>
+        <button class="btn btn-outline btn-sm" id="btn-export-csv" type="button" hidden>Xuất CSV</button>
+        <button class="btn btn-outline btn-sm" id="btn-logout" type="button" hidden>Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Login View -->
+    <section class="login-card" id="login-view">
+      <p class="eyebrow">Bảo mật nội bộ</p>
+      <h1>Đăng nhập Quản trị</h1>
+      <p class="muted">Nhập <code>ADMIN_TOKEN</code> từ tệp <code>.env</code> (khi chạy Demo mặc định là <code>admin-demo-local</code>).</p>
+      <form id="login-form">
+        <input type="password" id="token-input" placeholder="ADMIN_TOKEN" required autocomplete="off" />
+        <button class="btn btn-primary" type="submit">Mở bảng điều khiển</button>
+      </form>
+      <p class="err" id="login-err" hidden></p>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dash-view" hidden>
+      <div class="status-strip" id="env-strip"></div>
+
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Đơn hàng</h2>
+            <p class="muted">Bấm “Xác nhận đã thu” để chốt suất và tự động gửi email biên lai về hộp thư khách.</p>
+          </div>
+          <div class="filters">
+            <select id="status-filter">
+              <option value="ALL">Tất cả trạng thái</option>
+              <option value="AWAITING_CONFIRMATION">Đang đối soát</option>
+              <option value="PENDING_PAYMENT">Chờ thanh toán</option>
+              <option value="PAID">Đã thanh toán</option>
+              <option value="DELIVERED">Đã giao</option>
+              <option value="EXPIRED">Hết hạn</option>
+              <option value="CANCELLED">Đã hủy</option>
+            </select>
+            <button class="btn btn-outline btn-sm" type="button" id="btn-refresh">Làm mới</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã đơn / CK</th>
+                <th>Khách hàng &amp; Lá số</th>
+                <th>Gói &amp; Chủ đề</th>
+                <th>Số tiền</th>
+                <th>Trạng thái</th>
+                <th>Email</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <h2>Hộp thư Outbox / Nhật ký Email</h2>
+          <p class="muted">Bấm “Xem” để kiểm tra đúng giao diện email HTML khách hàng nhận được.</p>
+          <div class="list-stack" id="email-logs-list"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Danh sách chờ (Waitlist)</h2>
+          <p class="muted">Khách quan tâm đợt tiếp theo hoặc gói Định giờ sinh 1.000k.</p>
+          <div class="list-stack" id="waitlist-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Email HTML Preview Modal -->
+  <div class="modal-backdrop" id="preview-modal" hidden>
+    <div class="preview-sheet">
+      <div class="preview-head">
+        <strong id="preview-title">Xem trước Email</strong>
+        <button class="icon-close" type="button" id="preview-close">×</button>
+      </div>
+      <iframe id="preview-iframe" title="Xem trước nội dung email" sandbox=""></iframe>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>
