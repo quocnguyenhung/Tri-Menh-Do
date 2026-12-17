@@ -1,4 +1,19 @@
-// Tri Mệnh Đồ - Single-page Pre-order App (PayOS + Zero dependencies + API-driven)
+// Tri Mệnh Đồ - Single-page Pre-order App (PayOS + 12 Canh giờ + Zero dependencies)
+
+const DEFAULT_HOUR_SLOTS = [
+  { id: 'ty',   index: 0,  name: 'Giờ Tý',   range: '23:00 - 01:00' },
+  { id: 'suu',  index: 1,  name: 'Giờ Sửu',  range: '01:00 - 03:00' },
+  { id: 'dan',  index: 2,  name: 'Giờ Dần',  range: '03:00 - 05:00' },
+  { id: 'mao',  index: 3,  name: 'Giờ Mão',  range: '05:00 - 07:00' },
+  { id: 'thin', index: 4,  name: 'Giờ Thìn', range: '07:00 - 09:00' },
+  { id: 'ti',   index: 5,  name: 'Giờ Tỵ',   range: '09:00 - 11:00' },
+  { id: 'ngo',  index: 6,  name: 'Giờ Ngọ',  range: '11:00 - 13:00' },
+  { id: 'mui',  index: 7,  name: 'Giờ Mùi',  range: '13:00 - 15:00' },
+  { id: 'than', index: 8,  name: 'Giờ Thân', range: '15:00 - 17:00' },
+  { id: 'dau',  index: 9,  name: 'Giờ Dậu',  range: '17:00 - 19:00' },
+  { id: 'tuat', index: 10, name: 'Giờ Tuất', range: '19:00 - 21:00' },
+  { id: 'hoi',  index: 11, name: 'Giờ Hợi',  range: '21:00 - 23:00' },
+];
 
 const STATUS_LABEL = {
   PENDING_PAYMENT: 'Chờ thanh toán',
@@ -22,6 +37,8 @@ const state = {
   childBirthYear: '',
   gender: 'Nam',
   calendarType: 'solar',
+  selectedHourSlots: [],
+  unsureBirthTime: false,
   promo: null,
   activeOrder: null,
   campaignEnded: false,
@@ -48,7 +65,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.hidden = false;
   clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => { el.hidden = true; }, 2800);
+  toastTimeout = setTimeout(() => { el.hidden = true; }, 3000);
 }
 
 async function apiFetch(url, options = {}) {
@@ -71,6 +88,35 @@ function serverNowMs() {
   return Date.now() + state.serverOffsetMs;
 }
 
+function getHourSlots() {
+  return (state.config?.hour_slots?.length ? state.config.hour_slots : DEFAULT_HOUR_SLOTS);
+}
+
+function isConsecutiveRing(indices) {
+  if (indices.length <= 1) return true;
+  const set = new Set(indices);
+  for (const start of indices) {
+    let ok = true;
+    for (let k = 0; k < indices.length; k += 1) {
+      if (!set.has((start + k) % 12)) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) return true;
+  }
+  return false;
+}
+
+function orderConsecutiveIndices(indices) {
+  const set = new Set(indices);
+  for (const start of [...indices].sort((a, b) => a - b)) {
+    const seq = Array.from({ length: indices.length }, (_, k) => (start + k) % 12);
+    if (seq.every((x) => set.has(x))) return seq;
+  }
+  return [...indices].sort((a, b) => a - b);
+}
+
 function renderBrandAndHero() {
   const cfg = state.config;
   const brand = cfg.brand || {};
@@ -83,9 +129,8 @@ function renderBrandAndHero() {
     mail.textContent = brand.support_email;
     mail.href = `mailto:${brand.support_email}`;
   }
-  $('hero-badge').textContent = `${camp.badge || 'Đợt Beta'} · ${camp.slots_total} suất`;
+  $('hero-badge').textContent = camp.badge || `Bát Tự Manh Phái - Đợt Beta ${camp.slots_total} suất`;
   if (camp.subtitle) $('hero-subtitle').textContent = camp.subtitle;
-  $('nav-demo-pill').hidden = !cfg.demo_mode;
 }
 
 function renderStats(stats) {
@@ -100,10 +145,10 @@ function renderStats(stats) {
     : `Đã hết ${total} / ${total} suất Beta`;
 
   const metaParts = [];
-  if (paid > 0) metaParts.push(`${paid} đã thanh toán`);
-  if (hold > 0) metaParts.push(`${hold} đang giữ chỗ`);
-  if (remaining > 0) metaParts.push(`${remaining} sẵn sàng đặt ngay`);
-  $('slot-meta').textContent = metaParts.join(' · ') || 'Cập nhật trực tiếp từ hệ thống';
+  if (paid > 0) metaParts.push(`${paid} đã mua`);
+  if (hold > 0) metaParts.push(`${hold} đang giữ`);
+  if (remaining > 0 && metaParts.length === 0) metaParts.push('Mở bán sớm');
+  $('slot-meta').textContent = metaParts.join(' · ') || 'Cập nhật trực tiếp';
 
   const dotsWrap = $('slot-dots');
   dotsWrap.style.gridTemplateColumns = `repeat(${Math.min(total, 11)}, minmax(0, 1fr))`;
@@ -125,7 +170,7 @@ function renderStats(stats) {
     heroBtn.textContent = 'Hết 11 suất - Đăng ký chờ';
     heroBtn.onclick = () => document.getElementById('waitlist').scrollIntoView({ behavior: 'smooth' });
   } else {
-    heroBtn.textContent = 'Mở bản đồ tương lai - 100.000đ';
+    heroBtn.textContent = 'Giữ suất ngay - 100.000đ';
     heroBtn.onclick = () => openCheckout('beta_single');
   }
 }
@@ -142,20 +187,16 @@ function startCountdown() {
       $('cd-hours').textContent = '00';
       $('cd-minutes').textContent = '00';
       $('cd-seconds').textContent = '00';
-      $('countdown-label').textContent = 'Đợt Pre-order này đã kết thúc';
+      $('countdown-label').textContent = 'Đợt này đã kết thúc';
       renderStats(state.config.stats);
       clearInterval(state.countdownTimer);
       return;
     }
     const sec = Math.floor(diff / 1000);
-    const days = Math.floor(sec / 86400);
-    const hours = Math.floor((sec % 86400) / 3600);
-    const mins = Math.floor((sec % 3600) / 60);
-    const s = sec % 60;
-    $('cd-days').textContent = String(days).padStart(2, '0');
-    $('cd-hours').textContent = String(hours).padStart(2, '0');
-    $('cd-minutes').textContent = String(mins).padStart(2, '0');
-    $('cd-seconds').textContent = String(s).padStart(2, '0');
+    $('cd-days').textContent = String(Math.floor(sec / 86400)).padStart(2, '0');
+    $('cd-hours').textContent = String(Math.floor((sec % 86400) / 3600)).padStart(2, '0');
+    $('cd-minutes').textContent = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+    $('cd-seconds').textContent = String(sec % 60).padStart(2, '0');
   };
   tick();
   state.countdownTimer = setInterval(tick, 1000);
@@ -173,6 +214,9 @@ function renderProducts() {
       const oldPrice = p.original_price && p.original_price > p.price
         ? `<span class="price-old">${esc(fmtVnd(p.original_price))}</span>`
         : '';
+      const savings = p.savings_note
+        ? `<p class="price-savings-line">${esc(p.savings_note)}</p>`
+        : '<p class="price-savings-line">&nbsp;</p>';
       const feats = (p.features || []).map((f) => `<li>${esc(f)}</li>`).join('');
       return `
         <article class="price-card ${dark ? 'is-dark' : ''}">
@@ -187,6 +231,7 @@ function renderProducts() {
               <span class="price-now">${esc(fmtVnd(p.price))}</span>
               ${oldPrice}
             </div>
+            ${savings}
             <ul class="feature-list">${feats}</ul>
           </div>
           <button class="${btnCls}" type="button" data-open-checkout="${esc(p.id)}">${esc(p.cta_label || 'Chọn gói')}</button>
@@ -213,7 +258,6 @@ function renderProducts() {
     )
     .join('');
 
-  // Topics strip
   const topics = state.config.topics || [];
   $('topics-grid').innerHTML = topics
     .map(
@@ -237,7 +281,7 @@ function renderFaqs() {
           <span>${esc(item.q)}</span>
           <span class="faq-plus" aria-hidden="true">+</span>
         </button>
-        <div class="faq-panel"><p>${esc(item.a)}</p></div>
+        <div class="faq-panel"><div class="faq-panel-inner"><p>${esc(item.a)}</p></div></div>
       </div>`
     )
     .join('');
@@ -245,12 +289,99 @@ function renderFaqs() {
   document.querySelectorAll('.faq-trigger').forEach((btn) => {
     btn.addEventListener('click', () => {
       const item = btn.closest('.faq-item');
-      const panel = item.querySelector('.faq-panel');
       const open = item.classList.toggle('is-open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      panel.style.maxHeight = open ? `${panel.scrollHeight + 16}px` : '0px';
     });
   });
+}
+
+// ---------- 12 Canh giờ Picker ----------
+function renderHourPicker() {
+  const slots = getHourSlots();
+  const byId = Object.fromEntries(slots.map((s) => [s.id, s]));
+  const selectedIndices = state.selectedHourSlots.map((id) => byId[id]?.index).filter((x) => x !== undefined);
+
+  $('hour-grid').innerHTML = slots
+    .map((s) => {
+      const isSelected = state.selectedHourSlots.includes(s.id);
+      let isMuted = false;
+      if (state.unsureBirthTime && !isSelected && selectedIndices.length > 0) {
+        if (selectedIndices.length >= 3 || !isConsecutiveRing([...selectedIndices, s.index])) {
+          isMuted = true;
+        }
+      }
+      return `
+        <button type="button" class="hour-tile ${isSelected ? 'is-selected' : ''} ${isMuted ? 'is-muted' : ''}" data-hour-id="${esc(s.id)}" aria-pressed="${isSelected ? 'true' : 'false'}">
+          <strong>${esc(s.name)}</strong>
+          <span>${esc(s.range)}</span>
+        </button>`;
+    })
+    .join('');
+
+  const counter = $('hour-counter');
+  const hint = $('hour-selection-hint');
+  hint.classList.remove('is-warn');
+
+  if (!state.unsureBirthTime) {
+    counter.textContent = state.selectedHourSlots.length === 1 ? 'Đã chọn 1/1' : 'Chọn 1 khung giờ';
+    hint.textContent = state.selectedHourSlots.length === 1
+      ? `Đã chọn: ${byId[state.selectedHourSlots[0]].name} (${byId[state.selectedHourSlots[0]].range}).`
+      : 'Chọn đúng 1 khung giờ theo giấy khai sinh hoặc ký ức gia đình.';
+  } else {
+    counter.textContent = `Đã chọn ${state.selectedHourSlots.length}/3 khung`;
+    if (state.selectedHourSlots.length === 0) {
+      hint.textContent = 'Tick 2 đến 3 khung giờ liên tiếp bạn phân vân (ví dụ: Thìn - Tỵ - Ngọ, hoặc Hợi - Tý - Sửu).';
+    } else {
+      const ordered = orderConsecutiveIndices(selectedIndices).map((idx) => slots[idx]);
+      hint.textContent = `Đã chọn: ${ordered.map((x) => x.name).join(' -> ')}.${ordered.length < 2 ? ' Chọn thêm ít nhất 1 khung kề bên.' : ''}`;
+    }
+  }
+
+  $('ty-note').hidden = !state.selectedHourSlots.includes('ty');
+
+  document.querySelectorAll('[data-hour-id]').forEach((btn) => {
+    btn.addEventListener('click', () => onHourTileClick(btn.dataset.hourId));
+  });
+}
+
+function onHourTileClick(slotId) {
+  const slots = getHourSlots();
+  const byId = Object.fromEntries(slots.map((s) => [s.id, s]));
+  const hint = $('hour-selection-hint');
+
+  if (!state.unsureBirthTime) {
+    state.selectedHourSlots = [slotId];
+    renderHourPicker();
+    return;
+  }
+
+  const cur = [...state.selectedHourSlots];
+  if (cur.includes(slotId)) {
+    const remaining = cur.filter((id) => id !== slotId);
+    const remIdx = remaining.map((id) => byId[id].index);
+    // Keep selection always consecutive if user clicks the middle of 3 tiles
+    state.selectedHourSlots = isConsecutiveRing(remIdx) ? remaining : [slotId];
+    renderHourPicker();
+    return;
+  }
+
+  if (cur.length >= 3) {
+    hint.textContent = 'Chỉ được chọn tối đa 3 khung giờ liên tiếp. Bỏ chọn bớt 1 khung ở đầu trước khi chọn thêm.';
+    hint.classList.add('is-warn');
+    showToast('Tối đa 3 khung giờ liên tiếp.');
+    return;
+  }
+
+  const nextIdx = [...cur.map((id) => byId[id].index), byId[slotId].index];
+  if (!isConsecutiveRing(nextIdx)) {
+    hint.textContent = 'Chỉ chấp nhận các khung giờ liên tiếp nhau (ví dụ: Hợi - Tý - Sửu hoặc Mão - Thìn - Tỵ).';
+    hint.classList.add('is-warn');
+    showToast('Vui lòng chọn khung giờ liên tiếp kề bên.');
+    return;
+  }
+
+  state.selectedHourSlots = [...cur, slotId];
+  renderHourPicker();
 }
 
 // ---------- Checkout Modal ----------
@@ -259,12 +390,17 @@ function setStep(stepNum) {
   $('step-2').hidden = stepNum !== 2;
   $('step-3').hidden = stepNum !== 3;
   const labels = {
-    1: 'Bước 1 / 3 · Cấu hình gói',
-    2: 'Bước 2 / 3 · Thông tin lá số & Email',
-    3: 'Bước 3 / 3 · Thanh toán & Xác nhận',
+    1: 'Bước 1 / 3 - Cấu hình gói',
+    2: 'Bước 2 / 3 - Thông tin lá số & Email',
+    3: 'Bước 3 / 3 - Thanh toán PayOS & Xác nhận',
   };
   $('checkout-step-label').textContent = labels[stepNum];
   $('step-progress-fill').style.width = `${(stepNum / 3) * 100}%`;
+
+  // Always reset scroll position inside the active step body!
+  const activeStep = $(`step-${stepNum}`);
+  const body = activeStep?.querySelector('.modal-body');
+  if (body) body.scrollTop = 0;
 }
 
 function computeClientTotal() {
@@ -344,7 +480,6 @@ function renderCheckoutConfig() {
     })
     .join('');
 
-  // Bind dynamic handlers inside checkout step 1
   document.querySelectorAll('[data-co-product]').forEach((el) => {
     el.addEventListener('click', () => {
       state.selectedProductId = el.dataset.coProduct;
@@ -399,6 +534,7 @@ function openCheckout(productId = 'beta_single', topicId = null) {
   if (topicId) state.selectedTopicId = topicId;
   $('co-step2-error').hidden = true;
   renderCheckoutConfig();
+  renderHourPicker();
   setStep(1);
   showModal();
 }
@@ -440,17 +576,17 @@ function renderPaymentStep(order) {
     $('success-summary').innerHTML = `
       <div class="lookup-result-row"><span>Mã đơn</span><strong>${esc(order.order_code)}</strong></div>
       <div class="lookup-result-row"><span>Gói</span><strong>${esc(order.product_name)}</strong></div>
-      <div class="lookup-result-row"><span>Chủ đề</span><strong>${esc(order.topic_name || 'Toàn bộ 4 chủ đề + Bonus')}</strong></div>
+      <div class="lookup-result-row"><span>Chủ đề</span><strong>${esc(order.topic_name || 'Toàn bộ 4 chủ đề + Quà tặng')}</strong></div>
+      <div class="lookup-result-row"><span>Giờ sinh</span><strong>${esc(order.birth_time || '-')}</strong></div>
       <div class="lookup-result-row"><span>Số tiền</span><strong>${esc(fmtVnd(order.total_vnd))}</strong></div>
       <div class="lookup-result-row"><span>Trạng thái</span><strong>${esc(STATUS_LABEL[order.status] || order.status)}</strong></div>
     `;
-    $('success-admin-link').hidden = !state.config?.demo_mode;
     return;
   }
 
   const pay = order.payment || {};
   $('pay-order-code').textContent = order.order_code;
-  $('pay-bank-name').textContent = pay.bank_name || 'Chưa cấu hình';
+  $('pay-bank-name').textContent = pay.bank_name || '-';
   $('pay-bank-account').textContent = pay.bank_account || '-';
   $('pay-bank-owner').textContent = pay.bank_owner || '-';
   $('pay-amount').textContent = fmtVnd(order.total_vnd);
@@ -473,50 +609,33 @@ function renderPaymentStep(order) {
 
   const qrBox = $('qr-box');
   if (pay.bank_configured && pay.qr_url) {
-    qrBox.innerHTML = `<img src="${esc(pay.qr_url)}" alt="Mã VietQR chuyển khoản ${esc(order.transfer_code)}" />`;
+    qrBox.innerHTML = `<img src="${esc(pay.qr_url)}" alt="Mã VietQR chuyển khoản ${esc(pay.transfer_content || order.transfer_code)}" />`;
     const img = qrBox.querySelector('img');
     img.addEventListener('error', () => {
-      qrBox.innerHTML = `<div class="qr-placeholder"><strong>Không tải được ảnh VietQR</strong><small>Vui lòng chuyển khoản thủ công theo số tài khoản, số tiền và nội dung bên cạnh.</small></div>`;
+      qrBox.innerHTML = `<div class="qr-placeholder"><strong>Không tải được ảnh QR</strong><small>Bạn vui lòng bấm nút "Mở trang thanh toán PayOS" hoặc chuyển khoản theo thông tin bên cạnh.</small></div>`;
     });
   } else {
     qrBox.innerHTML = `
       <div class="qr-placeholder">
-        <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
-          <rect x="6" y="6" width="20" height="20" rx="3" fill="none" stroke="#000" stroke-width="3"/>
-          <rect x="12" y="12" width="8" height="8" rx="1" fill="#000"/>
-          <rect x="38" y="6" width="20" height="20" rx="3" fill="none" stroke="#000" stroke-width="3"/>
-          <rect x="44" y="12" width="8" height="8" rx="1" fill="#000"/>
-          <rect x="6" y="38" width="20" height="20" rx="3" fill="none" stroke="#000" stroke-width="3"/>
-          <rect x="12" y="44" width="8" height="8" rx="1" fill="#000"/>
-          <rect x="38" y="38" width="7" height="7" fill="#000"/>
-          <rect x="51" y="38" width="7" height="7" fill="#000"/>
-          <rect x="38" y="51" width="7" height="7" fill="#000"/>
-          <rect x="51" y="51" width="7" height="7" fill="#000"/>
-        </svg>
-        <strong>Khung VietQR (Chế độ Demo)</strong>
-        <small>Điền BANK_CODE, BANK_ACCOUNT &amp; BANK_OWNER trong .env để sinh mã QR thật tự động.</small>
+        <strong>Đang chuẩn bị mã thanh toán</strong>
+        <small>Vui lòng chuyển khoản theo thông tin bên cạnh hoặc thử lại sau ít giây.</small>
       </div>`;
   }
 
-  const canSim = Boolean(pay.can_simulate_demo);
-  $('btn-simulate-pay').hidden = !canSim;
-  $('pay-demo-hint').hidden = !canSim;
-
   if (order.status === 'AWAITING_CONFIRMATION') {
-    $('pay-status-line').innerHTML = `Đã ghi nhận bạn báo chuyển khoản. Hệ thống sẽ đối soát và gửi email xác nhận về <strong>${esc(order.customer_email)}</strong>.`;
+    $('pay-status-line').innerHTML = `Đã ghi nhận thông báo chuyển khoản. Hệ thống sẽ đối soát và gửi email xác nhận về <strong>${esc(order.customer_email)}</strong>.`;
     $('btn-confirm-transfer').disabled = true;
-    $('btn-confirm-transfer').textContent = 'Đang chờ đối soát…';
+    $('btn-confirm-transfer').textContent = 'Đang chờ đối soát...';
   } else if (order.status === 'EXPIRED') {
     $('pay-status-line').textContent = 'Thời gian giữ chỗ 15 phút đã hết hạn. Vui lòng tạo lại đơn mới.';
     $('btn-confirm-transfer').disabled = true;
     $('btn-confirm-transfer').textContent = 'Đã hết hạn giữ chỗ';
   } else {
-    $('pay-status-line').innerHTML = `Đang chờ xác nhận thanh toán… ${order.reservation_email_sent ? 'Email giữ chỗ đã gửi tới' : 'Vui lòng kiểm tra'} <strong>${esc(order.customer_email)}</strong>.`;
+    $('pay-status-line').innerHTML = `Đang chờ xác nhận thanh toán... ${order.reservation_email_sent ? 'Email giữ chỗ đã gửi tới' : 'Vui lòng kiểm tra'} <strong>${esc(order.customer_email)}</strong>.`;
     $('btn-confirm-transfer').disabled = false;
     $('btn-confirm-transfer').textContent = 'Tôi đã chuyển khoản';
   }
 
-  // Hold countdown
   clearInterval(state.holdTimer);
   const untilMs = order.reserved_until ? Date.parse(order.reserved_until) : 0;
   const tickHold = () => {
@@ -536,7 +655,6 @@ function renderPaymentStep(order) {
   tickHold();
   state.holdTimer = setInterval(tickHold, 1000);
 
-  // Poll order status every 4s
   clearInterval(state.pollTimer);
   state.pollTimer = setInterval(async () => {
     try {
@@ -547,7 +665,7 @@ function renderPaymentStep(order) {
         refreshStats();
       }
     } catch {
-      // Ignore transient poll errors
+      // silent transient poll retry
     }
   }, 4000);
 }
@@ -563,8 +681,40 @@ async function refreshStats() {
   }
 }
 
+function getBirthDateValue() {
+  if (state.calendarType === 'solar') {
+    return $('co-birth-date').value.trim();
+  }
+  const d = $('co-lunar-day').value.trim();
+  const m = $('co-lunar-month').value.trim();
+  const y = $('co-lunar-year').value.trim();
+  const dd = Number(d);
+  const mm = Number(m);
+  const yy = Number(y);
+  if (!d || !m || !y || dd < 1 || dd > 30 || mm < 1 || mm > 12 || yy < 1920 || yy > 2026) {
+    return '';
+  }
+  const leap = $('co-lunar-leap').checked ? ', nhuận' : '';
+  return `${String(dd).padStart(2, '0')}/${String(mm).padStart(2, '0')}/${yy} (Âm lịch${leap})`;
+}
+
 function bindEvents() {
-  // Open checkout buttons (delegated)
+  // Sample report tabs
+  document.querySelectorAll('[data-sample-tab]').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const idx = tab.dataset.sampleTab;
+      document.querySelectorAll('[data-sample-tab]').forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('[data-sample-pane]').forEach((pane) => {
+        pane.hidden = pane.dataset.samplePane !== idx;
+      });
+    });
+  });
+
+  // Delegated buttons
   document.addEventListener('click', (e) => {
     const openBtn = e.target.closest('[data-open-checkout]');
     if (openBtn) {
@@ -619,6 +769,7 @@ function bindEvents() {
       showToast('Vui lòng nhập năm sinh của bé hợp lệ (ví dụ: 2021).');
       return;
     }
+    renderHourPicker();
     setStep(2);
   });
   $('co-back-step-1').addEventListener('click', () => setStep(1));
@@ -651,21 +802,30 @@ function bindEvents() {
     renderCheckoutConfig();
   });
 
-  // Segmented controls
+  // Gender & Calendar segments
   document.querySelectorAll('[data-gender]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.gender = btn.dataset.gender;
       document.querySelectorAll('[data-gender]').forEach((b) => b.classList.toggle('is-active', b === btn));
     });
   });
+
   document.querySelectorAll('[data-calendar]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.calendarType = btn.dataset.calendar;
       document.querySelectorAll('[data-calendar]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      $('solar-date-field').hidden = state.calendarType !== 'solar';
+      $('lunar-date-field').hidden = state.calendarType !== 'lunar';
     });
   });
+
+  // Unsure birth time toggle
   $('co-unsure-time').addEventListener('change', (e) => {
-    $('co-unsure-note').hidden = !e.target.checked;
+    state.unsureBirthTime = e.target.checked;
+    if (!state.unsureBirthTime && state.selectedHourSlots.length > 1) {
+      state.selectedHourSlots = [state.selectedHourSlots[0]];
+    }
+    renderHourPicker();
   });
 
   // Submit order
@@ -673,9 +833,31 @@ function bindEvents() {
     e.preventDefault();
     const errBox = $('co-step2-error');
     errBox.hidden = true;
+
+    const birthDateVal = getBirthDateValue();
+    if (!birthDateVal) {
+      errBox.textContent = state.calendarType === 'solar'
+        ? 'Vui lòng chọn ngày tháng năm sinh Dương lịch.'
+        : 'Vui lòng nhập đầy đủ Ngày (1-30), Tháng (1-12), Năm (1920-2026) Âm lịch.';
+      errBox.hidden = false;
+      $('step-2-body').scrollTop = $('step-2-body').scrollHeight;
+      return;
+    }
+
+    if (state.selectedHourSlots.length === 0) {
+      errBox.textContent = 'Vui lòng chọn giờ sinh (1 trong 12 khung giờ).';
+      errBox.hidden = false;
+      return;
+    }
+    if (state.unsureBirthTime && (state.selectedHourSlots.length < 2 || state.selectedHourSlots.length > 3)) {
+      errBox.textContent = 'Khi không rõ giờ sinh chính xác, vui lòng chọn 2 đến 3 khung giờ liên tiếp bạn phân vân.';
+      errBox.hidden = false;
+      return;
+    }
+
     const submitBtn = $('co-submit-order');
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Đang khóa suất…';
+    submitBtn.textContent = 'Đang tạo mã QR...';
 
     try {
       const payload = {
@@ -690,10 +872,10 @@ function bindEvents() {
         customer_phone: $('co-phone').value.trim(),
         gender: state.gender,
         calendar_type: state.calendarType,
-        birth_date: $('co-birth-date').value,
-        birth_time: $('co-birth-time').value,
+        birth_date: birthDateVal,
+        birth_hour_slots: state.selectedHourSlots,
         birth_place: $('co-birth-place').value.trim(),
-        unsure_birth_time: $('co-unsure-time').checked,
+        unsure_birth_time: state.unsureBirthTime,
         main_question: $('co-question').value.trim(),
         referral_source: $('co-referral').value.trim(),
         consent: $('co-consent').checked,
@@ -713,16 +895,16 @@ function bindEvents() {
       errBox.hidden = false;
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Giữ suất & tạo mã VietQR';
+      submitBtn.textContent = 'Giữ suất & tạo mã QR';
     }
   });
 
-  // Sync PayOS status button
+  // Sync PayOS status
   $('btn-sync-payos').addEventListener('click', async () => {
     if (!state.activeOrder) return;
     const btn = $('btn-sync-payos');
     btn.disabled = true;
-    btn.textContent = 'Đang kiểm tra…';
+    btn.textContent = 'Đang kiểm tra...';
     try {
       const res = await apiFetch(`/api/orders/${encodeURIComponent(state.activeOrder.order_code)}/sync-payos`, {
         method: 'POST',
@@ -744,7 +926,7 @@ function bindEvents() {
     }
   });
 
-  // I have transferred
+  // Manual transfer notice
   $('btn-confirm-transfer').addEventListener('click', async () => {
     if (!state.activeOrder) return;
     try {
@@ -761,33 +943,12 @@ function bindEvents() {
     }
   });
 
-  // Demo simulate payment
-  $('btn-simulate-pay').addEventListener('click', async () => {
-    if (!state.activeOrder) return;
-    const btn = $('btn-simulate-pay');
-    btn.disabled = true;
-    try {
-      const res = await apiFetch(`/api/orders/${encodeURIComponent(state.activeOrder.order_code)}/simulate-pay`, {
-        method: 'POST',
-        body: JSON.stringify({ email: state.activeOrder.customer_email }),
-      });
-      state.activeOrder = res.order;
-      renderStats(res.stats);
-      renderPaymentStep(res.order);
-      showToast('Đã mô phỏng thanh toán & gửi email xác nhận.');
-    } catch (err) {
-      showToast(err.message);
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
   // Lookup
   $('lookup-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const box = $('lookup-result');
     box.hidden = false;
-    box.innerHTML = 'Đang tra cứu…';
+    box.innerHTML = 'Đang tra cứu...';
     try {
       const code = $('lookup-code').value.trim().toUpperCase();
       const email = $('lookup-email').value.trim();
@@ -797,9 +958,9 @@ function bindEvents() {
       box.innerHTML = `
         <div class="lookup-result-row"><span>Mã đơn</span><strong>${esc(o.order_code)}</strong></div>
         <div class="lookup-result-row"><span>Gói</span><strong>${esc(o.product_name)}</strong></div>
+        <div class="lookup-result-row"><span>Giờ sinh</span><strong>${esc(o.birth_time || '-')}</strong></div>
         <div class="lookup-result-row"><span>Số tiền</span><strong>${esc(fmtVnd(o.total_vnd))}</strong></div>
         <div class="lookup-result-row"><span>Trạng thái</span><strong>${esc(STATUS_LABEL[o.status] || o.status)}</strong></div>
-        <div class="lookup-result-row"><span>Email xác nhận</span><strong>${o.confirmation_email_sent ? 'Đã gửi' : (o.reservation_email_sent ? 'Đã gửi mail giữ chỗ' : 'Chưa gửi')}</strong></div>
         ${canReopen ? '<div style="margin-top:12px"><button type="button" class="btn btn-primary btn-sm" id="btn-reopen-pay">Mở lại mã thanh toán</button></div>' : ''}
       `;
       const reopen = $('btn-reopen-pay');
@@ -838,6 +999,7 @@ function bindEvents() {
 
 async function init() {
   bindEvents();
+  renderHourPicker();
   try {
     const cfg = await apiFetch('/api/config');
     state.config = cfg;
@@ -845,17 +1007,17 @@ async function init() {
     renderBrandAndHero();
     renderProducts();
     renderFaqs();
+    renderHourPicker();
     startCountdown();
     renderStats(cfg.stats);
     setInterval(refreshStats, 25000);
 
-    // Handle PayOS redirect back: /?payment=return&order=TMD-... or ?payment=cancel&order=...
     const params = new URLSearchParams(window.location.search);
     const payReturn = params.get('payment');
     const returnOrderCode = params.get('order');
     if (payReturn && returnOrderCode) {
       if (payReturn === 'return') {
-        showToast(`Đang đồng bộ thanh toán PayOS cho đơn ${returnOrderCode}…`);
+        showToast(`Đang đồng bộ thanh toán PayOS cho đơn ${returnOrderCode}...`);
         try {
           const sync = await apiFetch(`/api/orders/${encodeURIComponent(returnOrderCode)}/sync-payos`, {
             method: 'POST',

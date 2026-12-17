@@ -127,6 +127,60 @@ def _check_admin(headers: dict[str, str], ctx: AppContext) -> bool:
     return bool(token) and hmac.compare_digest(token, expected)
 
 
+def _validate_and_format_hour_slots(
+    raw_slots: Any,
+    unsure_time: bool,
+    ctx: AppContext,
+) -> str:
+    slots_cfg = ctx.settings.site_config.get("hour_slots", [])
+    by_id = {s["id"]: s for s in slots_cfg}
+
+    if not isinstance(raw_slots, list) or len(raw_slots) == 0:
+        raise DatabaseError("INVALID_BIRTH_TIME", "Vui lòng chọn giờ sinh (1 trong 12 khung giờ).", 400)
+
+    seen_ids: list[str] = []
+    for item in raw_slots:
+        sid = str(item or "").strip().lower()
+        if sid not in by_id:
+            raise DatabaseError("INVALID_BIRTH_TIME", "Khung giờ sinh không hợp lệ.", 400)
+        if sid not in seen_ids:
+            seen_ids.append(sid)
+
+    if not unsure_time:
+        if len(seen_ids) != 1:
+            raise DatabaseError(
+                "INVALID_BIRTH_TIME",
+                "Khi biết rõ giờ sinh, vui lòng chỉ chọn 1 khung giờ (hoặc tích \"Không rõ giờ sinh\" để chọn 2 - 3 khung liên tiếp).",
+                400,
+            )
+        slot = by_id[seen_ids[0]]
+        return f"{slot['name']} ({slot['range']})"
+
+    if len(seen_ids) < 2 or len(seen_ids) > 3:
+        raise DatabaseError(
+            "INVALID_BIRTH_TIME",
+            "Khi không rõ giờ sinh chính xác, vui lòng chọn 2 đến 3 khung giờ liên tiếp bạn phân vân (tối đa 3).",
+            400,
+        )
+
+    idx_to_slot = {int(s["index"]): s for s in slots_cfg}
+    idx_set = {int(by_id[sid]["index"]) for sid in seen_ids}
+    ordered_indices: list[int] | None = None
+    for start in sorted(idx_set):
+        seq = [(start + k) % 12 for k in range(len(idx_set))]
+        if set(seq) == idx_set:
+            ordered_indices = seq
+            break
+    if ordered_indices is None:
+        raise DatabaseError(
+            "INVALID_BIRTH_TIME",
+            "Các khung giờ phân vân bắt buộc phải liên tiếp nhau (ví dụ: Thìn - Tỵ - Ngọ, hoặc Hợi - Tý - Sửu).",
+            400,
+        )
+    parts = [f"{idx_to_slot[i]['name']} ({idx_to_slot[i]['range']})" for i in ordered_indices]
+    return f"Phân vân {len(parts)} khung: " + " -> ".join(parts)
+
+
 def _compute_order_pricing(body: dict[str, Any], ctx: AppContext) -> dict[str, Any]:
     product_id = str(body.get("product_id") or "").strip()
     product = ctx.settings.get_product(product_id)
@@ -288,9 +342,9 @@ def handle_request(
             gender = str(body.get("gender") or "").strip()
             cal_type = str(body.get("calendar_type") or "solar").strip().lower()
             birth_date = str(body.get("birth_date") or "").strip()
-            birth_time = str(body.get("birth_time") or "").strip() or None
             birth_place = str(body.get("birth_place") or "").strip() or None
             unsure_time = bool(body.get("unsure_birth_time", False))
+            birth_time = _validate_and_format_hour_slots(body.get("birth_hour_slots"), unsure_time, ctx)
             main_question = str(body.get("main_question") or "").strip()[:1000] or None
             referral = str(body.get("referral_source") or "").strip()[:120] or None
             consent = bool(body.get("consent", False))
@@ -316,7 +370,7 @@ def handle_request(
                 "gender": gender,
                 "calendar_type": cal_type,
                 "birth_date": birth_date,
-                "birth_time": None if (unsure_time and not birth_time) else birth_time,
+                "birth_time": birth_time,
                 "birth_place": birth_place,
                 "unsure_birth_time": unsure_time,
                 "main_question": main_question,

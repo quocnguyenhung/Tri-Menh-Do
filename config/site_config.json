@@ -4,40 +4,54 @@
     "short_mark": "TMD",
     "tagline": "Thấy trước bước ngoặt. Chủ động tương lai.",
     "support_email": "trimenhdo@gmail.com",
-    "zalo_label": "Zalo hỗ trợ (cập nhật trong site_config.json)",
-    "footer_note": "Tri Mệnh Đồ - Phiên bản Beta Pre-order. Thông tin ngày giờ sinh của bạn được bảo mật nội bộ, không chia sẻ cho bên thứ ba."
+    "zalo_label": "Zalo hỗ trợ",
+    "footer_note": "Tri Mệnh Đồ - Luận giải Bát Tự thuần Manh Phái. Thông tin ngày giờ sinh của bạn được bảo mật nội bộ, không chia sẻ cho bên thứ ba."
   },
   "campaign": {
-    "badge": "Đợt Beta giới hạn",
+    "badge": "Bát Tự Manh Phái - Đợt Beta 11 suất",
     "title": "Pre-order Tri Mệnh Đồ",
-    "subtitle": "Mỗi lá số đều ẩn sẵn những năm rẽ nhánh, cơ hội lớn và điểm mù cần tránh. Khám phá bản đồ phía trước theo Manh Phái thuần túy - chỉ mở 11 suất Beta đầu tiên.",
+    "subtitle": "Phân tích lá số Bát Tự từ ngày giờ sinh của bạn - chỉ rõ tài vận, hôn nhân, gia đình và những năm đổi vận sắp tới. Không phán chung chung.",
     "slots_total": 11,
     "deadline_iso": "2026-12-24T23:59:59+07:00",
     "reserve_minutes": 15,
     "delivery_sla": "24 - 72 giờ kể từ khi xác nhận thanh toán",
     "voucher_reward": "Hoàn thành đánh giá 2 phút sau khi nhận bài để nhận voucher 100.000đ nâng cấp lên Toàn Mệnh."
   },
+  "hour_slots": [
+    { "id": "ty",   "index": 0,  "name": "Giờ Tý",   "range": "23:00 - 01:00" },
+    { "id": "suu",  "index": 1,  "name": "Giờ Sửu",  "range": "01:00 - 03:00" },
+    { "id": "dan",  "index": 2,  "name": "Giờ Dần",  "range": "03:00 - 05:00" },
+    { "id": "mao",  "index": 3,  "name": "Giờ Mão",  "range": "05:00 - 07:00" },
+    { "id": "thin", "index": 4,  "name": "Giờ Thìn", "range": "07:00 - 09:00" },
+    { "id": "ti",   "index": 5,  "name": "Giờ Tỵ",   "range": "09:00 - 11:00" },
+    { "id": "ngo",  "index": 6,  "name": "Giờ Ngọ",  "range": "11:00 - 13:00" },
+    { "id": "mui",  "index": 7,  "name": "Giờ Mùi",  "range": "13:00 - 15:00" },
+    { "id": "than", "index": 8,  "name": "Giờ Thân", "range": "15:00 - 17:00" },
+    { "id": "dau",  "index": 9,  "name": "Giờ Dậu",  "range": "17:00 - 19:00" },
+    { "id": "tuat", "index": 10, "name": "Giờ Tuất", "range": "19:00 - 21:00" },
+    { "id": "hoi",  "index": 11, "name": "Giờ Hợi",  "range": "21:00 - 23:00" }
+  ],
   "topics": [
     {
       "id": "tai-quan",
       "name": "Tài Quan & Sự nghiệp",
-      "subtitle": "Nguồn tài, hiệu suất tố công, chức vị, hướng ngành và tài năng nổi trội.",
+      "subtitle": "Cách bạn kiếm tiền, hợp làm chủ hay làm quản lý, hướng ngành và tài năng nổi trội.",
       "plugin_topic": "tai-quan",
       "beta_open": true,
       "tag": "Phổ biến nhất"
     },
     {
       "id": "hon-nhan",
-      "name": "Hôn Nhân & Đào hoa",
-      "subtitle": "Chính vị - thiên vị, phó cung, chất lượng duyên, hôn kỳ và những mốc cần lưu tâm.",
+      "name": "Hôn Nhân & Tình duyên",
+      "subtitle": "Đặc điểm người phù hợp, duyên đến sớm hay muộn, điểm cần giữ và mốc kết hôn.",
       "plugin_topic": "hon-nhan",
       "beta_open": true,
       "tag": "Đặt nhiều"
     },
     {
       "id": "luc-than",
-      "name": "Lục Thân",
-      "subtitle": "Duyên cha mẹ theo chuẩn Manh Phái, con cái và tương tác Trụ Giờ.",
+      "name": "Lục Thân & Gia đình",
+      "subtitle": "Duyên với cha mẹ, con cái và những ảnh hưởng từ nền tảng gia đình tới cuộc đời bạn.",
       "plugin_topic": "luc-than",
       "beta_open": true,
       "tag": "Sâu sắc"
@@ -45,10 +59,10 @@
     {
       "id": "ung-ky",
       "name": "Vận Hạn 5 Năm",
-      "subtitle": "Soi Thể-Dụng Đại vận hiện hành và điểm nhấn 5 năm tới để chủ động lên kế hoạch.",
+      "subtitle": "Năm nào nên tiến, năm nào nên giữ tiền. Hỗ trợ cả ngày sinh Dương và Âm lịch.",
       "plugin_topic": "ung-ky",
       "beta_open": true,
-      "tag": "Cần ngày sinh dương rõ"
+      "tag": "Xem trước 5 năm"
     }
   ],
   "promo_codes": [
@@ -56,34 +70,34 @@
       "code": "EARLY10",
       "type": "percent",
       "value": 10,
-      "label": "Giảm thêm 10% (mã demo trong site_config.json)",
+      "label": "Giảm thêm 10%",
       "active": false
     }
   ],
   "faqs": [
     {
-      "q": "Tri Mệnh Đồ khác gì Bát Tự đại trà?",
-      "a": "Khác với cách xem thiếu ngũ hành nào bù ngũ hành đó hay cân bằng thân vượng/nhược đại trà, Tri Mệnh Đồ dùng Manh Phái thuần túy để đọc thẳng ý tứ Đảng thế, sứ mệnh đi chế chữ nào, hiệu suất tố công và quan hệ Khách - Chủ trước khi luận ra nhân sự thực tế."
+      "q": "Bát Tự là gì và Tri Mệnh Đồ có khác gì xem bói chung chung?",
+      "a": "Bát Tự (Tứ Trụ) lập từ năm, tháng, ngày và giờ sinh của riêng bạn - tạo thành 8 chữ phản ánh cấu trúc vận mệnh cá nhân. Tri Mệnh Đồ áp dụng Manh Phái thuần túy để đọc thẳng điểm mạnh, điểm nghẽn và các mốc năm chuyển vận thực tế, không dùng công thức chung chung hay hù dọa."
     },
     {
-      "q": "Sau khi thanh toán qua PayOS tôi nhận xác nhận và bài luận thế nào?",
-      "a": "Ngay khi PayOS ghi nhận giao dịch thành công, hệ thống tự động khóa suất chính thức và gửi email biên lai về hộp thư của bạn. Bài luận hoàn chỉnh được gửi lại đúng email đó trong vòng 24 - 72 giờ ở đợt Beta này."
+      "q": "Tôi sẽ nhận bài luận ở định dạng nào, dài bao nhiêu?",
+      "a": "Bài luận được biên soạn riêng cho lá số của bạn và gửi trực tiếp về email đặt hàng trong vòng 24 - 72 giờ. Gói 1 Chủ đề phân tích sâu khoảng 1.500 - 2.500 chữ; gói Toàn Mệnh phân tích trọn 4 chủ đề kèm định hướng học vấn, tài năng và sức khỏe (khoảng 3.500 - 5.000 chữ)."
     },
     {
-      "q": "Nếu tôi không chắc giờ sinh chính xác thì sao?",
-      "a": "Bạn vẫn có thể đặt suất và đánh dấu ô \"Chưa chắc giờ sinh\". Chúng tôi sẽ chủ động liên hệ xác nhận trước khi luận và ưu tiên mời bạn tham gia đợt Định giờ sinh sắp mở (nếu cần), không xuất bài sai giờ cho khách."
+      "q": "Tôi không nhớ chính xác giờ sinh thì chọn thế nào?",
+      "a": "Khi chọn \"Không rõ giờ sinh chính xác\", bạn có thể tick 2 đến 3 khung giờ liên tiếp mà mình đang phân vân (ví dụ: Thìn - Tỵ - Ngọ, hoặc Hợi - Tý - Sửu). Chúng tôi sẽ chủ động đối chiếu và trao đổi cùng bạn trước khi chốt bài luận, tuyệt đối không xuất bài sai giờ."
     },
     {
-      "q": "Tại sao đợt này chỉ mở 11 suất?",
-      "a": "Mỗi bài luận Beta đều được kiểm tra cấu trúc lá số và rà soát chất lượng từng câu chữ trước khi gửi. Giới hạn 11 suất đảm bảo đúng thời hạn 24 - 72 giờ và giúp chúng tôi lắng nghe phản hồi thật từ từng khách đầu tiên."
+      "q": "Thanh toán qua PayOS xong tôi nhận xác nhận ngay không?",
+      "a": "Có. Ngay khi giao dịch hoàn tất, hệ thống tự động khóa suất Beta chính thức của bạn và gửi email biên lai về hộp thư đã đăng ký, đồng thời thông báo cho bộ phận biên soạn bắt đầu xử lý."
     },
     {
-      "q": "15 phút giữ chỗ hoạt động ra sao?",
-      "a": "Khi bạn nhấn giữ suất, hệ thống khóa tạm 1 trong 11 suất và link PayOS cho riêng bạn trong 15 phút để thanh toán. Nếu quá thời gian chưa thanh toán, suất đó tự động mở lại cho người tiếp theo."
+      "q": "Tại sao đợt này chỉ mở 11 suất với giá 100.000đ?",
+      "a": "Mỗi bài luận đều được kiểm tra kỹ cấu trúc lá số và biên tập từng đoạn trước khi gửi. Giá Beta 100.000đ (gốc 150.000đ) chỉ áp dụng cho đúng 11 khách hàng đầu tiên để thu thập phản hồi thật trước khi mở bán rộng rãi."
     },
     {
       "q": "Thông tin ngày giờ sinh của tôi có được bảo mật?",
-      "a": "Thông tin cá nhân chỉ dùng để lập lá số, gửi xác nhận đơn hàng và giao bài luận đúng email bạn cung cấp. Không công khai, không bán dữ liệu cho bên thứ ba."
+      "a": "Thông tin cá nhân chỉ dùng để lập lá số, xác nhận thanh toán và gửi bài luận về đúng email của bạn. Không công khai, không chia sẻ cho bên thứ ba."
     }
   ]
 }

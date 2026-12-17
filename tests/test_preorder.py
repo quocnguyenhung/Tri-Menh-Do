@@ -107,7 +107,34 @@ def run_all() -> None:
         st, _, _ = _req(ctx, "GET", "/assets/../server.py")
         assert st == 404
 
-        # 3. Order creation + server-side price calculation + PayOS orderCode
+        # 2b. Verify no admin/demo/test artifacts in public customer page
+        pub_html = (ROOT / "public" / "index.html").read_text(encoding="utf-8")
+        for forbidden in ('href="/admin"', 'Quản trị', 'btn-simulate-pay', 'success-admin-link', 'pay-demo-hint', 'nav-demo-pill'):
+            assert forbidden not in pub_html, f"Forbidden customer UI artifact: {forbidden}"
+
+        # 2c. Strict 12 Canh giờ validation
+        base_order = {
+            "product_id": "beta_single",
+            "topic_id": "tai-quan",
+            "customer_name": "Test Hour",
+            "customer_email": "hour@example.com",
+            "gender": "Nam",
+            "calendar_type": "solar",
+            "birth_date": "1991-01-15",
+            "consent": True,
+        }
+        st, _, _ = _req(ctx, "POST", "/api/orders", {**base_order, "birth_hour_slots": []})
+        assert st == 400, "Empty birth_hour_slots must fail"
+        st, _, _ = _req(ctx, "POST", "/api/orders", {**base_order, "unsure_birth_time": False, "birth_hour_slots": ["thin", "ti"]})
+        assert st == 400, "Multiple slots when sure must fail"
+        st, _, _ = _req(ctx, "POST", "/api/orders", {**base_order, "unsure_birth_time": True, "birth_hour_slots": ["thin"]})
+        assert st == 400, "Single slot when unsure must fail"
+        st, _, _ = _req(ctx, "POST", "/api/orders", {**base_order, "unsure_birth_time": True, "birth_hour_slots": ["ty", "dan"]})
+        assert st == 400, "Non-consecutive slots must fail"
+        st, _, _ = _req(ctx, "POST", "/api/orders", {**base_order, "unsure_birth_time": True, "birth_hour_slots": ["dan", "mao", "thin", "ti"]})
+        assert st == 400, "4 slots must fail"
+
+        # 3. Order creation + server-side price calculation + midnight-wrap 3 consecutive Canh giờ
         st, created, _ = _req(
             ctx,
             "POST",
@@ -125,7 +152,7 @@ def run_all() -> None:
                 "gender": "Nam",
                 "calendar_type": "solar",
                 "birth_date": "1991-01-15",
-                "birth_time": "08:30",
+                "birth_hour_slots": ["hoi", "ty", "suu"],
                 "unsure_birth_time": True,
                 "birth_place": "TP.HCM",
                 "consent": True,
@@ -135,13 +162,14 @@ def run_all() -> None:
         o1 = created["order"]
         assert o1["order_code"].startswith("TMD-")
         assert isinstance(o1["payos_order_code"], int) and o1["payos_order_code"] > 0
-        assert o1["total_vnd"] == 278000
+        assert o1["total_vnd"] == 258000, o1["total_vnd"]
+        assert o1["birth_time"] == "Phân vân 3 khung: Giờ Hợi (21:00 - 23:00) -> Giờ Tý (23:00 - 01:00) -> Giờ Sửu (01:00 - 03:00)", o1["birth_time"]
         assert o1["reservation_email_sent"] is True
         assert created["stats"]["slots_remaining"] == 10
         assert resolve_topics_for_order(o1, ctx.settings) == "tai-quan,hon-nhan"
 
         # 4. PayOS webhook: bad signature -> 401, test ping (123) -> 200, valid -> PAID + email, duplicate -> idempotent
-        bad_wh = {"code": "00", "success": True, "data": {"orderCode": o1["payos_order_code"], "amount": 278000}, "signature": "bad"}
+        bad_wh = {"code": "00", "success": True, "data": {"orderCode": o1["payos_order_code"], "amount": 258000}, "signature": "bad"}
         st, _, _ = _req(ctx, "POST", "/api/webhooks/payos", bad_wh)
         assert st == 401
 
@@ -152,7 +180,7 @@ def run_all() -> None:
 
         pay_data = {
             "orderCode": o1["payos_order_code"],
-            "amount": 278000,
+            "amount": 258000,
             "description": o1["transfer_code"],
             "reference": "FT261217999",
             "counterAccountBankId": None,
@@ -174,7 +202,7 @@ def run_all() -> None:
         html_files = list((tmp / "outbox").glob(f"*_{o1['order_code']}_payment_confirmed.html"))
         assert len(html_files) == 1
         email_html = html_files[0].read_text(encoding="utf-8")
-        assert "Tri Mệnh Đồ" in email_html and "278.000đ" in email_html
+        assert "Tri Mệnh Đồ" in email_html and "258.000đ" in email_html
 
         # 5. Lookup, admin auth, SePay fallback underpayment check (422) & valid payment
         st, lk, _ = _req(ctx, "GET", f"/api/orders/lookup?code={o1['order_code']}&email=alice@example.com")
@@ -193,6 +221,7 @@ def run_all() -> None:
                 "gender": "Nữ",
                 "calendar_type": "solar",
                 "birth_date": "1992-09-22",
+                "birth_hour_slots": ["ngo"],
                 "consent": True,
             },
         )
@@ -229,6 +258,7 @@ def run_all() -> None:
                     "gender": "Nam",
                     "calendar_type": "solar",
                     "birth_date": "1990-01-01",
+                    "birth_hour_slots": ["thin"],
                     "consent": True,
                 },
             )
@@ -250,6 +280,7 @@ def run_all() -> None:
                     "gender": "Nam",
                     "calendar_type": "solar",
                     "birth_date": "1994-04-04",
+                    "birth_hour_slots": ["dau"],
                     "consent": True,
                 },
             )

@@ -151,6 +151,7 @@ class Settings:
                 "reserve_minutes": self.reserve_minutes,
             },
             "stats": stats,
+            "hour_slots": self.site_config.get("hour_slots", []),
             "topics": self.site_config.get("topics", []),
             "products": self.products_config.get("products", []),
             "addons": [a for a in self.products_config.get("addons", []) if a.get("enabled", True)],
