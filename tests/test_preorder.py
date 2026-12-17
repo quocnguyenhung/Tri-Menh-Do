@@ -107,10 +107,37 @@ def run_all() -> None:
         st, _, _ = _req(ctx, "GET", "/assets/../server.py")
         assert st == 404
 
-        # 2b. Verify no admin/demo/test artifacts in public customer page
+        # 2b. Verify no admin/demo/test artifacts, jargon, or word-count bragging in public customer page
         pub_html = (ROOT / "public" / "index.html").read_text(encoding="utf-8")
-        for forbidden in ('href="/admin"', 'Quản trị', 'btn-simulate-pay', 'success-admin-link', 'pay-demo-hint', 'nav-demo-pill'):
+        for forbidden in (
+            'href="/admin"', 'Quản trị', 'btn-simulate-pay', 'success-admin-link',
+            'pay-demo-hint', 'nav-demo-pill', '1.500 - 2.500 chữ', '3.500 - 5.000 chữ',
+            'Tài Quan', 'Lục Thân',
+        ):
             assert forbidden not in pub_html, f"Forbidden customer UI artifact: {forbidden}"
+
+        # 2b2. Verify plain-Vietnamese config without word-count bragging
+        for cfg_name in ("site_config.json", "products.json"):
+            cfg_txt = (ROOT / "config" / cfg_name).read_text(encoding="utf-8")
+            for forbidden in ("1.500 - 2.500 chữ", "3.500 - 5.000 chữ", "Tài Quan", "Lục Thân"):
+                assert forbidden not in cfg_txt, f"Forbidden jargon/word-count in {cfg_name}: {forbidden}"
+
+        # 2b3. Verify POST /api/teaser (Lập Xuân boundary + classic date + invalid date)
+        st, tz, _ = _req(ctx, "POST", "/api/teaser", {"day": 15, "month": 8, "year": 1995})
+        assert st == 200 and tz["ok"] is True
+        pillars = tz["teaser"]["pillars"]
+        assert [(p["can"], p["chi"]) for p in pillars] == [("Ất", "Hợi"), ("Giáp", "Thân"), ("Mậu", "Dần")], pillars
+        assert tz["teaser"]["day_master"]["can"] == "Mậu" and len(tz["teaser"]["day_master"]["locked"]) == 3
+
+        st, tz_pre, _ = _req(ctx, "POST", "/api/teaser", {"day": 3, "month": 2, "year": 2000})
+        assert st == 200 and [(p["can"], p["chi"]) for p in tz_pre["teaser"]["pillars"]] == [("Kỷ", "Mão"), ("Đinh", "Sửu"), ("Tân", "Mão")]
+
+        st, tz_post, _ = _req(ctx, "POST", "/api/teaser", {"day": 5, "month": 2, "year": 2000})
+        assert st == 200 and [(p["can"], p["chi"]) for p in tz_post["teaser"]["pillars"]] == [("Canh", "Thìn"), ("Mậu", "Dần"), ("Quý", "Tỵ")]
+
+        for bad_date in ({"day": 31, "month": 2, "year": 2000}, {"day": 1, "month": 1, "year": 1800}, {"day": 1, "month": 1, "year": 2099}, {}):
+            st, _, _ = _req(ctx, "POST", "/api/teaser", bad_date)
+            assert st == 400, f"Expected 400 for {bad_date}, got {st}"
 
         # 2c. Strict 12 Canh giờ validation
         base_order = {

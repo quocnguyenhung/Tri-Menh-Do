@@ -14,6 +14,7 @@ from typing import Any
 from urllib.parse import parse_qs, unquote, urlparse
 
 from backend.bazi_bridge import is_bazi_script_available, resolve_topics_for_order
+from backend.bazi_teaser import compute_solar_three_pillars
 from backend.db import Database, DatabaseError
 from backend.mailer import Mailer
 from backend.payments import (
@@ -355,6 +356,19 @@ def handle_request(
         if method == "GET" and path == "/api/config":
             stats = ctx.db.get_public_stats()
             return json_resp({"ok": True, **ctx.settings.public_payload(stats)})
+
+        if method == "POST" and path == "/api/teaser":
+            body = _parse_json_body(raw_body)
+            try:
+                day = int(body.get("day"))
+                month = int(body.get("month"))
+                year = int(body.get("year"))
+                if year < 1920 or year > 2026:
+                    raise ValueError("year out of range")
+                result = compute_solar_three_pillars(year, month, day)
+            except Exception:
+                return err_resp("INVALID_DATE", "Vui lòng nhập đúng ngày, tháng, năm Dương lịch (1920 - 2026).", 400)
+            return json_resp({"ok": True, "teaser": result})
 
         if method == "POST" and path == "/api/promo/check":
             body = _parse_json_body(raw_body)

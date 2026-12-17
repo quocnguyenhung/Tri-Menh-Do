@@ -7,22 +7,22 @@
       "enabled": true,
       "consumes_slot": true,
       "requires_topic": true,
-      "name": "Pre-order 1 Chủ đề",
-      "eyebrow": "Beta Early Bird",
-      "tagline": "Chọn đúng 1 khía cạnh bạn muốn nhìn rõ nhất lúc này.",
+      "name": "1 mảng bạn chọn",
+      "eyebrow": "Mở đầu 11 suất",
+      "tagline": "Trả lời dứt khoát đúng chuyện bạn đang kẹt nhất lúc này.",
       "original_price": 150000,
       "price": 100000,
       "badge": "Giảm 33%",
-      "savings_note": "Tiết kiệm 50.000đ so với giá gốc 150.000đ",
+      "savings_note": "Tiết kiệm 50.000đ",
       "highlight": true,
       "plugin_topic_mode": "selected",
       "features": [
-        "Bài luận cá nhân hóa (~1.500 - 2.500 chữ) gửi qua email",
-        "Chọn 1 trong 4: Tài Quan, Hôn Nhân, Lục Thân hoặc Vận hạn 5 năm",
-        "Phân tích kèm nền tảng cuộc đời & các mốc đại vận liên quan",
-        "Tặng voucher 100.000đ nâng cấp Toàn Mệnh sau khi gửi feedback"
+        "Chọn 1: Tiền bạc, Tình yêu, Gia đình hoặc 5 năm tới",
+        "Nói thẳng điều đang cản bạn và hướng nên đi tiếp",
+        "Gửi riêng qua email trong 24 - 72 giờ",
+        "Tặng mã giảm 100k khi muốn mở thêm cả 4 mảng"
       ],
-      "cta_label": "Giữ suất 100.000đ"
+      "cta_label": "Mở 1 mảng - 100.000đ"
     },
     {
       "id": "beta_full",
@@ -30,23 +30,22 @@
       "enabled": true,
       "consumes_slot": true,
       "requires_topic": false,
-      "name": "Toàn Mệnh (Full Beta)",
-      "eyebrow": "Giá trị nhất",
-      "tagline": "Bức tranh trọn vẹn cả 4 chủ đề, học vấn, tài năng và sức khỏe.",
+      "name": "Trọn cả 4 mảng",
+      "eyebrow": "Đáng tiền nhất",
+      "tagline": "Nhìn hết từ tiền bạc, tình duyên đến gia đình và 5 năm sắp tới.",
       "original_price": 600000,
       "price": 399000,
       "badge": "Giảm 34%",
-      "savings_note": "Tiết kiệm 201.000đ so với mua lẻ 4 chủ đề (600.000đ)",
+      "savings_note": "Tiết kiệm 201.000đ so với mua lẻ",
       "highlight": false,
       "dark_card": true,
       "plugin_topic_mode": "full",
       "features": [
-        "Bài luận toàn diện (~3.500 - 5.000 chữ) gửi qua email",
-        "Trọn 4 chủ đề: Tài Quan, Hôn Nhân, Lục Thân & Vận hạn 5 năm",
-        "Tặng kèm Định hướng Học vấn / Văn - Lý & Bản đồ Tài năng",
-        "Ưu tiên biên soạn & giao bài sớm trong 24 - 48 giờ"
+        "Đủ cả 4 mảng: Tiền bạc, Tình yêu, Gia đình & 5 năm tới",
+        "Thêm gợi ý ngành hợp, thế mạnh ẩn và sức khỏe cần giữ",
+        "Ưu tiên trả bài sớm trong 24 - 48 giờ"
       ],
-      "cta_label": "Giữ suất 399.000đ"
+      "cta_label": "Mở trọn bộ - 399.000đ"
     },
     {
       "id": "rectify_hour",
@@ -54,27 +53,27 @@
       "enabled": true,
       "consumes_slot": true,
       "requires_topic": false,
-      "name": "Tìm giờ sinh + Toàn Mệnh",
-      "eyebrow": "Khi không rõ giờ sinh",
-      "tagline": "Chọn 2 - 3 khung giờ liên tiếp, điền các mốc quá khứ để đối chiếu xác lập đúng giờ sinh rồi luận trọn Toàn Mệnh.",
+      "name": "Dò lại giờ sinh + Trọn 4 mảng",
+      "eyebrow": "Khi không nhớ rõ giờ sinh",
+      "tagline": "Đối chiếu 2 - 3 khung giờ liên tiếp bằng các mốc quá khứ để chốt đúng giờ, sau đó đọc trọn cả 4 mảng.",
       "original_price": 1200000,
       "price": 1000000,
-      "badge": "Tiết kiệm 200k",
+      "badge": "Giảm 200k",
       "plugin_topic_mode": "full",
       "features": [
-        "Đối chiếu 2 - 3 khung giờ liên tiếp dựa trên các sự kiện quá khứ",
-        "Gửi bảng giải thích lý do chốt giờ sinh trước khi xuất bài",
-        "Bao gồm trọn gói Toàn Mệnh (~3.500 - 5.000 chữ)"
+        "Đối chiếu 2 - 3 khung giờ liên tiếp qua sự kiện đã xảy ra",
+        "Báo rõ lý do chốt giờ sinh trước khi xuất bài",
+        "Gồm trọn gói 4 mảng"
       ],
-      "cta_label": "Đặt gói Tìm giờ sinh"
+      "cta_label": "Dò giờ sinh - 1.000.000đ"
     }
   ],
   "addons": [
     {
       "id": "addon_fifth_pillar",
       "enabled": true,
-      "name": "Trụ thứ 5 - Phân tích con cái",
-      "description": "Thêm năm sinh của 1 bé để xem tính cách, học lực và tương tác với cha/mẹ.",
+      "name": "Xem thêm cho 1 bé",
+      "description": "Nhập năm sinh của bé để xem tính cách, cách học và độ hợp với cha/mẹ.",
       "original_price": 99000,
       "price": 79000,
       "requires_field": "child_birth_year",
@@ -84,12 +83,12 @@
       "id": "addon_second_topic",
       "enabled": true,
       "applies_to": ["beta_single"],
-      "name": "Thêm chủ đề thứ 2 (giá ghép đôi)",
-      "description": "Chỉ +79.000đ thay vì 150.000đ (rẻ hơn 21.000đ so với đặt thêm đơn mới).",
+      "name": "Thêm 1 mảng nữa",
+      "description": "Chỉ +79.000đ (rẻ hơn 21.000đ so với đặt riêng 2 lần).",
       "original_price": 150000,
       "price": 79000,
       "requires_field": "second_topic",
-      "field_label": "Chọn chủ đề thứ 2"
+      "field_label": "Chọn mảng thứ 2"
     }
   ]
 }

@@ -2,20 +2,20 @@
   "brand": {
     "name": "Tri Mệnh Đồ",
     "short_mark": "TMD",
-    "tagline": "Thấy trước bước ngoặt. Chủ động tương lai.",
+    "tagline": "Đừng đoán nữa. Xem trước 5 năm của bạn.",
     "support_email": "trimenhdo@gmail.com",
     "zalo_label": "Zalo hỗ trợ",
-    "footer_note": "Tri Mệnh Đồ - Luận giải Bát Tự thuần Manh Phái. Thông tin ngày giờ sinh của bạn được bảo mật nội bộ, không chia sẻ cho bên thứ ba."
+    "footer_note": "Tri Mệnh Đồ - Thông tin ngày giờ sinh của bạn được giữ kín tuyệt đối, chỉ dùng để lập bản đọc riêng gửi về email của bạn."
   },
   "campaign": {
-    "badge": "Bát Tự Manh Phái - Đợt Beta 11 suất",
-    "title": "Pre-order Tri Mệnh Đồ",
-    "subtitle": "Phân tích lá số Bát Tự từ ngày giờ sinh của bạn - chỉ rõ tài vận, hôn nhân, gia đình và những năm đổi vận sắp tới. Không phán chung chung.",
+    "badge": "Đợt mở đầu - Chỉ 11 suất",
+    "title": "Tri Mệnh Đồ",
+    "subtitle": "Từ ngày giờ sinh của riêng bạn, chúng tôi đọc thẳng chuyện tiền bạc, tình yêu và những năm sắp đổi chiều. Không nói nước đôi.",
     "slots_total": 11,
     "deadline_iso": "2026-12-24T23:59:59+07:00",
     "reserve_minutes": 15,
     "delivery_sla": "24 - 72 giờ kể từ khi xác nhận thanh toán",
-    "voucher_reward": "Hoàn thành đánh giá 2 phút sau khi nhận bài để nhận voucher 100.000đ nâng cấp lên Toàn Mệnh."
+    "voucher_reward": "Gửi nhận xét ngắn sau khi đọc bài để nhận mã giảm 100.000đ khi muốn mở thêm cả 4 mảng."
   },
   "hour_slots": [
     { "id": "ty",   "index": 0,  "name": "Giờ Tý",   "range": "23:00 - 01:00" },
@@ -34,35 +34,35 @@
   "topics": [
     {
       "id": "tai-quan",
-      "name": "Tài Quan & Sự nghiệp",
-      "subtitle": "Cách bạn kiếm tiền, hợp làm chủ hay làm quản lý, hướng ngành và tài năng nổi trội.",
+      "name": "Tiền bạc & Công việc",
+      "subtitle": "Nên đi làm hay tự mở riêng? Kiếm tiền bền nhất bằng đường nào?",
       "plugin_topic": "tai-quan",
       "beta_open": true,
-      "tag": "Phổ biến nhất"
+      "tag": "Chọn nhiều nhất"
     },
     {
       "id": "hon-nhan",
-      "name": "Hôn Nhân & Tình duyên",
-      "subtitle": "Đặc điểm người phù hợp, duyên đến sớm hay muộn, điểm cần giữ và mốc kết hôn.",
+      "name": "Tình yêu & Hôn nhân",
+      "subtitle": "Người hợp với bạn ra sao? Duyên đến sớm hay muộn, có bền không?",
       "plugin_topic": "hon-nhan",
       "beta_open": true,
-      "tag": "Đặt nhiều"
+      "tag": "Hỏi nhiều"
     },
     {
       "id": "luc-than",
-      "name": "Lục Thân & Gia đình",
-      "subtitle": "Duyên với cha mẹ, con cái và những ảnh hưởng từ nền tảng gia đình tới cuộc đời bạn.",
+      "name": "Cha mẹ & Con cái",
+      "subtitle": "Chuyện gia đình, duyên con cái và điều ảnh hưởng lớn nhất tới bạn.",
       "plugin_topic": "luc-than",
       "beta_open": true,
-      "tag": "Sâu sắc"
+      "tag": "Gia đình"
     },
     {
       "id": "ung-ky",
-      "name": "Vận Hạn 5 Năm",
-      "subtitle": "Năm nào nên tiến, năm nào nên giữ tiền. Hỗ trợ cả ngày sinh Dương và Âm lịch.",
+      "name": "5 năm tới (2027 - 2031)",
+      "subtitle": "Năm nào thuận để tiến, năm nào dễ hao tiền cần giữ an toàn.",
       "plugin_topic": "ung-ky",
       "beta_open": true,
-      "tag": "Xem trước 5 năm"
+      "tag": "Sắp tới"
     }
   ],
   "promo_codes": [
@@ -76,28 +76,20 @@
   ],
   "faqs": [
     {
-      "q": "Bát Tự là gì và Tri Mệnh Đồ có khác gì xem bói chung chung?",
-      "a": "Bát Tự (Tứ Trụ) lập từ năm, tháng, ngày và giờ sinh của riêng bạn - tạo thành 8 chữ phản ánh cấu trúc vận mệnh cá nhân. Tri Mệnh Đồ áp dụng Manh Phái thuần túy để đọc thẳng điểm mạnh, điểm nghẽn và các mốc năm chuyển vận thực tế, không dùng công thức chung chung hay hù dọa."
+      "q": "Bài luận có thực sự rõ ràng hay chỉ nói chung chung?",
+      "a": "Mỗi bản đọc đi thẳng vào câu hỏi bạn đang vướng: nên tiến hay nên dừng, vướng ở đâu và năm nào dễ đổi chiều. Viết bằng tiếng đời thường, không dùng văn mẫu kiểu đọc xong ai cũng thấy giống mình."
     },
     {
-      "q": "Tôi sẽ nhận bài luận ở định dạng nào, dài bao nhiêu?",
-      "a": "Bài luận được biên soạn riêng cho lá số của bạn và gửi trực tiếp về email đặt hàng trong vòng 24 - 72 giờ. Gói 1 Chủ đề phân tích sâu khoảng 1.500 - 2.500 chữ; gói Toàn Mệnh phân tích trọn 4 chủ đề kèm định hướng học vấn, tài năng và sức khỏe (khoảng 3.500 - 5.000 chữ)."
+      "q": "Không nhớ rõ giờ sinh thì sao?",
+      "a": "Bạn chọn 2 - 3 khung giờ liên tiếp đang phân vân rồi trả lời vài mốc lớn đã qua (hôn nhân, ngành học, gia đình, năm biến cố). Gói Dò lại giờ sinh + Trọn 4 mảng là 1.000.000đ, chốt đúng giờ rồi mới luận."
     },
     {
-      "q": "Tôi không nhớ chính xác giờ sinh thì chọn thế nào?",
-      "a": "Khi chọn \"Không rõ giờ sinh chính xác\", bạn tick 2 đến 3 khung giờ liên tiếp đang phân vân (ví dụ: Thìn - Tỵ - Ngọ, hoặc Hợi - Tý - Sửu). Hệ thống tự chuyển sang gói Tìm giờ sinh + Toàn Mệnh (1.000.000đ) và mở bước khai bắt buộc các mốc quá khứ (hôn nhân, ngành học, gia đình, năm biến cố) để đối chiếu xác lập đúng giờ sinh trước khi xuất bài."
+      "q": "Thanh toán xong bao lâu tôi nhận được bài?",
+      "a": "Tiền vừa vào là có email biên lai gửi về ngay. Bản đọc hoàn chỉnh được gửi lại đúng email đó trong 24 - 72 giờ (gói Trọn 4 mảng ưu tiên 24 - 48 giờ)."
     },
     {
-      "q": "Thanh toán qua PayOS xong tôi nhận xác nhận ngay không?",
-      "a": "Có. Ngay khi giao dịch hoàn tất, hệ thống tự động khóa suất Beta chính thức của bạn và gửi email biên lai về hộp thư đã đăng ký, đồng thời thông báo cho bộ phận biên soạn bắt đầu xử lý."
-    },
-    {
-      "q": "Tại sao đợt này chỉ mở 11 suất với giá 100.000đ?",
-      "a": "Mỗi bài luận đều được kiểm tra kỹ cấu trúc lá số và biên tập từng đoạn trước khi gửi. Giá Beta 100.000đ (gốc 150.000đ) chỉ áp dụng cho đúng 11 khách hàng đầu tiên để thu thập phản hồi thật trước khi mở bán rộng rãi."
-    },
-    {
-      "q": "Thông tin ngày giờ sinh của tôi có được bảo mật?",
-      "a": "Thông tin cá nhân chỉ dùng để lập lá số, xác nhận thanh toán và gửi bài luận về đúng email của bạn. Không công khai, không chia sẻ cho bên thứ ba."
+      "q": "Ngày giờ sinh của tôi có bị lộ không?",
+      "a": "Không. Thông tin chỉ dùng để lập bản đọc riêng cho bạn và gửi đúng về email bạn điền, không công khai hay chia sẻ cho ai khác."
     }
   ]
 }

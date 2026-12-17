@@ -1,4 +1,4 @@
-// Tri Mệnh Đồ - Single-page Pre-order App (PayOS + 12 Canh giờ + Zero dependencies)
+// Tri Mệnh Đồ - Single-page Editorial Web App (Free 3-pillar Teaser + PayOS + 12 Canh giờ)
 
 const DEFAULT_HOUR_SLOTS = [
   { id: 'ty',   index: 0,  name: 'Giờ Tý',   range: '23:00 - 01:00' },
@@ -43,6 +43,7 @@ const state = {
   promo: null,
   activeOrder: null,
   campaignEnded: false,
+  lastTeaserDate: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -130,7 +131,7 @@ function renderBrandAndHero() {
     mail.textContent = brand.support_email;
     mail.href = `mailto:${brand.support_email}`;
   }
-  $('hero-badge').textContent = camp.badge || `Bát Tự Manh Phái - Đợt Beta ${camp.slots_total} suất`;
+  $('hero-badge').textContent = camp.badge || `Đợt mở đầu - Chỉ ${camp.slots_total || 11} suất`;
   if (camp.subtitle) $('hero-subtitle').textContent = camp.subtitle;
 }
 
@@ -142,13 +143,13 @@ function renderStats(stats) {
   const remaining = Number(stats.slots_remaining ?? Math.max(0, total - paid - hold));
 
   $('slot-headline').textContent = remaining > 0
-    ? `Còn ${remaining} / ${total} suất Beta`
-    : `Đã hết ${total} / ${total} suất Beta`;
+    ? `Còn ${remaining} / ${total} suất`
+    : `Đã hết ${total} / ${total} suất`;
 
   const metaParts = [];
   if (paid > 0) metaParts.push(`${paid} đã mua`);
   if (hold > 0) metaParts.push(`${hold} đang giữ`);
-  if (remaining > 0 && metaParts.length === 0) metaParts.push('Mở bán sớm');
+  if (remaining > 0 && metaParts.length === 0) metaParts.push('Đang mở');
   $('slot-meta').textContent = metaParts.join(' · ') || 'Cập nhật trực tiếp';
 
   const dotsWrap = $('slot-dots');
@@ -164,15 +165,17 @@ function renderStats(stats) {
 
   const soldOut = remaining <= 0 || state.campaignEnded;
   const heroBtn = $('hero-primary-cta');
-  if (state.campaignEnded) {
-    heroBtn.textContent = 'Hết hạn - Vào danh sách chờ';
-    heroBtn.onclick = () => document.getElementById('waitlist').scrollIntoView({ behavior: 'smooth' });
-  } else if (soldOut) {
-    heroBtn.textContent = 'Hết 11 suất - Đăng ký chờ';
-    heroBtn.onclick = () => document.getElementById('waitlist').scrollIntoView({ behavior: 'smooth' });
-  } else {
-    heroBtn.textContent = 'Giữ suất ngay - 100.000đ';
-    heroBtn.onclick = () => openCheckout('beta_single');
+  if (heroBtn) {
+    if (state.campaignEnded) {
+      heroBtn.textContent = 'Hết hạn - Đăng ký chờ đợt sau';
+      heroBtn.setAttribute('href', '#waitlist');
+    } else if (soldOut) {
+      heroBtn.textContent = 'Hết 11 suất - Đăng ký chờ đợt sau';
+      heroBtn.setAttribute('href', '#waitlist');
+    } else {
+      heroBtn.textContent = 'Xem bảng giá 100.000đ';
+      heroBtn.setAttribute('href', '#packages');
+    }
   }
 }
 
@@ -264,10 +267,12 @@ function renderProducts() {
   $('topics-grid').innerHTML = topics
     .map(
       (t) => `
-      <button type="button" class="topic-tile" data-pick-topic="${esc(t.id)}">
-        <span class="topic-tag">${esc(t.tag || '')}</span>
-        <strong>${esc(t.name)}</strong>
-        <p>${esc(t.subtitle || '')}</p>
+      <button type="button" class="topic-row" data-pick-topic="${esc(t.id)}">
+        <div class="topic-row-main">
+          <strong>${esc(t.name)}</strong>
+          <p>${esc(t.subtitle || '')}</p>
+        </div>
+        <span class="topic-row-arrow" aria-hidden="true">→</span>
       </button>`
     )
     .join('');
@@ -399,11 +404,11 @@ function setStep(stepKey) {
 
   const isFourSteps = state.unsureBirthTime;
   const meta = {
-    '1': { label: isFourSteps ? 'Bước 1 / 4 - Cấu hình gói' : 'Bước 1 / 3 - Cấu hình gói', pct: isFourSteps ? 25 : 33.3 },
-    '2': { label: isFourSteps ? 'Bước 2 / 4 - Thông tin lá số & 12 Canh giờ' : 'Bước 2 / 3 - Thông tin lá số & Email', pct: isFourSteps ? 50 : 66.6 },
-    'rectify': { label: 'Bước 3 / 4 - Tìm giờ sinh (bắt buộc)', pct: 75 },
+    '1': { label: isFourSteps ? 'Bước 1 / 4 - Chọn gói' : 'Bước 1 / 3 - Chọn gói', pct: isFourSteps ? 25 : 33.3 },
+    '2': { label: isFourSteps ? 'Bước 2 / 4 - Ngày giờ sinh & 12 Canh giờ' : 'Bước 2 / 3 - Ngày giờ sinh & Email', pct: isFourSteps ? 50 : 66.6 },
+    'rectify': { label: 'Bước 3 / 4 - Dò lại giờ sinh (bắt buộc)', pct: 75 },
     'pay': { label: isFourSteps ? 'Bước 4 / 4 - Thanh toán PayOS' : 'Bước 3 / 3 - Thanh toán PayOS', pct: 100 },
-  }[key] || { label: 'Giữ suất Pre-order', pct: 33.3 };
+  }[key] || { label: 'Đặt bản đọc', pct: 33.3 };
 
   $('checkout-step-label').textContent = meta.label;
   $('step-progress-fill').style.width = `${meta.pct}%`;
@@ -439,12 +444,12 @@ function syncStepPricingUI() {
   $('co-total-display').textContent = text;
   $('step2-total-display').textContent = fmtVnd(total);
   $('step3-total-display').textContent = fmtVnd(total);
-  $('step2-price-label').textContent = state.unsureBirthTime ? 'Tìm giờ sinh + Toàn Mệnh' : 'Tổng thanh toán';
+  $('step2-price-label').textContent = state.unsureBirthTime ? 'Dò lại giờ sinh + Trọn 4 mảng' : 'Tổng cộng';
   $('rectify-auto-notice').hidden = !state.unsureBirthTime;
   if (!$('step-2').hidden) {
     $('checkout-step-label').textContent = state.unsureBirthTime
-      ? 'Bước 2 / 4 - Thông tin lá số & 12 Canh giờ'
-      : 'Bước 2 / 3 - Thông tin lá số & Email';
+      ? 'Bước 2 / 4 - Ngày giờ sinh & 12 Canh giờ'
+      : 'Bước 2 / 3 - Ngày giờ sinh & Email';
     $('step-progress-fill').style.width = state.unsureBirthTime ? '50%' : '66.6%';
   }
   const submitBtn = $('co-submit-order');
@@ -561,6 +566,54 @@ function renderCheckoutConfig() {
   syncStepPricingUI();
 }
 
+function prefillSolarDate(dateObj) {
+  if (!dateObj) return;
+  state.calendarType = 'solar';
+  document.querySelectorAll('[data-calendar]').forEach((b) => b.classList.toggle('is-active', b.dataset.calendar === 'solar'));
+  $('solar-date-field').hidden = false;
+  $('lunar-date-field').hidden = true;
+  $('co-solar-day').value = String(dateObj.day).padStart(2, '0');
+  $('co-solar-month').value = String(dateObj.month).padStart(2, '0');
+  $('co-solar-year').value = String(dateObj.year);
+}
+
+const LOCK_ICON_SVG = '<svg class="lock-svg" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+
+function renderTeaserResult(teaser) {
+  $('tz-date-display').textContent = teaser.birth_date_display;
+  const pillarsHtml = (teaser.pillars || [])
+    .map((p) => {
+      const dmCls = p.is_day_master ? 'is-dm' : '';
+      return `
+        <div class="pillar-col ${dmCls}">
+          <div class="pillar-label">${esc(p.label)}</div>
+          <div class="pillar-canchi">${esc(p.can)} ${esc(p.chi)}</div>
+          <div class="pillar-elem">${esc(p.can_element)} / ${esc(p.chi_element)}</div>
+        </div>`;
+    })
+    .join('');
+  const lockedHourHtml = `
+    <div class="pillar-col is-locked">
+      <div class="pillar-label">Giờ</div>
+      <div class="pillar-canchi">${LOCK_ICON_SVG} Đang khóa</div>
+      <div class="pillar-elem">Cần giờ sinh</div>
+    </div>`;
+  $('tz-pillars').innerHTML = pillarsHtml + lockedHourHtml;
+
+  const dm = teaser.day_master || {};
+  $('tz-dm-tag').textContent = `Bản tính gốc - ${dm.can || ''} (${dm.image || ''})`;
+  $('tz-dm-headline').textContent = dm.headline || '';
+  $('tz-dm-body').textContent = dm.body || '';
+  $('tz-locked-list').innerHTML = (dm.locked || [])
+    .map((q) => `<li>${LOCK_ICON_SVG}<span>${esc(q)}</span></li>`)
+    .join('');
+  $('tz-disclaimer').textContent = teaser.disclaimer || '';
+
+  const resEl = $('teaser-result');
+  resEl.hidden = false;
+  resEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
 function openCheckout(productId = 'beta_single', topicId = null, startRectify = false) {
   if (state.campaignEnded || state.config?.stats?.sold_out) {
     document.getElementById('waitlist').scrollIntoView({ behavior: 'smooth' });
@@ -574,6 +627,9 @@ function openCheckout(productId = 'beta_single', topicId = null, startRectify = 
     state.selectedHourSlots = [state.selectedHourSlots[0]];
   }
   if (topicId) state.selectedTopicId = topicId;
+  if (state.lastTeaserDate && !$('co-solar-year').value.trim()) {
+    prefillSolarDate(state.lastTeaserDate);
+  }
   $('co-step2-error').hidden = true;
   $('co-rectify-error').hidden = true;
   renderCheckoutConfig();
@@ -616,12 +672,12 @@ function renderPaymentStep(order) {
     clearInterval(state.holdTimer);
     clearInterval(state.pollTimer);
     $('success-copy').innerHTML = order.confirmation_email_sent
-      ? `Biên lai thanh toán đã được gửi về <strong>${esc(order.customer_email)}</strong>. Bài luận hoàn chỉnh sẽ gửi lại đúng email này trong 24 - 72 giờ.`
+      ? `Biên lai thanh toán đã được gửi về <strong>${esc(order.customer_email)}</strong>. Bản đọc hoàn chỉnh sẽ gửi lại đúng email này trong 24 - 72 giờ.`
       : `Thanh toán đã ghi nhận cho đơn <strong>${esc(order.order_code)}</strong>. Email xác nhận đang được xử lý tới ${esc(order.customer_email)}.`;
     $('success-summary').innerHTML = `
       <div class="lookup-result-row"><span>Mã đơn</span><strong>${esc(order.order_code)}</strong></div>
       <div class="lookup-result-row"><span>Gói</span><strong>${esc(order.product_name)}</strong></div>
-      <div class="lookup-result-row"><span>Chủ đề</span><strong>${esc(order.topic_name || 'Toàn bộ 4 chủ đề + Quà tặng')}</strong></div>
+      <div class="lookup-result-row"><span>Mảng đã chọn</span><strong>${esc(order.topic_name || 'Trọn cả 4 mảng')}</strong></div>
       <div class="lookup-result-row"><span>Giờ sinh</span><strong>${esc(order.birth_time || '-')}</strong></div>
       <div class="lookup-result-row"><span>Số tiền</span><strong>${esc(fmtVnd(order.total_vnd))}</strong></div>
       <div class="lookup-result-row"><span>Trạng thái</span><strong>${esc(STATUS_LABEL[order.status] || order.status)}</strong></div>
@@ -882,6 +938,7 @@ function bindEvents() {
     const dayEl = $(dayId);
     const monthEl = $(monthId);
     const yearEl = $(yearId);
+    if (!dayEl || !monthEl || !yearEl) return;
     [dayEl, monthEl, yearEl].forEach((el) => {
       el.addEventListener('input', () => {
         el.value = el.value.replace(/\D/g, '');
@@ -890,8 +947,65 @@ function bindEvents() {
       });
     });
   };
+  bindDateAutoJump('tz-day', 'tz-month', 'tz-year');
   bindDateAutoJump('co-solar-day', 'co-solar-month', 'co-solar-year');
   bindDateAutoJump('co-lunar-day', 'co-lunar-month', 'co-lunar-year');
+
+  // Free 3-pillar Teaser form
+  const tzForm = $('teaser-form');
+  if (tzForm) {
+    tzForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = $('tz-error');
+      errEl.hidden = true;
+      const dRaw = $('tz-day').value.replace(/\D/g, '');
+      const mRaw = $('tz-month').value.replace(/\D/g, '');
+      const yRaw = $('tz-year').value.replace(/\D/g, '');
+      const dd = Number(dRaw);
+      const mm = Number(mRaw);
+      const yy = Number(yRaw);
+      const check = new Date(yy, mm - 1, dd);
+      const valid = dRaw && mRaw && yRaw.length === 4
+        && dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12 && yy >= 1920 && yy <= 2026
+        && check.getFullYear() === yy && check.getMonth() === mm - 1 && check.getDate() === dd;
+      if (!valid) {
+        errEl.textContent = 'Vui lòng nhập đúng Ngày / Tháng / Năm Dương lịch (ví dụ: 15 / 08 / 1995).';
+        errEl.hidden = false;
+        return;
+      }
+
+      const btn = $('tz-submit');
+      btn.disabled = true;
+      btn.textContent = 'Đang xem...';
+      try {
+        const res = await apiFetch('/api/teaser', {
+          method: 'POST',
+          body: JSON.stringify({ day: dd, month: mm, year: yy }),
+        });
+        state.lastTeaserDate = { day: dd, month: mm, year: yy };
+        renderTeaserResult(res.teaser);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.hidden = false;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Xem thử miễn phí <span aria-hidden="true">→</span>';
+      }
+    });
+  }
+  $('tz-reset')?.addEventListener('click', () => {
+    $('teaser-result').hidden = true;
+    $('tz-error').hidden = true;
+    $('tz-day').focus();
+  });
+  $('tz-open-checkout')?.addEventListener('click', () => {
+    if (state.lastTeaserDate) prefillSolarDate(state.lastTeaserDate);
+    openCheckout('beta_single');
+  });
+  $('tz-open-rectify')?.addEventListener('click', () => {
+    if (state.lastTeaserDate) prefillSolarDate(state.lastTeaserDate);
+    openCheckout('rectify_hour', null, true);
+  });
 
   // Gender & Calendar segments
   document.querySelectorAll('[data-gender]').forEach((btn) => {
@@ -919,7 +1033,7 @@ function bindEvents() {
     renderHourPicker();
     syncStepPricingUI();
     if (state.unsureBirthTime) {
-      showToast('Đã chuyển sang gói Tìm giờ sinh + Toàn Mệnh (1.000.000đ).');
+      showToast('Đã chuyển sang gói Dò lại giờ sinh + Trọn 4 mảng (1.000.000đ).');
     }
   });
 
@@ -1010,7 +1124,7 @@ function bindEvents() {
       return;
     }
     if (!$('co-consent').checked) {
-      errBox.textContent = 'Vui lòng xác nhận đồng ý lưu thông tin để nhận bài luận.';
+      errBox.textContent = 'Vui lòng xác nhận đồng ý lưu thông tin để nhận bản đọc.';
       errBox.hidden = false;
       return;
     }

@@ -3,338 +3,257 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Tri Mệnh Đồ - Luận giải Bát Tự Manh Phái | Pre-order 11 Suất Beta</title>
-  <meta name="description" content="Tri Mệnh Đồ phân tích lá số Bát Tự từ ngày giờ sinh của bạn - tài vận, hôn nhân, gia đình và 5 năm đổi vận sắp tới. 11 suất Beta đầu tiên giảm từ 150.000đ còn 100.000đ." />
+  <title>Tri Mệnh Đồ - Đọc thẳng lá số của bạn | 11 suất mở đầu</title>
+  <meta name="description" content="Xem thử miễn phí 3 trụ Can Chi từ ngày sinh Dương lịch. Mở bản đọc đầy đủ chuyện tiền bạc, tình yêu, gia đình và 5 năm tới. Đợt mở đầu 11 suất giảm từ 150.000đ còn 100.000đ." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <!-- Sticky Apple-style translucent navigation -->
+  <!-- Minimal editorial masthead -->
   <header class="nav" id="top-nav">
     <div class="nav-inner">
       <a class="brand" href="#top" aria-label="Trang chủ Tri Mệnh Đồ">
-        <svg class="brand-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <rect x="2.5" y="5" width="2.6" height="14" rx="1.3" fill="currentColor" />
-          <rect x="8.1" y="3" width="2.6" height="18" rx="1.3" fill="currentColor" />
-          <rect x="13.7" y="7" width="2.6" height="14" rx="1.3" fill="currentColor" />
-          <rect x="19.3" y="4" width="2.2" height="12" rx="1.1" fill="currentColor" />
+        <svg class="brand-mark" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <rect x="2.5" y="5" width="2.2" height="14" rx="1" fill="currentColor" />
+          <rect x="8.2" y="3" width="2.2" height="18" rx="1" fill="currentColor" />
+          <rect x="13.9" y="7" width="2.2" height="14" rx="1" fill="currentColor" />
+          <rect x="19.5" y="4" width="2.0" height="12" rx="1" fill="currentColor" />
         </svg>
         <span id="nav-brand-name">Tri Mệnh Đồ</span>
       </a>
       <nav class="nav-links" aria-label="Điều hướng chính">
-        <a href="#sample">Xem mẫu</a>
+        <a href="#teaser">Thử miễn phí</a>
         <a href="#packages">Bảng giá</a>
-        <a href="#flow">Thanh toán</a>
-        <a href="#lookup">Tra cứu đơn</a>
-        <a href="#faq">Hỏi đáp</a>
+        <a href="#lookup">Tra cứu</a>
       </nav>
       <div class="nav-actions">
-        <button class="btn btn-primary btn-sm" type="button" data-open-checkout="beta_single">Giữ suất 100k</button>
+        <button class="btn btn-primary btn-sm" type="button" data-open-checkout="beta_single">Đặt suất 100k</button>
       </div>
     </div>
   </header>
 
   <main id="top">
-    <!-- Hero: Tight above-the-fold framing with clear Bát Tự meaning + price anchor -->
-    <section class="hero">
+    <!-- SECTION 1: Editorial Hero + Free 3-Pillar Lead Magnet -->
+    <section class="hero" id="teaser">
       <div class="container hero-inner">
-        <p class="eyebrow" id="hero-badge">Bát Tự Manh Phái - Đợt Beta 11 suất</p>
+        <p class="hero-note" id="hero-badge">Đợt mở đầu - Chỉ 11 suất</p>
+
         <h1 class="display-title">
-          Thấy trước bước ngoặt.<br />
-          <span class="muted-line">Trước khi nó xảy đến.</span>
+          Đừng đoán nữa.<br />
+          <em>Xem trước 5 năm của bạn.</em>
         </h1>
+
         <p class="hero-subtitle" id="hero-subtitle">
-          Phân tích lá số Bát Tự từ ngày giờ sinh của bạn - chỉ rõ tài vận, hôn nhân, gia đình và những năm đổi vận sắp tới. Không phán chung chung.
+          Từ ngày giờ sinh của riêng bạn, chúng tôi đọc thẳng chuyện tiền bạc, tình yêu và những năm sắp đổi chiều. Không nói nước đôi.
         </p>
 
-        <!-- Bold Value / Price Anchor right above the fold -->
-        <div class="hero-price-anchor" aria-label="Giá ưu đãi Pre-order">
-          <span class="anchor-old">150.000đ</span>
-          <strong class="anchor-now">100.000đ</strong>
-          <span class="sale-chip">Giảm 33%</span>
-        </div>
-
-        <!-- Compact horizontal bar: Countdown + 11 discrete slots -->
-        <div class="hero-status-bar">
-          <div class="status-col status-cd" aria-live="polite">
-            <div class="countdown-label" id="countdown-label">Ưu đãi kết thúc sau</div>
-            <div class="countdown-inline" id="countdown-grid">
-              <span><strong id="cd-days">07</strong>d</span>
-              <i aria-hidden="true">:</i>
-              <span><strong id="cd-hours">00</strong>h</span>
-              <i aria-hidden="true">:</i>
-              <span><strong id="cd-minutes">00</strong>m</span>
-              <i aria-hidden="true">:</i>
-              <span><strong id="cd-seconds">00</strong>s</span>
-            </div>
+        <!-- Quiet inline meta strip: Price anchor + Countdown + 11 slots -->
+        <div class="meta-strip" aria-label="Ưu đãi và số suất còn lại">
+          <div class="meta-price">
+            <strong class="anchor-now">100.000đ</strong>
+            <span class="anchor-old">150.000đ</span>
+            <span class="sale-mark">Giảm 33%</span>
           </div>
-          <div class="status-divider" aria-hidden="true"></div>
-          <div class="status-col status-slots">
-            <div class="slot-row-top">
-              <strong class="slot-headline" id="slot-headline">Còn 11 / 11 suất Beta</strong>
-              <span class="slot-meta-inline" id="slot-meta">Đặt sớm giữ giá</span>
+          <span class="meta-sep" aria-hidden="true"></span>
+          <div class="meta-cd" aria-live="polite">
+            <span class="meta-label" id="countdown-label">Còn</span>
+            <span class="countdown-inline" id="countdown-grid">
+              <strong><span id="cd-days">07</span>d</strong>
+              <i>:</i>
+              <strong><span id="cd-hours">00</span>h</strong>
+              <i>:</i>
+              <strong><span id="cd-minutes">00</span>m</strong>
+              <i>:</i>
+              <strong><span id="cd-seconds">00</span>s</strong>
+            </span>
+          </div>
+          <span class="meta-sep" aria-hidden="true"></span>
+          <div class="meta-slots">
+            <div class="slot-line">
+              <strong id="slot-headline">Còn 11 / 11 suất</strong>
+              <span class="slot-meta-inline" id="slot-meta">Đang mở</span>
             </div>
             <div class="slot-dots" id="slot-dots" role="img" aria-label="Biểu đồ trạng thái 11 suất"></div>
           </div>
         </div>
 
-        <div class="hero-cta-row">
-          <button class="btn btn-primary btn-lg" type="button" id="hero-primary-cta">
-            Giữ suất ngay - 100.000đ
-          </button>
-          <a class="link-arrow" href="#sample">Xem thử bài luận <span aria-hidden="true">→</span></a>
+        <!-- Free 3-Pillar Can-Chi Teaser (Lead Magnet) -->
+        <div class="teaser-card">
+          <form id="teaser-form" class="teaser-form" novalidate>
+            <div class="teaser-form-head">
+              <span class="teaser-kicker">Thử xem miễn phí - Không cần đăng ký</span>
+              <span class="teaser-subhint">Nhập ngày sinh Dương lịch để xem 3 trụ gốc và bản tính của bạn</span>
+            </div>
+
+            <div class="teaser-input-row">
+              <div class="underline-date-group" role="group" aria-label="Ngày sinh Dương lịch để xem thử">
+                <label class="u-date-cell">
+                  <span>Ngày</span>
+                  <input id="tz-day" type="text" inputmode="numeric" maxlength="2" placeholder="15" autocomplete="bday-day" aria-label="Ngày sinh Dương lịch" />
+                </label>
+                <span class="u-slash" aria-hidden="true">/</span>
+                <label class="u-date-cell">
+                  <span>Tháng</span>
+                  <input id="tz-month" type="text" inputmode="numeric" maxlength="2" placeholder="08" autocomplete="bday-month" aria-label="Tháng sinh Dương lịch" />
+                </label>
+                <span class="u-slash" aria-hidden="true">/</span>
+                <label class="u-date-cell u-date-year">
+                  <span>Năm</span>
+                  <input id="tz-year" type="text" inputmode="numeric" maxlength="4" placeholder="1995" autocomplete="bday-year" aria-label="Năm sinh Dương lịch" />
+                </label>
+              </div>
+              <button class="btn btn-primary btn-lg teaser-submit" type="submit" id="tz-submit">
+                Xem thử miễn phí <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <p class="inline-feedback is-error" id="tz-error" hidden></p>
+          </form>
+
+          <!-- Dynamically revealed 3-pillar gallery reading -->
+          <div id="teaser-result" class="teaser-result" hidden aria-live="polite">
+            <div class="teaser-result-top">
+              <span>Ngày sinh Dương lịch: <strong id="tz-date-display">-</strong></span>
+              <button type="button" class="text-btn" id="tz-reset">Xem ngày khác</button>
+            </div>
+
+            <div class="pillar-strip" id="tz-pillars" aria-label="3 trụ Năm Tháng Ngày và trụ Giờ đang khóa"></div>
+
+            <div class="dm-reading">
+              <div class="dm-tag" id="tz-dm-tag">Bản tính gốc</div>
+              <h2 class="dm-headline" id="tz-dm-headline">-</h2>
+              <p class="dm-body" id="tz-dm-body">-</p>
+            </div>
+
+            <div class="locked-prompts">
+              <div class="locked-title">3 câu cần đủ giờ sinh mới trả lời dứt khoát được:</div>
+              <ul id="tz-locked-list" class="locked-list"></ul>
+            </div>
+
+            <p class="tz-disclaimer" id="tz-disclaimer"></p>
+
+            <div class="tz-cta-row">
+              <button class="btn btn-primary btn-lg" type="button" id="tz-open-checkout">
+                Mở bản đầy đủ - 100.000đ <span aria-hidden="true">→</span>
+              </button>
+              <button class="text-btn" type="button" id="tz-open-rectify">
+                Không nhớ rõ giờ sinh?
+              </button>
+            </div>
+          </div>
         </div>
-        <p class="hero-footnote" id="hero-footnote">
-          Gửi qua email trong 24 - 72 giờ · Thanh toán PayOS · Tặng voucher 100k nâng cấp Toàn Mệnh.
+
+        <p class="hero-footnote">
+          <a href="#packages" class="hero-direct-link" id="hero-primary-cta">Xem bảng giá 100.000đ</a>
+          <span aria-hidden="true"> · </span>
+          Thanh toán PayOS · Biên lai gửi ngay về email · Bài đọc trả trong 24 - 72 giờ
         </p>
       </div>
     </section>
 
-    <!-- Sample Report Preview: Immediately explains Bát Tự value to newcomers -->
-    <section class="section section-alt" id="sample">
+    <!-- SECTION 2: Deep Ink Editorial Spread - Real-style Q&A Excerpt -->
+    <section class="section section-dark" id="example">
       <div class="container">
-        <div class="section-head section-head-center">
-          <p class="eyebrow">Bên trong bài luận</p>
-          <h2 class="section-title">Bạn thực sự nhận được gì với 100.000đ?</h2>
-          <p class="section-desc">
-            Không phải bài bói vài dòng chung chung. Mỗi báo cáo được biên soạn riêng từ 4 trụ Năm - Tháng - Ngày - Giờ sinh của bạn theo Manh Phái thuần túy, dài khoảng 1.500 - 2.500 chữ.
-          </p>
+        <div class="qa-spread">
+          <div class="qa-left">
+            <p class="qa-label">Hỏi thật - Đáp thẳng</p>
+            <blockquote class="qa-quote">
+              "Nữ, 1995 - Đang làm văn phòng ổn định, có nên nghỉ để tự mở riêng trong năm 2027 không?"
+            </blockquote>
+          </div>
+          <div class="qa-right">
+            <p class="qa-verdict">Chưa nên bỏ hẳn việc cũ trong năm 2027.</p>
+            <p class="qa-answer">
+              Giữ nguồn lương chính để nuôi vốn, thử làm nhỏ song song từ nửa cuối 2027. Nhịp thuận thật sự để tách ra làm riêng rơi vào 2028 - 2029, khi cả công việc lẫn dòng tiền đều đỡ hơn.
+            </p>
+            <p class="qa-note">
+              Trích đoạn minh họa đã ẩn danh. Mọi bản đọc gửi về email đều trả lời thẳng như vậy bằng tiếng đời thường - không dùng thuật ngữ rối rắm, không hù dọa.
+            </p>
+          </div>
         </div>
 
-        <div class="sample-sheet">
-          <div class="sample-tabs" role="tablist" aria-label="Xem trước cấu trúc bài luận">
-            <button type="button" class="sample-tab is-active" data-sample-tab="0" role="tab" aria-selected="true">01. Bức tranh gốc</button>
-            <button type="button" class="sample-tab" data-sample-tab="1" role="tab" aria-selected="false">02. Đúng chủ đề bạn chọn</button>
-            <button type="button" class="sample-tab" data-sample-tab="2" role="tab" aria-selected="false">03. Mốc 5 năm tới</button>
-          </div>
-          <div class="sample-body" id="sample-body">
-            <div class="sample-pane" data-sample-pane="0">
-              <div class="sample-tag">Ví dụ trích đoạn - Phần mở đầu</div>
-              <h3>Bạn được đặt vào cuộc đời để làm tốt điều gì nhất?</h3>
-              <p>
-                Từ cấu trúc 8 chữ của lá số, chúng tôi chỉ rõ nguồn động lực chính của bạn: bạn kiếm tiền bằng chuyên môn sâu, điều hành hệ thống hay đòn bẩy quan hệ - và đâu là "điểm mù" dễ lặp lại nếu đi ngược sở trường.
-              </p>
-              <div class="sample-bullets">
-                <span><strong>Cá nhân hóa hoàn toàn:</strong> Lập trực tiếp từ Năm, Tháng, Ngày và Canh giờ sinh.</span>
-                <span><strong>Ngôn ngữ dễ hiểu:</strong> Giải thích thẳng ý nghĩa đời thực trước, thuật ngữ chỉ để chú thích.</span>
-              </div>
-            </div>
-            <div class="sample-pane" data-sample-pane="1" hidden>
-              <div class="sample-tag">Ví dụ trích đoạn - Chủ đề Tài Quan &amp; Sự nghiệp</div>
-              <h3>"Kiếm tiền đều từ năng lực thật, nhưng đừng nóng vội ôm việc một mình trước năm 34 tuổi."</h3>
-              <p>
-                Chủ đề này bóc tách: tiền đến từ nguồn nào (lương quản lý, kinh doanh dịch vụ hay đầu tư), có nên tự mở riêng hay đồng hành với tổ chức lớn, và những ngành nghề dễ tạo bước nhảy nhất cho bạn.
-              </p>
-              <div class="sample-bullets">
-                <span><strong>Tương tự cho Hôn nhân:</strong> Mẫu người phù hợp, duyên sớm/muộn, cách giữ hòa khí.</span>
-                <span><strong>Tương tự cho Lục thân:</strong> Duyên cha mẹ, con cái và nếp gia đình ảnh hưởng tới bạn.</span>
-              </div>
-            </div>
-            <div class="sample-pane" data-sample-pane="2" hidden>
-              <div class="sample-tag">Ví dụ trích đoạn - Giai đoạn chuyển vận</div>
-              <h3>Nhìn trước nhịp tăng tốc và nhịp giữ an toàn.</h3>
-              <p>
-                Mỗi lá số đi qua từng chu kỳ 10 năm và biến động theo từng năm lẻ. Bạn sẽ thấy rõ giai đoạn nào thuận lực để đổi việc, mở rộng tài chính hay lập gia đình - và năm nào nên chậm lại bảo toàn thành quả.
-              </p>
-              <div class="sample-bullets">
-                <span><strong>Phù hợp người cần ra quyết định:</strong> Đổi nghề, khởi sự, kết hôn, mua nhà.</span>
-                <span><strong>Thực tế, không hù dọa:</strong> Luôn nêu rõ cách phòng tránh thay vì kết luận tiêu cực.</span>
-              </div>
-            </div>
-          </div>
+        <div class="quiet-flow" aria-label="Quy trình đặt và nhận bài">
+          <span><strong>1.</strong> Chọn mảng &amp; giờ sinh</span>
+          <i aria-hidden="true">→</i>
+          <span><strong>2.</strong> Quét VietQR qua PayOS</span>
+          <i aria-hidden="true">→</i>
+          <span><strong>3.</strong> Nhận biên lai ngay, bản đọc sau 24 - 72 giờ</span>
         </div>
       </div>
     </section>
 
-    <!-- Packages / Sale Cards -->
+    <!-- SECTION 3: Open Gallery Pricing -->
     <section class="section" id="packages">
       <div class="container">
-        <div class="section-head section-head-center">
-          <p class="eyebrow">Bảng giá Beta</p>
-          <h2 class="section-title">Rõ giá. Đúng 11 suất ưu đãi.</h2>
+        <div class="section-head">
+          <h2 class="section-title">Rõ giá. <em>Đúng 11 suất.</em></h2>
           <p class="section-desc">
-            Toàn bộ đơn Beta dùng chung quỹ 11 suất giới hạn. Sau đợt thử nghiệm, mức giá sẽ quay về niêm yết gốc.
+            Dùng chung quỹ 11 suất mở đầu. Khi đủ suất hoặc hết giờ, giá quay về mức gốc.
           </p>
         </div>
 
         <div class="pricing-grid" id="primary-products"></div>
 
-        <!-- 4 Topics Preview -->
-        <div class="topics-strip">
-          <div class="topics-strip-head">
-            <h3>4 chủ đề có thể chọn trong gói 100.000đ</h3>
-            <span>Bấm chọn để đặt ngay</span>
+        <!-- 4 plain-language clickable topic links -->
+        <div class="topics-ledger">
+          <div class="topics-ledger-head">
+            <h3>4 mảng bạn có thể chọn ở gói 100.000đ</h3>
+            <span>Bấm để mở ngay</span>
           </div>
-          <div class="topics-grid" id="topics-grid"></div>
+          <div class="topics-list" id="topics-grid"></div>
         </div>
 
         <div id="upcoming-products"></div>
       </div>
     </section>
 
-    <!-- Dark Spotlight: Payment & Email Confirmation Flow -->
-    <section class="section section-dark" id="flow">
-      <div class="container">
-        <div class="flow-layout">
-          <div class="flow-copy">
-            <p class="eyebrow eyebrow-dark">Luồng thanh toán &amp; nhận bài</p>
-            <h2 class="section-title title-dark">
-              Quét VietQR qua PayOS.<br />
-              Xác nhận ngay về email.
-            </h2>
-            <p class="section-desc desc-dark">
-              Mỗi đơn có mã riêng, khóa giữ chỗ trong 15 phút và tự động gửi email biên lai ngay khi thanh toán thành công.
-            </p>
-            <ol class="flow-steps">
-              <li>
-                <span class="step-idx">01</span>
-                <div>
-                  <strong>Chọn gói &amp; Canh giờ sinh</strong>
-                  <p>Chọn khung 2 tiếng quen thuộc (Tý, Sửu, Dần...). Nếu không chắc, tick 2 - 3 khung liên tiếp để chúng tôi hỗ trợ đối chiếu.</p>
-                </div>
-              </li>
-              <li>
-                <span class="step-idx">02</span>
-                <div>
-                  <strong>Khóa suất 15 phút &amp; quét VietQR</strong>
-                  <p>Số tiền và nội dung chuyển khoản được điền sẵn qua PayOS, tránh hoàn toàn rủi ro chuyển nhầm.</p>
-                </div>
-              </li>
-              <li>
-                <span class="step-idx">03</span>
-                <div>
-                  <strong>Xác nhận thanh toán tự động</strong>
-                  <p>Hệ thống đối soát bảo mật ngay khi tiền vào tài khoản và cập nhật số suất trong vài giây.</p>
-                </div>
-              </li>
-              <li>
-                <span class="step-idx">04</span>
-                <div>
-                  <strong>Nhận biên lai &amp; bài luận qua email</strong>
-                  <p>Email biên lai đến ngay sau khi thanh toán; bài luận hoàn chỉnh gửi lại đúng hộp thư trong 24 - 72 giờ.</p>
-                </div>
-              </li>
-            </ol>
-          </div>
-
-          <!-- Minimal Apple-receipt preview -->
-          <div class="receipt-preview" aria-label="Minh họa email xác nhận thanh toán">
-            <div class="receipt-window-bar">
-              <span></span><span></span><span></span>
-              <div class="receipt-window-title">Hộp thư đến - Email xác nhận mẫu</div>
-            </div>
-            <div class="receipt-card">
-              <div class="receipt-eyebrow">TRI MỆNH ĐỒ - BIÊN LAI THANH TOÁN</div>
-              <div class="receipt-heading">Thanh toán đã được xác nhận.</div>
-              <p class="receipt-lead">Suất Beta của bạn đã được khóa chính thức. Bài luận sẽ gửi trong 24 - 72 giờ.</p>
-              <div class="receipt-rows">
-                <div><span>Mã đơn</span><strong>TMD-261217-A8K2</strong></div>
-                <div><span>Gói đã chọn</span><strong>Pre-order 1 Chủ đề</strong></div>
-                <div><span>Chủ đề</span><strong>Tài Quan &amp; Sự nghiệp</strong></div>
-                <div><span>Trạng thái</span><strong>Đã trả · Đã gửi mail</strong></div>
-                <div class="receipt-total"><span>Tổng cộng</span><strong>100.000đ</strong></div>
-              </div>
-              <div class="receipt-reward">
-                <strong>Quyền lợi Early Bird</strong>
-                Tặng voucher 100.000đ nâng cấp Toàn Mệnh sau khi gửi feedback 2 phút.
-              </div>
-            </div>
-          </div>
-        </div>
+    <!-- SECTION 4: Short FAQ -->
+    <section class="section section-alt" id="faq">
+      <div class="container container-narrow">
+        <h2 class="section-title faq-heading">Trước khi bạn đặt</h2>
+        <div class="faq-list" id="faq-list"></div>
       </div>
     </section>
 
-    <!-- Bento Highlights: Plain Vietnamese outcomes first -->
-    <section class="section" id="why">
+    <!-- SECTION 5: Lookup & Waitlist (Open hairline split, no bulky cards) -->
+    <section class="section" id="lookup">
       <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">Vì sao chọn Tri Mệnh Đồ</p>
-          <h2 class="section-title">Hiểu đúng mình. Quyết định sáng suốt hơn.</h2>
-          <p class="section-desc">
-            Ứng dụng nền tảng Bát Tự Manh Phái thuần túy, chuyển hóa thành lời phân tích gần gũi, dễ đọc và áp dụng được ngay.
-          </p>
-        </div>
-
-        <div class="bento-grid">
-          <article class="bento-card bento-wide">
-            <span class="bento-num">01</span>
-            <h3>Chỉ rõ hướng đi phù hợp nhất của cuộc đời</h3>
-            <p>Không dừng ở việc nói chung chung "tính cách tốt" hay "cần cố gắng". Chúng tôi đọc thẳng cấu trúc lá số gốc để chỉ ra điểm mạnh thực sự, môi trường dễ phát huy và những bẫy thói quen bạn hay gặp lại.</p>
-          </article>
-          <article class="bento-card bento-dark">
-            <span class="bento-num">02</span>
-            <h3>Tài năng thật vs tiềm năng đang chờ thời</h3>
-            <p>Phân biệt rõ khả năng đã đủ lực để kiếm tiền ngay với những năng khiếu còn ẩn chờ đúng chu kỳ vận mới bật lên.</p>
-          </article>
-          <article class="bento-card">
-            <span class="bento-num">03</span>
-            <h3>Chủ động trước 5 năm chuyển vận</h3>
-            <p>Nhìn thấy trước nhịp thuận và nhịp nghịch để biết khi nào nên mở rộng công việc, khi nào ưu tiên giữ tài sản.</p>
-          </article>
-          <article class="bento-card">
-            <span class="bento-num">04</span>
-            <h3>Cá nhân hóa 100% theo lá số riêng</h3>
-            <p>Mỗi bài luận dựa trên đúng ngày, tháng, năm và Canh giờ sinh của riêng bạn - tuyệt đối không sao chép văn mẫu.</p>
-          </article>
-          <article class="bento-card">
-            <span class="bento-num">05</span>
-            <h3>Chừng mực, thực tế, không hù dọa</h3>
-            <p>Những giai đoạn cần lưu ý luôn được diễn đạt theo hướng cảnh báo sớm và gợi ý cách phòng tránh cụ thể.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Order Lookup & Waitlist -->
-    <section class="section section-alt" id="lookup">
-      <div class="container">
-        <div class="utility-grid">
-          <div class="utility-card">
-            <p class="eyebrow">Tự phục vụ</p>
+        <div class="utility-split">
+          <div class="utility-col">
             <h3>Tra cứu đơn hàng</h3>
-            <p class="utility-desc">Kiểm tra trạng thái thanh toán, mở lại mã VietQR PayOS nếu đang giữ chỗ hoặc xem lại biên lai của bạn.</p>
+            <p class="utility-desc">Xem trạng thái thanh toán hoặc mở lại mã VietQR PayOS nếu bạn đang giữ chỗ.</p>
             <form id="lookup-form" class="stack-form">
               <div class="field-row">
-                <input type="text" id="lookup-code" placeholder="VD: TMD-261217-XXXX" required autocomplete="off" />
-                <input type="email" id="lookup-email" placeholder="Email đã đặt hàng" required />
+                <input type="text" id="lookup-code" placeholder="Mã đơn: TMD-..." required autocomplete="off" />
+                <input type="email" id="lookup-email" placeholder="Email đã đặt" required />
               </div>
-              <button class="btn btn-outline" type="submit">Tra cứu</button>
+              <button class="btn btn-outline" type="submit">Tra cứu đơn</button>
             </form>
             <div id="lookup-result" class="lookup-result" hidden></div>
           </div>
 
-          <div class="utility-card" id="waitlist">
-            <p class="eyebrow">Danh sách ưu tiên</p>
-            <h3>Đăng ký chờ đợt mới</h3>
-            <p class="utility-desc">Nhận thông báo sớm khi mở thêm suất Beta hoặc gói <strong>Tìm giờ sinh + Toàn Mệnh (1.000.000đ)</strong>.</p>
+          <div class="utility-col" id="waitlist">
+            <h3>Đăng ký chờ đợt sau</h3>
+            <p class="utility-desc">Để lại email nếu bạn muốn được báo sớm khi mở thêm suất hoặc ưu đãi mới.</p>
             <form id="waitlist-form" class="stack-form">
               <div class="field-row">
                 <input type="text" id="wl-name" placeholder="Tên của bạn" />
-                <input type="email" id="wl-email" placeholder="Email nhận thông báo" required />
+                <input type="email" id="wl-email" placeholder="Email nhận tin" required />
               </div>
               <div class="field-row">
                 <input type="tel" id="wl-phone" placeholder="SĐT / Zalo (tùy chọn)" />
                 <select id="wl-interest">
-                  <option value="Đợt Beta tiếp theo">Đợt Beta tiếp theo</option>
-                  <option value="Tìm giờ sinh + Toàn Mệnh (1.000.000đ)">Tìm giờ sinh + Toàn Mệnh (1.000k)</option>
-                  <option value="Toàn Mệnh (399k Beta / 499k sau Beta)">Toàn Mệnh (399k Beta)</option>
+                  <option value="Đợt mở tiếp theo">Đợt mở tiếp theo</option>
+                  <option value="Dò lại giờ sinh + Trọn 4 mảng (1.000.000đ)">Dò lại giờ sinh + Trọn 4 mảng</option>
+                  <option value="Trọn cả 4 mảng (399.000đ)">Trọn cả 4 mảng (399k)</option>
                 </select>
               </div>
-              <button class="btn btn-primary" type="submit">Đăng ký nhận ưu tiên</button>
+              <button class="btn btn-primary" type="submit">Nhận thông báo sớm</button>
             </form>
             <p class="inline-feedback" id="waitlist-feedback" hidden></p>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section class="section" id="faq">
-      <div class="container container-narrow">
-        <div class="section-head section-head-center">
-          <p class="eyebrow">Câu hỏi thường gặp</p>
-          <h2 class="section-title">Rõ ràng trước khi đặt.</h2>
-        </div>
-        <div class="faq-list" id="faq-list"></div>
       </div>
     </section>
   </main>
@@ -343,7 +262,7 @@
     <div class="container footer-inner">
       <div class="footer-left">
         <div class="footer-brand" id="footer-brand">Tri Mệnh Đồ</div>
-        <p id="footer-note">Tri Mệnh Đồ - Luận giải Bát Tự thuần Manh Phái. Thông tin ngày giờ sinh của bạn được bảo mật nội bộ.</p>
+        <p id="footer-note">Tri Mệnh Đồ - Thông tin ngày giờ sinh của bạn được giữ kín tuyệt đối, chỉ dùng để lập bản đọc riêng gửi về email của bạn.</p>
       </div>
       <div class="footer-right">
         <a id="footer-email" href="mailto:trimenhdo@gmail.com">trimenhdo@gmail.com</a>
@@ -351,13 +270,13 @@
     </div>
   </footer>
 
-  <!-- Checkout Modal Sheet (Sticky footer + scroll reset + 12 Canh giờ picker) -->
+  <!-- Checkout Modal Sheet (Sticky footer + scroll reset + 12 Canh giờ picker + Rectification) -->
   <div class="modal-backdrop" id="checkout-modal" hidden aria-hidden="true">
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
       <div class="modal-header">
         <div>
-          <div class="modal-eyebrow" id="checkout-step-label">Bước 1 / 3 - Cấu hình gói</div>
-          <h2 id="checkout-title">Giữ suất Pre-order</h2>
+          <div class="modal-eyebrow" id="checkout-step-label">Bước 1 / 3 - Chọn gói</div>
+          <h2 id="checkout-title">Đặt bản đọc của bạn</h2>
         </div>
         <button class="icon-close" type="button" id="checkout-close" aria-label="Đóng">×</button>
       </div>
@@ -375,19 +294,19 @@
           </div>
 
           <div class="form-section" id="co-topic-section">
-            <label class="form-label">Chọn chủ đề chính</label>
+            <label class="form-label">Chọn mảng muốn hỏi</label>
             <div class="topic-picker" id="co-topic-options"></div>
           </div>
 
           <div class="form-section" id="co-addons-section">
-            <label class="form-label">Đi kèm tùy chọn</label>
+            <label class="form-label">Thêm tùy chọn</label>
             <div class="addons-list" id="co-addon-options"></div>
           </div>
 
           <div class="form-section" style="margin-bottom:0">
-            <label class="form-label" for="co-promo-input">Mã ưu đãi (nếu có)</label>
+            <label class="form-label" for="co-promo-input">Mã giảm giá (nếu có)</label>
             <div class="promo-row">
-              <input type="text" id="co-promo-input" placeholder="Nhập mã giảm giá" autocomplete="off" />
+              <input type="text" id="co-promo-input" placeholder="Nhập mã ưu đãi" autocomplete="off" />
               <button class="btn btn-outline btn-sm" type="button" id="co-promo-apply">Áp dụng</button>
             </div>
             <p class="inline-feedback" id="co-promo-feedback" hidden></p>
@@ -395,7 +314,7 @@
         </div>
         <div class="summary-bar">
           <div>
-            <span class="summary-caption">Tổng thanh toán</span>
+            <span class="summary-caption">Tổng cộng</span>
             <strong class="summary-total" id="co-total-display">100.000đ</strong>
           </div>
           <button class="btn btn-primary" type="button" id="co-to-step-2">Tiếp tục <span aria-hidden="true">→</span></button>
@@ -411,7 +330,7 @@
               <input id="co-name" type="text" placeholder="Nguyễn Văn A" required />
             </div>
             <div class="field">
-              <label for="co-email">Email nhận xác nhận &amp; bài luận *</label>
+              <label for="co-email">Email nhận biên lai &amp; bản đọc *</label>
               <input id="co-email" type="email" placeholder="ban@email.com" required />
             </div>
           </div>
@@ -432,14 +351,14 @@
 
           <div class="form-grid-2">
             <div class="field">
-              <label>Loại lịch sinh *</label>
+              <label>Lịch sinh *</label>
               <div class="ios-segment" role="radiogroup" aria-label="Loại lịch">
                 <button type="button" class="seg-btn is-active" data-calendar="solar">Dương lịch</button>
                 <button type="button" class="seg-btn" data-calendar="lunar">Âm lịch</button>
               </div>
             </div>
 
-            <!-- Solar date picker (100% Vietnamese, replaces ugly native date input) -->
+            <!-- Pure Vietnamese 3-box Solar date picker -->
             <div class="field" id="solar-date-field">
               <label>Ngày sinh Dương lịch *</label>
               <div class="date-3col">
@@ -458,7 +377,7 @@
               </div>
             </div>
 
-            <!-- Lunar date picker (supports dates like 30/02 and leap month!) -->
+            <!-- Pure Vietnamese 3-box Lunar date picker -->
             <div class="field" id="lunar-date-field" hidden>
               <label>Ngày sinh Âm lịch *</label>
               <div class="date-3col">
@@ -490,18 +409,18 @@
             </div>
             <label class="checkbox-inline unsure-toggle">
               <input type="checkbox" id="co-unsure-time" />
-              <span>Không rõ giờ sinh chính xác (tự động chuyển sang gói Tìm giờ sinh + Toàn Mệnh: <strong>1.000.000đ</strong>)</span>
+              <span>Không rõ giờ sinh chính xác (tự động chuyển sang gói Dò lại giờ sinh + Trọn 4 mảng: <strong>1.000.000đ</strong>)</span>
             </label>
             <div class="rectify-notice" id="rectify-auto-notice" hidden>
-              <strong>Đã bật chế độ Tìm giờ sinh + Toàn Mệnh (1.000.000đ)</strong>
-              <span>Bạn chọn 2 - 3 khung giờ liên tiếp đang phân vân bên dưới. Bước tiếp theo sẽ yêu cầu điền các mốc quá khứ để đối chiếu chính xác giờ sinh (khuyến nghị từ 25 tuổi trở lên).</span>
+              <strong>Đã bật gói Dò lại giờ sinh + Trọn 4 mảng (1.000.000đ)</strong>
+              <span>Chọn 2 - 3 khung giờ liên tiếp bạn đang phân vân. Bước kế tiếp sẽ hỏi các mốc quá khứ để chốt đúng giờ trước khi đọc (khuyến nghị từ 25 tuổi trở lên).</span>
             </div>
             <div class="hour-grid" id="hour-grid" role="group" aria-label="12 khung giờ sinh"></div>
             <p class="hour-hint" id="hour-selection-hint">
               Chọn đúng 1 khung giờ theo giấy khai sinh hoặc ký ức gia đình.
             </p>
             <div class="note-box" id="ty-note" hidden>
-              Lưu ý Giờ Tý (23:00 - 01:00): nếu sinh khoảng 23:00 - 00:00 (Tý sớm), vui lòng ghi thêm giờ ước chừng vào ô câu hỏi bên dưới.
+              Lưu ý Giờ Tý (23:00 - 01:00): nếu sinh khoảng 23:00 - 00:00 (Tý sớm), ghi thêm giờ ước chừng vào ô câu hỏi bên dưới.
             </div>
           </div>
 
@@ -517,13 +436,13 @@
           </div>
 
           <div class="field">
-            <label for="co-question">Điều bạn trăn trở nhất lúc này (tùy chọn)</label>
-            <textarea id="co-question" rows="2" placeholder="Ví dụ: Năm tới có nên đổi việc? Duyên tình hiện tại ra sao?"></textarea>
+            <label for="co-question">Câu hỏi bạn đang vướng nhất lúc này (tùy chọn)</label>
+            <textarea id="co-question" rows="2" placeholder="Ví dụ: Năm 2027 có nên đổi việc? Chuyện tình cảm hiện tại ra sao?"></textarea>
           </div>
 
           <label class="checkbox-inline consent-row">
             <input type="checkbox" id="co-consent" required />
-            <span>Tôi đồng ý để hệ thống lưu thông tin nhằm xác nhận đơn và gửi bài luận về email đã nhập.</span>
+            <span>Tôi đồng ý để hệ thống lưu thông tin nhằm xác nhận đơn và gửi bản đọc về email đã nhập.</span>
           </label>
 
           <p class="inline-feedback is-error" id="co-step2-error" hidden></p>
@@ -533,7 +452,7 @@
           <button class="btn btn-outline" type="button" id="co-back-step-1">← Quay lại</button>
           <div class="summary-right">
             <div class="summary-inline-price">
-              <span class="summary-caption" id="step2-price-label">Tổng thanh toán</span>
+              <span class="summary-caption" id="step2-price-label">Tổng cộng</span>
               <strong id="step2-total-display">100.000đ</strong>
             </div>
             <button class="btn btn-primary" type="submit" id="co-submit-order">Giữ suất &amp; tạo mã QR</button>
@@ -545,8 +464,8 @@
       <form class="checkout-step" id="step-rectify" hidden novalidate>
         <div class="modal-body" id="step-rectify-body">
           <div class="rectify-intro">
-            <strong>Khai mốc quá khứ để đối chiếu giờ sinh (bắt buộc)</strong>
-            <p>Dữ liệu này giúp chúng tôi kiểm chứng 2 - 3 khung giờ bạn đang phân vân trước khi xuất bài Toàn Mệnh. Mọi thông tin được giữ kín tuyệt đối.</p>
+            <strong>Khai mốc quá khứ để dò lại giờ sinh (bắt buộc)</strong>
+            <p>Dùng để đối chiếu 2 - 3 khung giờ bạn đang phân vân trước khi xuất bài trọn 4 mảng. Thông tin được giữ kín tuyệt đối.</p>
           </div>
 
           <div class="field">
@@ -567,12 +486,12 @@
 
           <div class="field">
             <label for="rec-family">Tình trạng cha mẹ, gia đình &amp; con cái *</label>
-            <textarea id="rec-family" rows="2" placeholder="VD: Cha mẹ còn khỏe (hoặc ly dị/mất năm...), con thứ mấy, có con năm nào..." required></textarea>
+            <textarea id="rec-family" rows="2" placeholder="VD: Cha mẹ còn khỏe, con thứ mấy, sinh bé năm..." required></textarea>
           </div>
 
           <div class="field">
             <label for="rec-events">2 - 3 năm biến cố lớn trong quá khứ *</label>
-            <textarea id="rec-events" rows="3" placeholder="VD: 2019 đổi việc, 2022 hao tài, 2020 phẫu thuật ở chân/lưng/tay/đầu..." required></textarea>
+            <textarea id="rec-events" rows="3" placeholder="VD: 2019 đổi việc, 2022 hao tiền, 2020 mổ/tai nạn..." required></textarea>
           </div>
 
           <div class="field" style="margin-bottom:0">
@@ -587,7 +506,7 @@
           <button class="btn btn-outline" type="button" id="co-back-step-2">← Quay lại</button>
           <div class="summary-right">
             <div class="summary-inline-price">
-              <span class="summary-caption">Tìm giờ sinh + Toàn Mệnh</span>
+              <span class="summary-caption">Dò lại giờ sinh + Trọn 4 mảng</span>
               <strong id="step3-total-display">1.000.000đ</strong>
             </div>
             <button class="btn btn-primary" type="submit" id="co-submit-rectify">Xác nhận &amp; tạo mã QR</button>
@@ -657,7 +576,7 @@
             <div class="success-mark" aria-hidden="true">✓</div>
             <h3>Thanh toán đã được xác nhận.</h3>
             <p id="success-copy">
-              Biên lai đã được gửi về email của bạn. Bài luận hoàn chỉnh sẽ gửi lại đúng email đó trong 24 - 72 giờ.
+              Biên lai đã được gửi về email của bạn. Bản đọc hoàn chỉnh sẽ gửi lại đúng email đó trong 24 - 72 giờ.
             </p>
             <div class="success-summary" id="success-summary"></div>
             <div class="success-actions">
@@ -669,7 +588,7 @@
     </div>
   </div>
 
-  <!-- Toast -->
+  <!-- Toast (top-center so it never blocks sticky modal footers) -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script type="module" src="/app.js"></script>
