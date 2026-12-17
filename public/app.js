@@ -206,7 +206,7 @@ function startCountdown() {
 function renderProducts() {
   const products = state.config.products || [];
   const primary = products.filter((p) => p.kind === 'primary' && p.enabled);
-  const upcoming = products.filter((p) => !p.enabled || p.kind === 'upcoming');
+  const upcoming = products.filter((p) => !p.enabled || p.kind === 'upcoming' || p.kind === 'addon_bundle');
 
   $('primary-products').innerHTML = primary
     .map((p) => {
@@ -441,6 +441,12 @@ function syncStepPricingUI() {
   $('step3-total-display').textContent = fmtVnd(total);
   $('step2-price-label').textContent = state.unsureBirthTime ? 'Tìm giờ sinh + Toàn Mệnh' : 'Tổng thanh toán';
   $('rectify-auto-notice').hidden = !state.unsureBirthTime;
+  if (!$('step-2').hidden) {
+    $('checkout-step-label').textContent = state.unsureBirthTime
+      ? 'Bước 2 / 4 - Thông tin lá số & 12 Canh giờ'
+      : 'Bước 2 / 3 - Thông tin lá số & Email';
+    $('step-progress-fill').style.width = state.unsureBirthTime ? '50%' : '66.6%';
+  }
   const submitBtn = $('co-submit-order');
   if (submitBtn && !submitBtn.disabled) {
     submitBtn.textContent = state.unsureBirthTime

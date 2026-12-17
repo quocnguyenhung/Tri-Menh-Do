@@ -768,14 +768,14 @@ textarea {
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 select {
-  appearance: none;
-  -webkit-appearance: none;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
   padding-right: 36px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%231d1d1f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 13px center;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%231d1d1f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center / 12px 8px !important;
   cursor: pointer;
 }
+select::-ms-expand { display: none; }
 
 input:focus, select:focus, textarea:focus {
   border-color: #000000;
@@ -1282,10 +1282,10 @@ input:focus, select:focus, textarea:focus {
 .success-summary { max-width: 460px; margin: 0 auto 22px auto; padding: 16px 20px; border-radius: 16px; background: var(--bg-alt); border: 1px solid var(--line); text-align: left; font-size: 13px; }
 .success-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 
-/* Toast */
+/* Toast (top-center like iOS banner so it NEVER blocks modal sticky footer!) */
 .toast {
   position: fixed;
-  bottom: 24px;
+  top: 66px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 200;
@@ -1332,8 +1332,11 @@ input:focus, select:focus, textarea:focus {
   .hour-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .second-topic-grid { grid-template-columns: 1fr; }
   .marital-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .summary-right { gap: 10px; }
-  .summary-inline-price { display: none; }
+  .summary-bar { flex-wrap: wrap; gap: 10px; }
+  .summary-right { flex: 1; justify-content: flex-end; gap: 10px; }
+  .summary-inline-price { text-align: right; }
+  .summary-inline-price .summary-caption { display: none; }
+  .summary-inline-price strong { font-size: 14px; }
   .pay-actions { flex-direction: column; }
   .pay-actions .btn { width: 100%; }
   .modal-backdrop { padding: 0; align-items: flex-end; }
