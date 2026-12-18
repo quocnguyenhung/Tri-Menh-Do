@@ -1674,6 +1674,8 @@ function initSampleCarousel() {
   const tabs = Array.from(document.querySelectorAll('.sample-tab'));
   if (!showcase || !track || tabs.length === 0) return;
 
+  const viewport = showcase.querySelector('.carousel-viewport');
+  const slides = Array.from(track.querySelectorAll('.report-slide'));
   const total = tabs.length;
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let current = 0;
@@ -1687,6 +1689,15 @@ function initSampleCarousel() {
   let timerId = null;
 
   showcase.style.setProperty('--sample-duration', `${SAMPLE_DURATION_MS}ms`);
+
+  function syncViewportHeight() {
+    if (!viewport || !slides[current]) return;
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      viewport.style.height = `${slides[current].offsetHeight}px`;
+    } else {
+      viewport.style.height = '';
+    }
+  }
 
   function isPaused() {
     return reducedMotion || document.hidden || !inView || hovering || focusing || Date.now() < touchPausedUntil;
@@ -1749,6 +1760,7 @@ function initSampleCarousel() {
     }
     current = next;
     track.style.transform = `translate3d(-${current * 100}%, 0, 0)`;
+    syncViewportHeight();
     if (counter) counter.textContent = `Trang 0${current + 1} / 0${total}`;
     tabs.forEach((btn, idx) => {
       const active = idx === current;
@@ -1830,6 +1842,9 @@ function initSampleCarousel() {
     io.observe(showcase);
   }
 
+  window.addEventListener('resize', syncViewportHeight);
+  syncViewportHeight();
+  requestAnimationFrame(syncViewportHeight);
   restartProgress();
   updateBadge();
   if (!isPaused()) scheduleNext(SAMPLE_DURATION_MS);

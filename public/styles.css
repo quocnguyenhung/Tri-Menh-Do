@@ -896,10 +896,11 @@ button, input, select, textarea { font: inherit; }
 .carousel-viewport {
   overflow: hidden;
   width: 100%;
+  transition: height 0.45s var(--ease);
 }
 .carousel-track {
   display: flex;
-  align-items: stretch;
+  align-items: flex-start;
   transition: transform 0.85s var(--ease);
   will-change: transform;
 }
@@ -910,9 +911,9 @@ button, input, select, textarea { font: inherit; }
   padding: 26px 28px 24px 28px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 18px;
-  min-height: 416px;
+  min-height: 430px;
 }
 
 .slide-top {
@@ -995,6 +996,7 @@ button, input, select, textarea { font: inherit; }
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  padding-bottom: 14px;
 }
 .sample-trend-svg {
   display: block;
@@ -2118,7 +2120,8 @@ select.is-invalid:focus {
   .section { padding: 56px 0; }
   .report-chrome { padding: 10px 14px; font-size: 11.5px; }
   .report-slide { padding: 18px 16px 18px 16px; gap: 14px; }
-  .slide-chart-frame { padding: 10px 10px 6px 10px; }
+  .chart-legend { gap: 6px 12px; font-size: 11.5px; }
+  .slide-chart-frame { padding: 10px 10px 4px 10px; }
   .sample-trend-svg { min-width: 560px; }
   .mobile-scroll-hint { display: inline; font-weight: 500; color: var(--ink-soft); white-space: nowrap; }
   .slide-foot { flex-direction: column; align-items: flex-start; gap: 4px; }
