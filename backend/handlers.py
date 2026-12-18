@@ -74,7 +74,30 @@ def err_resp(code: str, message: str, status: int = 400) -> ApiResponse:
     return json_resp({"ok": False, "error": {"code": code, "message": message}}, status=status)
 
 
-MAX_REPORT_PDF_BYTES = 3 * 1024 * 1024
+MAX_BODY_BYTES = 1024 * 256  # 256 KB for regular endpoints
+MAX_REPORT_PDF_BYTES = 3 * 1024 * 1024  # 3 MiB raw PDF
+MAX_REPORT_BODY_BYTES = 4_350_000  # ~4.35 MB JSON (< Vercel 4.5 MB limit)
+SEND_REPORT_PATH_RE = re.compile(r"^/api/admin/orders/[A-Z0-9-]+/send-report$")
+
+
+def max_body_bytes_for_request(method: str, raw_path: str) -> int:
+    if method.upper() == "POST":
+        path = urlparse(raw_path).path.rstrip("/") or "/"
+        if SEND_REPORT_PATH_RE.fullmatch(path):
+            return MAX_REPORT_BODY_BYTES
+    return MAX_BODY_BYTES
+
+
+def payload_too_large_resp(max_bytes: int) -> ApiResponse:
+    if max_bytes >= MAX_REPORT_BODY_BYTES:
+        msg = "Tệp PDF gửi lên quá lớn (tối đa 3 MB). Vui lòng nén nhẹ PDF rồi thử lại."
+    else:
+        msg = "Dữ liệu gửi lên vượt quá giới hạn cho phép (256 KB)."
+    return json_resp(
+        {"ok": False, "error": {"code": "PAYLOAD_TOO_LARGE", "message": msg}},
+        status=413,
+        extra_headers={"Connection": "close"},
+    )
 
 
 def _sanitize_pdf_filename(raw_name: str, order_code: str) -> str:

@@ -54,7 +54,10 @@ async function adminFetch(url, options = {}) {
   });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok || data.ok === false) {
-    const err = new Error(data?.error?.message || `HTTP ${resp.status}`);
+    const fallback = resp.status === 413
+      ? 'Tệp PDF gửi lên quá lớn (tối đa 3 MB). Vui lòng nén nhẹ PDF rồi thử lại.'
+      : `HTTP ${resp.status}`;
+    const err = new Error(data?.error?.message || fallback);
     err.status = resp.status;
     throw err;
   }

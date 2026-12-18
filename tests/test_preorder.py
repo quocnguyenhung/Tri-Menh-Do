@@ -422,10 +422,93 @@ def run_all() -> None:
         lconn.close()
         assert "payos_order_code" in cols and "payos_checkout_url" in cols
 
-        # 10. Vercel serverless entrypoint import check
+        # 10. Vercel serverless entrypoint import + per-route HTTP body limit test (fixes HTTP 413 on PDF upload)
+        import http.client
+        from http.server import ThreadingHTTPServer
+
         import api.index as vercel_entry
+        from backend.handlers import MAX_BODY_BYTES, MAX_REPORT_BODY_BYTES, max_body_bytes_for_request
+        from server import make_handler_class
 
         assert issubclass(vercel_entry.handler, BaseHTTPRequestHandler)
+        assert max_body_bytes_for_request("POST", "/api/orders") == MAX_BODY_BYTES
+        assert max_body_bytes_for_request("GET", "/api/admin/orders/TMD-TEST-0001/send-report") == MAX_BODY_BYTES
+        assert max_body_bytes_for_request("POST", "/api/admin/orders/TMD-TEST-0001/send-report") == MAX_REPORT_BODY_BYTES
+        assert max_body_bytes_for_request("POST", "/api/admin/orders/TMD-TEST-0001/send-report/?v=1") == MAX_REPORT_BODY_BYTES
+
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), make_handler_class(ctx))
+        port = httpd.server_address[1]
+        sth = threading.Thread(target=httpd.serve_forever, daemon=True)
+        sth.start()
+        try:
+            # 10a. Normal endpoint > 256 KB returns structured 413 JSON
+            conn_http = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            big_order_body = b'{"pad":"' + (b"a" * (MAX_BODY_BYTES + 1024)) + b'"}'
+            conn_http.request("POST", "/api/orders", body=big_order_body, headers={"Content-Type": "application/json"})
+            r_big = conn_http.getresponse()
+            r_big_json = json.loads(r_big.read().decode("utf-8"))
+            assert r_big.status == 413 and r_big_json["error"]["code"] == "PAYLOAD_TOO_LARGE", (r_big.status, r_big_json)
+            conn_http.close()
+
+            # 10b. send-report with ~500 KB raw PDF (~667 KB JSON) passes gate and delivers (200)
+            large_pdf = b"%PDF-1.4\n" + (b"0" * (500 * 1024)) + b"\n%%EOF\n"
+            large_payload = json.dumps({
+                "filename": "bao-cao-lon.pdf",
+                "pdf_base64": "data:application/pdf;base64," + base64.b64encode(large_pdf).decode("ascii"),
+            }).encode("utf-8")
+            assert len(large_payload) > MAX_BODY_BYTES
+            conn_http = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn_http.request(
+                "POST",
+                f"/api/admin/orders/{o1['order_code']}/send-report",
+                body=large_payload,
+                headers={"Content-Type": "application/json", "Authorization": "Bearer secret-admin"},
+            )
+            r_pdf = conn_http.getresponse()
+            r_pdf_json = json.loads(r_pdf.read().decode("utf-8"))
+            assert r_pdf.status == 200 and r_pdf_json["order"]["status"] == "DELIVERED", (r_pdf.status, r_pdf_json)
+            conn_http.close()
+
+            # 10c. send-report above MAX_REPORT_BODY_BYTES returns structured 413 JSON before reading body
+            conn_http = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn_http.putrequest("POST", f"/api/admin/orders/{o1['order_code']}/send-report")
+            conn_http.putheader("Content-Type", "application/json")
+            conn_http.putheader("Content-Length", str(MAX_REPORT_BODY_BYTES + 1))
+            conn_http.endheaders()
+            r_over = conn_http.getresponse()
+            r_over_json = json.loads(r_over.read().decode("utf-8"))
+            assert r_over.status == 413 and r_over_json["error"]["code"] == "PAYLOAD_TOO_LARGE", (r_over.status, r_over_json)
+            conn_http.close()
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
+        # 10d. Verify Vercel handler also enforces per-route 413 JSON (not empty 413)
+        import io as _io
+
+        class _FakeHeaders(dict):
+            def get(self, k, default=None):
+                return super().get(k, default)
+
+        def _invoke_vercel_raw(method: str, path: str, content_len: int) -> tuple[int, str]:
+            h = vercel_entry.handler.__new__(vercel_entry.handler)
+            h.headers = _FakeHeaders({"Content-Length": str(content_len)})
+            h.path = path
+            h.rfile = _io.BytesIO(b"")
+            h.wfile = _io.BytesIO()
+            captured = {"status": 0}
+            h.send_response = lambda code, msg=None: captured.__setitem__("status", code)
+            h.send_header = lambda k, v: None
+            h.end_headers = lambda: None
+            h._dispatch(method)
+            return captured["status"], h.wfile.getvalue().decode("utf-8")
+
+        vs1, vb1 = _invoke_vercel_raw("POST", "/api/orders", MAX_BODY_BYTES + 1)
+        assert vs1 == 413 and json.loads(vb1)["error"]["code"] == "PAYLOAD_TOO_LARGE"
+        vs2, vb2 = _invoke_vercel_raw("POST", "/api/admin/orders/TMD-TEST-0001/send-report", MAX_REPORT_BODY_BYTES + 1)
+        assert vs2 == 413 and json.loads(vb2)["error"]["code"] == "PAYLOAD_TOO_LARGE"
+        vs3, vb3 = _invoke_vercel_raw("POST", "/api/admin/orders/TMD-TEST-0001/send-report", 400_000)
+        assert vs3 == 401, (vs3, vb3)
 
         # 11. Zero native <input type="date"> in public HTML (pure Vietnamese 3-box picker)
         assert 'type="date"' not in (ROOT / "public" / "index.html").read_text(encoding="utf-8")
