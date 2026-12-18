@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import base64
 import html
 import json
+import re
 import smtplib
 import ssl
 import urllib.error
@@ -325,6 +327,99 @@ def render_waitlist_email(entry: dict[str, Any], settings: Settings) -> tuple[st
     return subject, html_body, text_body
 
 
+def build_report_topic_label(order: dict[str, Any]) -> str:
+    topic = (order.get("topic_name") or "").strip()
+    second = (order.get("second_topic_name") or "").strip()
+    if topic and second:
+        return f"{topic} & {second}"
+    if topic:
+        return topic
+    return (order.get("product_name") or "Trọn cả 4 chủ đề").strip()
+
+
+def _header_safe(val: str) -> str:
+    return re.sub(r"[\r\n]+", " ", str(val or "")).strip()
+
+
+def render_report_delivery_email(
+    order: dict[str, Any],
+    settings: Settings,
+    *,
+    filename: str,
+) -> tuple[str, str, str]:
+    brand = settings.site_config.get("brand", {})
+    campaign = settings.site_config.get("campaign", {})
+    brand_name = brand.get("name", "Tri Mệnh Đồ")
+    lookup_url = f"{settings.public_base_url}/#lookup"
+
+    customer_name = _header_safe(order.get("customer_name") or "Bạn")
+    topic_label = _header_safe(build_report_topic_label(order))
+    subject = f"{customer_name} - Báo cáo {topic_label}"
+
+    lead = (
+        f"Chào <strong>{_esc(customer_name)}</strong>, bản đọc riêng của bạn đã hoàn tất và được "
+        f"đính kèm trực tiếp trong email này (tệp PDF)."
+    )
+
+    upgrade_block = ""
+    if order.get("product_id") == "beta_single":
+        voucher = campaign.get(
+            "voucher_reward",
+            "Gửi nhận xét ngắn sau khi đọc bài để nhận mã giảm 100.000đ khi nâng cấp lên trọn 4 chủ đề.",
+        )
+        upgrade_block = f"""
+    <div style="background:#0D0D0D;color:#FCFCFA;border-radius:14px;padding:15px 18px;margin-bottom:22px;font-size:13px;line-height:1.55;">
+      <strong style="display:block;margin-bottom:3px;">Ưu đãi nâng cấp</strong>
+      {_esc(voucher)}
+    </div>"""
+
+    body = f"""
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F5F4F0;border:1px solid #E6E4E0;border-radius:14px;padding:16px 20px;margin:0 0 20px 0;">
+      <tr>
+        <td style="padding:6px 0;font-size:13px;color:#706D67;width:38%;">Mã đơn hàng</td>
+        <td style="padding:6px 0;font-size:13px;color:#0D0D0D;font-weight:700;font-variant-numeric:tabular-nums;">{_esc(order['order_code'])}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;font-size:13px;color:#706D67;">Tên đơn hàng</td>
+        <td style="padding:6px 0;font-size:13px;color:#141414;font-weight:600;">{_esc(order['product_name'])}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;font-size:13px;color:#706D67;">Chủ đề</td>
+        <td style="padding:6px 0;font-size:13px;color:#141414;">{_esc(topic_label)}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;font-size:13px;color:#706D67;">Tệp đính kèm</td>
+        <td style="padding:6px 0;font-size:13px;color:#141414;font-weight:500;">{_esc(filename)}</td>
+      </tr>
+    </table>
+    <p style="margin:0 0 20px 0;font-size:14.5px;line-height:1.65;color:#141414;">
+      Bạn mở hoặc tải tệp PDF đính kèm để lưu giữ và đọc thuận tiện. Nếu có điểm nào cần hỏi thêm hoặc muốn chia sẻ cảm nhận sau khi đọc, bạn chỉ cần phản hồi trực tiếp email này.
+    </p>
+    {upgrade_block}
+    <a href="{_esc(lookup_url)}" style="display:inline-block;background:#0D0D0D;color:#FCFCFA;text-decoration:none;font-size:13.5px;font-weight:600;padding:11px 22px;border-radius:999px;">
+      Tra cứu đơn hàng
+    </a>
+    """
+    html_body = _base_layout(
+        brand_name,
+        "Trả kết quả báo cáo",
+        "Báo cáo của bạn đã sẵn sàng.",
+        lead,
+        body,
+        f"Cảm ơn bạn đã tin tưởng {brand_name}. Thông tin ngày giờ sinh của bạn được giữ kín tuyệt đối. Liên hệ {settings.email_reply_to} nếu bạn cần hỗ trợ thêm.",
+    )
+    text_body = (
+        f"Chào {customer_name},\n\n"
+        f"Báo cáo của bạn đã hoàn tất và được đính kèm trong email này ({filename}).\n"
+        f"Mã đơn: {order['order_code']}\n"
+        f"Tên đơn hàng: {order['product_name']}\n"
+        f"Chủ đề: {topic_label}\n\n"
+        f"Nếu cần trao đổi thêm, bạn chỉ cần phản hồi trực tiếp email này.\n"
+        f"Trân trọng,\n{brand_name}\n"
+    )
+    return subject, html_body, text_body
+
+
 class Mailer:
     def __init__(self, settings: Settings, db: Database):
         self.settings = settings
@@ -339,6 +434,7 @@ class Mailer:
         text_body: str,
         template: str,
         order_code: str | None = None,
+        attachments: list[tuple[str, bytes, str]] | None = None,
     ) -> dict[str, Any]:
         provider = self.settings.email_provider
         preview_file: str | None = None
@@ -352,6 +448,7 @@ class Mailer:
                 text_body=text_body,
                 template=template,
                 order_code=order_code,
+                attachments=attachments,
             )
 
         try:
@@ -359,11 +456,11 @@ class Mailer:
                 status = "SENT"
                 error = None
             elif provider == "smtp":
-                self._send_smtp(to_email, subject, html_body, text_body)
+                self._send_smtp(to_email, subject, html_body, text_body, attachments=attachments)
                 status = "SENT"
                 error = None
             elif provider == "resend":
-                self._send_resend(to_email, subject, html_body, text_body)
+                self._send_resend(to_email, subject, html_body, text_body, attachments=attachments)
                 status = "SENT"
                 error = None
             else:
@@ -400,6 +497,7 @@ class Mailer:
         text_body: str,
         template: str,
         order_code: str | None,
+        attachments: list[tuple[str, bytes, str]] | None = None,
     ) -> str:
         self.settings.outbox_dir.mkdir(parents=True, exist_ok=True)
         ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -417,6 +515,10 @@ class Mailer:
                     "template": template,
                     "order_code": order_code,
                     "text": text_body,
+                    "attachments": [
+                        {"filename": fn, "mime": mime, "size_bytes": len(blob)}
+                        for fn, blob, mime in (attachments or [])
+                    ],
                     "created_at": datetime.now(timezone.utc).isoformat(),
                 },
                 ensure_ascii=False,
@@ -426,17 +528,28 @@ class Mailer:
         )
         return filename
 
-    def _send_smtp(self, to_email: str, subject: str, html_body: str, text_body: str) -> None:
+    def _send_smtp(
+        self,
+        to_email: str,
+        subject: str,
+        html_body: str,
+        text_body: str,
+        *,
+        attachments: list[tuple[str, bytes, str]] | None = None,
+    ) -> None:
         if not (self.settings.smtp_host and self.settings.smtp_user and self.settings.smtp_password):
             raise RuntimeError("Thiếu cấu hình SMTP_HOST / SMTP_USER / SMTP_PASSWORD")
 
         msg = EmailMessage()
-        msg["Subject"] = subject
+        msg["Subject"] = _header_safe(subject)
         msg["From"] = self.settings.email_from
         msg["To"] = to_email
         msg["Reply-To"] = self.settings.email_reply_to
         msg.set_content(text_body)
         msg.add_alternative(html_body, subtype="html")
+        for fn, blob, mime in (attachments or []):
+            maintype, subtype = mime.split("/", 1) if "/" in mime else ("application", "octet-stream")
+            msg.add_attachment(blob, maintype=maintype, subtype=subtype, filename=fn)
 
         cafile = "/etc/ssl/cert.pem" if Path("/etc/ssl/cert.pem").is_file() else None
         ctx = ssl.create_default_context(cafile=cafile) if cafile else ssl.create_default_context()
@@ -450,19 +563,31 @@ class Mailer:
                 server.login(self.settings.smtp_user, self.settings.smtp_password)
                 server.send_message(msg)
 
-    def _send_resend(self, to_email: str, subject: str, html_body: str, text_body: str) -> None:
+    def _send_resend(
+        self,
+        to_email: str,
+        subject: str,
+        html_body: str,
+        text_body: str,
+        *,
+        attachments: list[tuple[str, bytes, str]] | None = None,
+    ) -> None:
         if not self.settings.resend_api_key:
             raise RuntimeError("Thiếu RESEND_API_KEY")
-        body = json.dumps(
-            {
-                "from": self.settings.email_from,
-                "to": [to_email],
-                "reply_to": self.settings.email_reply_to,
-                "subject": subject,
-                "html": html_body,
-                "text": text_body,
-            }
-        ).encode("utf-8")
+        payload_dict: dict[str, Any] = {
+            "from": self.settings.email_from,
+            "to": [to_email],
+            "reply_to": self.settings.email_reply_to,
+            "subject": _header_safe(subject),
+            "html": html_body,
+            "text": text_body,
+        }
+        if attachments:
+            payload_dict["attachments"] = [
+                {"filename": fn, "content": base64.b64encode(blob).decode("ascii")}
+                for fn, blob, _ in attachments
+            ]
+        body = json.dumps(payload_dict).encode("utf-8")
         req = urllib.request.Request(
             "https://api.resend.com/emails",
             data=body,
@@ -574,6 +699,28 @@ class Mailer:
         if res["ok"] and not force:
             self._send_admin_order_notice(order, label="Đơn mới ĐÃ THANH TOÁN", template="admin_notify_paid")
         return res
+
+    def send_report_delivery_email(
+        self,
+        order: dict[str, Any],
+        *,
+        pdf_bytes: bytes,
+        filename: str,
+    ) -> dict[str, Any]:
+        subject, html_body, text_body = render_report_delivery_email(
+            order,
+            self.settings,
+            filename=filename,
+        )
+        return self.send(
+            to_email=order["customer_email"],
+            subject=subject,
+            html_body=html_body,
+            text_body=text_body,
+            template="report_delivery",
+            order_code=order["order_code"],
+            attachments=[(filename, pdf_bytes, "application/pdf")],
+        )
 
     def send_waitlist_email(self, entry: dict[str, Any]) -> dict[str, Any]:
         subject, html_body, text_body = render_waitlist_email(entry, self.settings)

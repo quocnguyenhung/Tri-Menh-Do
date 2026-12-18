@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import base64
 import hmac
 import hashlib
 import json
@@ -346,7 +347,57 @@ def run_all() -> None:
         st, cfg_after, _ = _req(ctx, "GET", "/api/config")
         assert cfg_after["stats"]["slots_remaining"] == 1
 
-        # 8. Waitlist, CSV formula guard, outbox traversal guard, prod simulate-pay block
+        # 8b. Admin send-report PDF delivery (auth 401, non-PDF 400, valid PDF -> DELIVERED + exact subject + attachment meta)
+        fake_pdf = b"%PDF-1.4\n1 0 obj<<>>endobj\n%%EOF\n"
+        fake_b64 = "data:application/pdf;base64," + base64.b64encode(fake_pdf).decode("ascii")
+        st, _, _ = _req(ctx, "POST", f"/api/admin/orders/{o1['order_code']}/send-report", {"filename": "bao-cao.pdf", "pdf_base64": fake_b64})
+        assert st == 401
+        st, _, _ = _req(
+            ctx,
+            "POST",
+            f"/api/admin/orders/{o1['order_code']}/send-report",
+            {"filename": "fake.pdf", "pdf_base64": base64.b64encode(b"hello world").decode("ascii")},
+            headers={"Authorization": "Bearer secret-admin"},
+        )
+        assert st == 400
+        # Unpaid order cannot receive PDF report (409)
+        unpaid_o = next(o for o in ctx.db.list_orders() if o["status"] == "PENDING_PAYMENT")
+        st, _, _ = _req(
+            ctx,
+            "POST",
+            f"/api/admin/orders/{unpaid_o['order_code']}/send-report",
+            {"filename": "r.pdf", "pdf_base64": fake_b64},
+            headers={"Authorization": "Bearer secret-admin"},
+        )
+        assert st == 409, f"Expected 409 for unpaid order, got {st}"
+        # Test single-topic subject format helper
+        from backend.mailer import render_report_delivery_email
+        s_single, h_single, _ = render_report_delivery_email(
+            {"order_code": "TMD-TEST-0001", "product_id": "beta_single", "product_name": "1 chủ đề bạn chọn", "topic_name": "Tình yêu & Hôn nhân", "customer_name": "Minh Anh", "customer_email": "ma@example.com"},
+            ctx.settings,
+            filename="MinhAnh.pdf",
+        )
+        assert s_single == "Minh Anh - Báo cáo Tình yêu & Hôn nhân", s_single
+        assert "1 chủ đề bạn chọn" in h_single and "TMD-TEST-0001" in h_single
+        # Valid PDF on PAID full-bundle order o2 -> DELIVERED!
+        st, rep_res, _ = _req(
+            ctx,
+            "POST",
+            f"/api/admin/orders/{o2['order_code']}/send-report",
+            {"filename": "../Ket qua.pdf", "pdf_base64": fake_b64},
+            headers={"Authorization": "Bearer secret-admin"},
+        )
+        assert st == 200 and rep_res["order"]["status"] == "DELIVERED" and rep_res["email_result"]["ok"] is True, rep_res
+        assert "/" not in rep_res["filename"] and rep_res["filename"].endswith(".pdf")
+        rep_meta_files = list((tmp / "outbox").glob(f"*_{o2['order_code']}_report_delivery.html.json"))
+        assert len(rep_meta_files) == 1
+        rep_meta = json.loads(rep_meta_files[0].read_text(encoding="utf-8"))
+        assert rep_meta["subject"] == "Bình - Báo cáo Trọn cả 4 chủ đề", rep_meta["subject"]
+        assert rep_meta["attachments"][0]["size_bytes"] == len(fake_pdf)
+        rep_html = (tmp / "outbox" / rep_meta_files[0].name.removesuffix(".json")).read_text(encoding="utf-8")
+        assert o2["order_code"] in rep_html and o2["product_name"] in rep_html
+
+        # 8c. Waitlist, CSV formula guard, outbox traversal guard, prod simulate-pay block
         st, wl, _ = _req(ctx, "POST", "/api/waitlist", {"name": "Dương", "email": "d@example.com", "interest": "Định giờ sinh"})
         assert st == 201 and wl["email_sent"] is True
         st, csv_text, _ = _req(ctx, "GET", "/api/admin/export.csv", headers={"Authorization": "Bearer secret-admin"})

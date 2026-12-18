@@ -68,6 +68,23 @@ function badgeClass(status) {
   return 'badge';
 }
 
+const MAX_PDF_BYTES = 3 * 1024 * 1024;
+let ordersByCode = new Map();
+let activeReportOrder = null;
+let selectedPdfFile = null;
+
+function buildReportSubject(o) {
+  const topic = o.topic_name
+    ? (o.second_topic_name ? `${o.topic_name} & ${o.second_topic_name}` : o.topic_name)
+    : (o.product_name || 'Trọn cả 4 chủ đề');
+  return `${o.customer_name || 'Bạn'} - Báo cáo ${topic}`;
+}
+
+function fmtSize(bytes) {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
 function renderOverview(data) {
   const s = data.stats;
   const storagePill = data.storage_backend === 'upstash_redis'
@@ -91,6 +108,7 @@ function renderOverview(data) {
   `;
 
   const orders = data.orders || [];
+  ordersByCode = new Map(orders.map((o) => [o.order_code, o]));
   if (orders.length === 0) {
     $('orders-tbody').innerHTML = '<tr><td colspan="7" class="muted">Chưa có đơn hàng nào.</td></tr>';
   } else {
@@ -98,6 +116,7 @@ function renderOverview(data) {
       .map((o) => {
         const canConfirm = o.status === 'PENDING_PAYMENT' || o.status === 'AWAITING_CONFIRMATION';
         const canOverride = o.status === 'EXPIRED';
+        const canSendReport = o.status === 'PAID' || o.status === 'DELIVERED';
         const canDeliver = o.status === 'PAID';
         const canCancel = o.status === 'PENDING_PAYMENT' || o.status === 'AWAITING_CONFIRMATION';
         const topic = o.topic_name
@@ -131,13 +150,15 @@ function renderOverview(data) {
             <td>
               <span class="cell-sub">Giữ chỗ: ${o.reservation_email_sent_at ? 'Đã gửi' : '-'}</span>
               <span class="cell-sub">Xác nhận: ${o.confirmation_email_sent_at ? '<strong>Đã gửi</strong>' : '-'}</span>
+              <span class="cell-sub">Báo cáo: ${o.delivered_at ? '<strong>Đã giao</strong>' : '-'}</span>
             </td>
             <td>
               <div class="actions-cell">
                 ${canConfirm ? `<button class="btn btn-primary btn-sm" data-confirm="${esc(o.order_code)}">Xác nhận đã thu</button>` : ''}
+                ${canSendReport ? `<button class="btn ${o.status === 'PAID' ? 'btn-primary' : 'btn-outline'} btn-sm" data-send-report="${esc(o.order_code)}">${o.status === 'PAID' ? 'Gửi báo cáo PDF' : 'Gửi lại PDF'}</button>` : ''}
                 ${canOverride ? `<button class="btn btn-outline btn-sm" data-confirm-exp="${esc(o.order_code)}">Duyệt quá hạn</button>` : ''}
-                ${canDeliver ? `<button class="btn btn-primary btn-sm" data-deliver="${esc(o.order_code)}">Đánh dấu đã giao</button>` : ''}
-                <button class="btn btn-outline btn-sm" data-resend="${esc(o.order_code)}">Gửi lại email</button>
+                ${canDeliver ? `<button class="btn btn-outline btn-sm" data-deliver="${esc(o.order_code)}">Đánh dấu đã giao</button>` : ''}
+                <button class="btn btn-outline btn-sm" data-resend="${esc(o.order_code)}">Gửi lại biên lai</button>
                 ${canCancel ? `<button class="btn btn-outline btn-sm" data-cancel="${esc(o.order_code)}">Hủy đơn</button>` : ''}
               </div>
             </td>
@@ -249,6 +270,116 @@ $('btn-export-csv').addEventListener('click', async () => {
   URL.revokeObjectURL(url);
 });
 
+function resetReportModal() {
+  activeReportOrder = null;
+  selectedPdfFile = null;
+  $('rep-pdf-input').value = '';
+  $('rep-dropzone').classList.remove('has-file', 'is-drag');
+  $('rep-file-label').textContent = 'Chọn tệp PDF báo cáo (tối đa 3 MB)';
+  $('rep-file-hint').textContent = 'Bấm để chọn file hoặc kéo thả tệp .pdf vào đây';
+  $('rep-err').hidden = true;
+  $('rep-submit').disabled = true;
+  $('rep-submit').textContent = 'Gửi báo cáo & chốt Đã giao';
+  $('report-modal').hidden = true;
+}
+
+function openReportModal(orderCode) {
+  const o = ordersByCode.get(orderCode);
+  if (!o) return;
+  resetReportModal();
+  activeReportOrder = o;
+  $('rep-recipient').textContent = `${o.customer_name} (${o.customer_email})`;
+  $('rep-order').textContent = `${o.order_code} · ${o.product_name}`;
+  $('rep-subject').textContent = buildReportSubject(o);
+  $('report-modal').hidden = false;
+}
+
+function setSelectedPdf(file) {
+  const errEl = $('rep-err');
+  errEl.hidden = true;
+  if (!file) return;
+  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+  if (!isPdf) {
+    selectedPdfFile = null;
+    $('rep-submit').disabled = true;
+    errEl.textContent = 'Chỉ chấp nhận tệp định dạng .pdf.';
+    errEl.hidden = false;
+    return;
+  }
+  if (file.size > MAX_PDF_BYTES) {
+    selectedPdfFile = null;
+    $('rep-submit').disabled = true;
+    errEl.textContent = `Tệp ${fmtSize(file.size)} vượt quá giới hạn 3 MB của Vercel. Vui lòng nén nhẹ PDF rồi tải lại.`;
+    errEl.hidden = false;
+    return;
+  }
+  selectedPdfFile = file;
+  $('rep-dropzone').classList.add('has-file');
+  $('rep-file-label').textContent = file.name;
+  $('rep-file-hint').textContent = `${fmtSize(file.size)} · Sẵn sàng gửi tới ${activeReportOrder?.customer_email || ''}`;
+  $('rep-submit').disabled = false;
+}
+
+$('report-close').addEventListener('click', resetReportModal);
+$('report-cancel').addEventListener('click', resetReportModal);
+$('report-modal').addEventListener('click', (e) => {
+  if (e.target === $('report-modal')) resetReportModal();
+});
+$('rep-pdf-input').addEventListener('change', (e) => {
+  setSelectedPdf(e.target.files?.[0] || null);
+});
+const dropzone = $('rep-dropzone');
+['dragenter', 'dragover'].forEach((ev) => {
+  dropzone.addEventListener(ev, (e) => {
+    e.preventDefault();
+    dropzone.classList.add('is-drag');
+  });
+});
+['dragleave', 'drop'].forEach((ev) => {
+  dropzone.addEventListener(ev, (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('is-drag');
+  });
+});
+dropzone.addEventListener('drop', (e) => {
+  setSelectedPdf(e.dataTransfer?.files?.[0] || null);
+});
+
+$('report-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!activeReportOrder || !selectedPdfFile) return;
+  const errEl = $('rep-err');
+  const submitBtn = $('rep-submit');
+  errEl.hidden = true;
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Đang gửi email...';
+  try {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Không đọc được tệp PDF.'));
+      reader.readAsDataURL(selectedPdfFile);
+    });
+    const code = activeReportOrder.order_code;
+    const recipient = activeReportOrder.customer_email;
+    await adminFetch(`/api/admin/orders/${encodeURIComponent(code)}/send-report`, {
+      method: 'POST',
+      body: JSON.stringify({
+        filename: selectedPdfFile.name,
+        pdf_base64: dataUrl,
+      }),
+    });
+    resetReportModal();
+    showToast(`Đã gửi báo cáo PDF tới ${recipient} và chuyển Đã giao.`);
+    await loadOverview();
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.hidden = false;
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Gửi báo cáo & chốt Đã giao';
+  }
+});
+
 $('preview-close').addEventListener('click', () => {
   $('preview-modal').hidden = true;
   $('preview-iframe').srcdoc = '';
@@ -318,6 +449,11 @@ document.addEventListener('click', async (e) => {
     } catch (err) {
       showToast(err.message);
     }
+    return;
+  }
+  const sendReportBtn = e.target.closest('[data-send-report]');
+  if (sendReportBtn) {
+    openReportModal(sendReportBtn.dataset.sendReport);
     return;
   }
   const previewBtn = e.target.closest('[data-preview]');

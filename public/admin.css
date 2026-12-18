@@ -395,6 +395,98 @@ select { cursor: pointer; }
   background: var(--paper);
 }
 
+/* Send PDF Report Modal */
+.report-sheet {
+  width: 100%;
+  max-width: 540px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+}
+.report-title {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--ink-strong);
+}
+.report-body {
+  padding: 20px 22px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.report-meta {
+  background: var(--surface-tint);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+.report-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.report-meta-row span {
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.report-meta-row strong {
+  color: var(--ink-strong);
+  text-align: right;
+  overflow-wrap: break-word;
+}
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 26px 18px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--line-strong);
+  background: var(--paper);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.dropzone:hover, .dropzone.is-drag {
+  border-color: var(--ink-strong);
+  background: var(--surface-tint);
+}
+.dropzone.has-file {
+  border-style: solid;
+  border-color: var(--ink-strong);
+  background: var(--surface);
+}
+.dropzone strong {
+  font-size: 14px;
+  color: var(--ink-strong);
+  word-break: break-word;
+}
+.dropzone small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .toast {
   position: fixed;
   top: 14px;

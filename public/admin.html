@@ -104,6 +104,39 @@
     </section>
   </main>
 
+  <!-- Send PDF Report Modal -->
+  <div class="modal-backdrop" id="report-modal" hidden>
+    <div class="report-sheet" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+      <div class="preview-head">
+        <div>
+          <p class="eyebrow">Trả kết quả tự động</p>
+          <strong id="report-modal-title" class="report-title">Gửi báo cáo PDF cho khách</strong>
+        </div>
+        <button class="icon-close" type="button" id="report-close" aria-label="Đóng">×</button>
+      </div>
+      <form id="report-form" class="report-body" novalidate>
+        <div class="report-meta">
+          <div class="report-meta-row"><span>Người nhận</span><strong id="rep-recipient">-</strong></div>
+          <div class="report-meta-row"><span>Đơn hàng</span><strong id="rep-order">-</strong></div>
+          <div class="report-meta-row"><span>Tiêu đề email</span><strong id="rep-subject">-</strong></div>
+        </div>
+
+        <label class="dropzone" id="rep-dropzone" for="rep-pdf-input">
+          <input type="file" id="rep-pdf-input" accept=".pdf,application/pdf" hidden />
+          <strong id="rep-file-label">Chọn tệp PDF báo cáo (tối đa 3 MB)</strong>
+          <small id="rep-file-hint">Bấm để chọn file hoặc kéo thả tệp .pdf vào đây</small>
+        </label>
+
+        <p class="err" id="rep-err" hidden></p>
+
+        <div class="report-actions">
+          <button class="btn btn-outline" type="button" id="report-cancel">Hủy</button>
+          <button class="btn btn-primary" type="submit" id="rep-submit" disabled>Gửi báo cáo &amp; chốt Đã giao</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Email HTML Preview Modal -->
   <div class="modal-backdrop" id="preview-modal" hidden>
     <div class="preview-sheet">

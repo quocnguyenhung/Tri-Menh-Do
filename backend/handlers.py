@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import csv
 import hashlib
 import hmac
@@ -71,6 +72,19 @@ def json_resp(
 
 def err_resp(code: str, message: str, status: int = 400) -> ApiResponse:
     return json_resp({"ok": False, "error": {"code": code, "message": message}}, status=status)
+
+
+MAX_REPORT_PDF_BYTES = 3 * 1024 * 1024
+
+
+def _sanitize_pdf_filename(raw_name: str, order_code: str) -> str:
+    cleaned = re.sub(r'[\r\n"/\\<>:|?*]+', "_", (raw_name or "").strip())
+    cleaned = cleaned.strip(" .")
+    if not cleaned:
+        cleaned = f"bao-cao-{order_code}.pdf"
+    if not cleaned.lower().endswith(".pdf"):
+        cleaned = f"{cleaned}.pdf"
+    return cleaned[:120]
 
 
 def _csv_safe(value: Any) -> str:
@@ -842,6 +856,57 @@ def handle_request(
                 note = str(body.get("note") or "").strip() or None
                 order = ctx.db.mark_delivered(code, note=note)
                 return json_resp({"ok": True, "order": order, "stats": ctx.db.get_admin_stats()})
+
+            m_send_report = re.fullmatch(r"/api/admin/orders/([A-Z0-9-]+)/send-report", path)
+            if method == "POST" and m_send_report:
+                code = m_send_report.group(1)
+                order = ctx.db.get_order_by_code(code)
+                if not order:
+                    return err_resp("NOT_FOUND", "Không tìm thấy đơn hàng.", 404)
+                if order["status"] not in ("PAID", "DELIVERED"):
+                    return err_resp("NOT_PAID", "Chỉ có thể gửi báo cáo PDF cho đơn đã thanh toán.", 409)
+
+                body = _parse_json_body(raw_body)
+                raw_b64 = str(body.get("pdf_base64") or "").strip()
+                if not raw_b64:
+                    return err_resp("MISSING_PDF", "Vui lòng chọn tệp PDF báo cáo để gửi.", 400)
+                if "," in raw_b64 and raw_b64.startswith("data:"):
+                    raw_b64 = raw_b64.split(",", 1)[1].strip()
+                try:
+                    pdf_bytes = base64.b64decode(raw_b64, validate=True)
+                except Exception:
+                    return err_resp("INVALID_PDF", "Dữ liệu tệp PDF không hợp lệ.", 400)
+                if len(pdf_bytes) > MAX_REPORT_PDF_BYTES:
+                    return err_resp(
+                        "PDF_TOO_LARGE",
+                        "Tệp PDF vượt quá giới hạn 3 MB (giới hạn serverless Vercel). Vui lòng nén nhẹ PDF rồi gửi lại.",
+                        413,
+                    )
+                if not pdf_bytes.startswith(b"%PDF-"):
+                    return err_resp("INVALID_PDF", "Tệp tải lên không đúng định dạng PDF.", 400)
+
+                safe_name = _sanitize_pdf_filename(str(body.get("filename") or ""), code)
+                email_res = ctx.mailer.send_report_delivery_email(
+                    order,
+                    pdf_bytes=pdf_bytes,
+                    filename=safe_name,
+                )
+                if not email_res.get("ok"):
+                    return err_resp(
+                        "EMAIL_SEND_FAILED",
+                        f"Gửi email thất bại: {email_res.get('error') or 'Không rõ lỗi SMTP'}.",
+                        502,
+                    )
+                updated_order = ctx.db.mark_delivered(code, note=f"Đã gửi báo cáo PDF: {safe_name}")
+                return json_resp(
+                    {
+                        "ok": True,
+                        "order": updated_order,
+                        "email_result": email_res,
+                        "filename": safe_name,
+                        "stats": ctx.db.get_admin_stats(),
+                    }
+                )
 
             m_cancel = re.fullmatch(r"/api/admin/orders/([A-Z0-9-]+)/cancel", path)
             if method == "POST" and m_cancel:
