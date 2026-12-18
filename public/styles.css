@@ -1142,13 +1142,13 @@ button, input, select, textarea { font: inherit; }
 .ar-dv-list { display: flex; flex-direction: column; gap: 7px; }
 .ar-dv-row {
   display: grid;
-  grid-template-columns: 28px 236px 1fr;
+  grid-template-columns: 28px 92px 232px 1fr;
   align-items: center;
   gap: 12px;
   background: var(--ar-surface);
   border: 1px solid var(--ar-line);
   border-radius: 12px;
-  padding: 10px 14px;
+  padding: 9px 14px;
 }
 .ar-dv-row.dv-now { background: #F4F9FF; border: 1.5px solid #0071E3; box-shadow: 0 3px 12px rgba(0, 113, 227, 0.09); }
 .ar-dv-row.dv-next { background: #F4FBF6; border-color: #B6E3C3; }
@@ -2061,7 +2061,7 @@ select.is-invalid:focus {
   .ar-strat-grid { grid-template-columns: 1fr; }
   .ar-glance-card { grid-template-columns: 1fr; gap: 14px; }
   .ar-months-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ar-dv-row { grid-template-columns: 26px 1fr; gap: 5px 10px; }
+  .ar-dv-row { grid-template-columns: 26px auto 1fr; gap: 5px 10px; }
   .ar-dv-desc { grid-column: 2 / -1; }
   .sample-footer-cta { flex-direction: column; align-items: flex-start; }
   .price-tagline { min-height: 0; }
@@ -2086,7 +2086,7 @@ select.is-invalid:focus {
   .ar-dd-grid { grid-template-columns: 1fr; }
   .ar-score-row { grid-template-columns: 98px 1fr 28px; }
   .ar-scroll-shell::after { display: block; }
-  .ar-dv-row { grid-template-columns: 26px 1fr; gap: 4px 10px; padding: 9px 12px; }
+  .ar-dv-row { grid-template-columns: 26px auto 1fr; gap: 5px 9px; padding: 9px 12px; }
   .ar-dv-desc { grid-column: 2 / -1; }
   .sample-cta-actions { width: 100%; flex-wrap: wrap; gap: 12px; }
   .sample-cta-actions .btn { width: 100%; }

@@ -1570,16 +1570,16 @@ const AR_2029_MONTHS = [
   { date: '10-11/2029', can: 'Giáp', chi: 'Tuất', desc: 'Giữ giấy tờ & sức khỏe', state: 'warn' },
 ];
 
-// Personal dates & Can Chi pills are intentionally NOT stored in client source code
+// Personal dates & DOB are intentionally excluded; Dai Van names kept as requested
 const AR_DAI_VAN = [
-  { idx: 1, title: 'Tuổi thơ & nền học tập', desc: 'Tuổi nhỏ học hành thuận, dễ có thay đổi chỗ ở hoặc nhịp sinh hoạt gia đình nhẹ.', status: '' },
-  { idx: 2, title: 'Thiếu niên & đại học', desc: 'Nhiều dịch chuyển, định hướng cá nhân rõ hơn; tình cảm tuổi trẻ có va vấp.', status: '' },
-  { idx: 3, title: 'Tái cấu trúc & thử lửa', desc: 'Giai đoạn của báo cáo này. Đổi nhịp rõ giữa chặng, cạnh tranh & trưởng thành mạnh.', status: 'now' },
-  { idx: 4, title: 'Ổn định & bứt phá', desc: 'Chuyển sang hạn bản thân (35-55). Dễ chốt vững sự nghiệp, tài chính & cửa hôn nhân sáng.', status: 'next' },
-  { idx: 5, title: 'Quản lý & vị trí vững', desc: 'Chủ vị mạnh lên, dễ giữ vai trò quản trị; chú ý đừng để áp lực khiến nhịp chậm lại.', status: '' },
-  { idx: 6, title: 'Biến động trung niên', desc: 'Giai đoạn thay đổi lớn về nhịp sống & công việc, ưu tiên chăm sóc sức khỏe.', status: '' },
-  { idx: 7, title: 'Nghỉ ngơi & dưỡng sinh', desc: 'Tuổi hậu vận: sống chậm, giữ tim mạch, huyết áp, mắt và khớp chân.', status: '' },
-  { idx: 8, title: 'An dưỡng & tài sản', desc: 'Giữ chi tiêu gọn gàng, đề phòng hao tán tài chính & giữ gìn sức khỏe tuổi cao.', status: '' },
+  { idx: 1, can: 'Nhâm', chi: 'Tý', title: 'Tuổi thơ & nền học tập', desc: 'Tuổi nhỏ học hành thuận, dễ có thay đổi chỗ ở hoặc nhịp sinh hoạt gia đình nhẹ.', status: '' },
+  { idx: 2, can: 'Tân', chi: 'Hợi', title: 'Thiếu niên & đại học', desc: 'Nhiều dịch chuyển, định hướng cá nhân rõ hơn; tình cảm tuổi trẻ có va vấp.', status: '' },
+  { idx: 3, can: 'Canh', chi: 'Tuất', title: 'Tái cấu trúc & thử lửa', desc: 'Giai đoạn của báo cáo này. Đổi nhịp rõ giữa chặng, cạnh tranh & trưởng thành mạnh.', status: 'now' },
+  { idx: 4, can: 'Kỷ', chi: 'Dậu', title: 'Ổn định & bứt phá', desc: 'Chuyển sang hạn bản thân (35-55). Dễ chốt vững sự nghiệp, tài chính & cửa hôn nhân sáng.', status: 'next' },
+  { idx: 5, can: 'Mậu', chi: 'Thân', title: 'Quản lý & vị trí vững', desc: 'Chủ vị mạnh lên, dễ giữ vai trò quản trị; chú ý đừng để áp lực khiến nhịp chậm lại.', status: '' },
+  { idx: 6, can: 'Đinh', chi: 'Mùi', title: 'Biến động trung niên', desc: 'Giai đoạn thay đổi lớn về nhịp sống & công việc, ưu tiên chăm sóc sức khỏe.', status: '' },
+  { idx: 7, can: 'Bính', chi: 'Ngọ', title: 'Nghỉ ngơi & dưỡng sinh', desc: 'Tuổi hậu vận: sống chậm, giữ tim mạch, huyết áp, mắt và khớp chân.', status: '' },
+  { idx: 8, can: 'Ất', chi: 'Tỵ', title: 'An dưỡng & tài sản', desc: 'Giữ chi tiêu gọn gàng, đề phòng hao tán tài chính & giữ gìn sức khỏe tuổi cao.', status: '' },
 ];
 
 function arCcPair(can, chi) {
@@ -1774,6 +1774,7 @@ function renderSampleReportContent() {
       return `
         <div class="ar-dv-row ${rowCls}">
           <span class="ar-dv-idx">${dv.idx}</span>
+          <span>${arCcPair(dv.can, dv.chi)}</span>
           <span class="ar-dv-label">${esc(dv.title)}${pill}</span>
           <span class="ar-dv-desc">${esc(dv.desc)}</span>
         </div>`;
