@@ -2,6 +2,7 @@
 :root {
   --paper: #fcfcfa;
   --surface: #ffffff;
+  --surface-tint: #f5f4f0;
   --ink: #141414;
   --ink-strong: #0d0d0d;
   --ink-soft: #4e4c47;
@@ -240,7 +241,7 @@ button, input, select, textarea { font: inherit; }
   gap: 20px;
   padding: 16px 24px;
   margin-bottom: 24px;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   border: 1.5px solid var(--ink-strong);
   font-variant-numeric: tabular-nums;
@@ -466,7 +467,7 @@ button, input, select, textarea { font: inherit; }
 }
 .pillar-col:last-child { border-right: none; }
 .pillar-col.is-dm {
-  background: #f4f3ef;
+  background: var(--surface-tint);
   box-shadow: inset 0 3px 0 var(--ink-strong);
   color: var(--ink-strong);
 }
@@ -578,7 +579,7 @@ button, input, select, textarea { font: inherit; }
   margin-top: 16px;
   padding: 14px 16px;
   border-radius: var(--radius-sm);
-  background: #f5f4f0;
+  background: var(--surface-tint);
   border-left: 3px solid var(--ink-strong);
 }
 .pillar-hint-head {
@@ -1226,7 +1227,7 @@ select.is-invalid:focus {
   max-width: 690px;
   max-height: 92vh;
   background: var(--surface);
-  border-radius: 22px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-modal);
   display: flex;
   flex-direction: column;
@@ -1667,7 +1668,7 @@ select.is-invalid:focus {
   .pay-actions { flex-direction: column; }
   .pay-actions .btn { width: 100%; }
   .modal-backdrop { padding: 0; align-items: flex-end; }
-  .modal-sheet { max-height: 94vh; border-radius: 20px 20px 0 0; }
+  .modal-sheet { max-height: 94vh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
   .modal-header { padding: 18px 20px 12px 20px; }
   .modal-body { padding: 16px 20px 18px 20px; }
 }

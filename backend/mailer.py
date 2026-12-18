@@ -46,31 +46,31 @@ def _base_layout(brand_name: str, eyebrow: str, title: str, lead: str, body_html
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>{_esc(title)}</title>
 </head>
-<body style="margin:0;padding:0;background:#F5F5F7;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;color:#1D1D1F;-webkit-font-smoothing:antialiased;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F5F5F7;padding:40px 16px;">
+<body style="margin:0;padding:0;background:#FCFCFA;font-family:-apple-system,BlinkMacSystemFont,'Inter','Helvetica Neue',Arial,sans-serif;color:#141414;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#FCFCFA;padding:36px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid #E5E5EA;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid #E6E4E0;">
           <tr>
-            <td style="padding:36px 36px 24px 36px;border-bottom:1px solid #F0F0F2;">
-              <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#6E6E73;margin-bottom:18px;">
-                {_esc(brand_name)} · {_esc(eyebrow)}
+            <td style="padding:32px 34px 22px 34px;border-bottom:1px solid #E6E4E0;">
+              <div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#706D67;margin-bottom:16px;">
+                <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#B3261E;margin-right:6px;vertical-align:middle;"></span>{_esc(brand_name)} · {_esc(eyebrow)}
               </div>
-              <h1 style="margin:0 0 10px 0;font-size:28px;line-height:1.18;font-weight:700;letter-spacing:-0.025em;color:#000000;">
+              <h1 style="margin:0 0 10px 0;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.18;font-weight:500;letter-spacing:-0.02em;color:#0D0D0D;">
                 {_esc(title)}
               </h1>
-              <p style="margin:0;font-size:15px;line-height:1.55;color:#515154;">
+              <p style="margin:0;font-size:15px;line-height:1.58;color:#4E4C47;">
                 {lead}
               </p>
             </td>
           </tr>
           <tr>
-            <td style="padding:28px 36px 36px 36px;">
+            <td style="padding:26px 34px 32px 34px;">
               {body_html}
             </td>
           </tr>
           <tr>
-            <td style="padding:20px 36px 28px 36px;background:#FAFAFC;border-top:1px solid #F0F0F2;font-size:12px;line-height:1.55;color:#86868B;">
+            <td style="padding:18px 34px 24px 34px;background:#F5F4F0;border-top:1px solid #E6E4E0;font-size:12px;line-height:1.55;color:#706D67;">
               {_esc(footer_note)}
             </td>
           </tr>
@@ -91,8 +91,8 @@ def _order_summary_table(order: dict[str, Any]) -> str:
     addon_rows = "".join(
         f"""
         <tr>
-          <td style="padding:8px 0;font-size:13px;color:#515154;">+ {_esc(a.get('name'))}</td>
-          <td align="right" style="padding:8px 0;font-size:13px;color:#1D1D1F;font-variant-numeric:tabular-nums;">{_esc(fmt_vnd(a.get('price', 0)))}</td>
+          <td style="padding:8px 0;font-size:13px;color:#4E4C47;">+ {_esc(a.get('name'))}</td>
+          <td align="right" style="padding:8px 0;font-size:13px;color:#141414;font-variant-numeric:tabular-nums;">{_esc(fmt_vnd(a.get('price', 0)))}</td>
         </tr>"""
         for a in addons
     )
@@ -100,8 +100,8 @@ def _order_summary_table(order: dict[str, Any]) -> str:
     if int(order.get("discount_vnd", 0)) > 0:
         discount_row = f"""
         <tr>
-          <td style="padding:8px 0;font-size:13px;color:#515154;">Ưu đãi mã {_esc(order.get('promo_code') or '')}</td>
-          <td align="right" style="padding:8px 0;font-size:13px;color:#1D1D1F;font-variant-numeric:tabular-nums;">-{_esc(fmt_vnd(order['discount_vnd']))}</td>
+          <td style="padding:8px 0;font-size:13px;color:#4E4C47;">Ưu đãi mã {_esc(order.get('promo_code') or '')}</td>
+          <td align="right" style="padding:8px 0;font-size:13px;color:#141414;font-variant-numeric:tabular-nums;">-{_esc(fmt_vnd(order['discount_vnd']))}</td>
         </tr>"""
 
     unsure = " (Chưa chắc giờ sinh - sẽ xác minh trước)" if order.get("unsure_birth_time") else ""
@@ -112,44 +112,44 @@ def _order_summary_table(order: dict[str, Any]) -> str:
     if order.get("child_birth_year"):
         extra_child = f"""
         <tr>
-          <td style="padding:6px 0;font-size:13px;color:#6E6E73;width:40%;">Năm sinh của bé</td>
-          <td style="padding:6px 0;font-size:13px;color:#1D1D1F;font-weight:500;">{_esc(order['child_birth_year'])}</td>
+          <td style="padding:6px 0;font-size:13px;color:#706D67;width:40%;">Năm sinh của bé</td>
+          <td style="padding:6px 0;font-size:13px;color:#141414;font-weight:500;">{_esc(order['child_birth_year'])}</td>
         </tr>"""
 
     return f"""
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F5F5F7;border-radius:14px;padding:18px 20px;margin:0 0 22px 0;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F5F4F0;border:1px solid #E6E4E0;border-radius:14px;padding:18px 20px;margin:0 0 22px 0;">
       <tr>
-        <td style="padding:6px 0;font-size:13px;color:#6E6E73;width:40%;">Mã đơn hàng</td>
-        <td style="padding:6px 0;font-size:13px;color:#000000;font-weight:700;font-variant-numeric:tabular-nums;">{_esc(order['order_code'])}</td>
+        <td style="padding:6px 0;font-size:13px;color:#706D67;width:40%;">Mã đơn hàng</td>
+        <td style="padding:6px 0;font-size:13px;color:#0D0D0D;font-weight:700;font-variant-numeric:tabular-nums;">{_esc(order['order_code'])}</td>
       </tr>
       <tr>
-        <td style="padding:6px 0;font-size:13px;color:#6E6E73;">Gói đã chọn</td>
-        <td style="padding:6px 0;font-size:13px;color:#1D1D1F;font-weight:600;">{_esc(order['product_name'])}</td>
+        <td style="padding:6px 0;font-size:13px;color:#706D67;">Gói đã chọn</td>
+        <td style="padding:6px 0;font-size:13px;color:#141414;font-weight:600;">{_esc(order['product_name'])}</td>
       </tr>
       <tr>
-        <td style="padding:6px 0;font-size:13px;color:#6E6E73;">Chủ đề</td>
-        <td style="padding:6px 0;font-size:13px;color:#1D1D1F;">{_esc(topic_label)}</td>
+        <td style="padding:6px 0;font-size:13px;color:#706D67;">Chủ đề</td>
+        <td style="padding:6px 0;font-size:13px;color:#141414;">{_esc(topic_label)}</td>
       </tr>
       <tr>
-        <td style="padding:6px 0;font-size:13px;color:#6E6E73;">Lá số đăng ký</td>
-        <td style="padding:6px 0;font-size:13px;color:#1D1D1F;">{_esc(order['gender'])} · {_esc(order['birth_date'])} ({cal}) · {_esc(birth_time)}{_esc(unsure)}</td>
+        <td style="padding:6px 0;font-size:13px;color:#706D67;">Lá số đăng ký</td>
+        <td style="padding:6px 0;font-size:13px;color:#141414;">{_esc(order['gender'])} · {_esc(order['birth_date'])} ({cal}) · {_esc(birth_time)}{_esc(unsure)}</td>
       </tr>
       <tr>
-        <td style="padding:6px 0;font-size:13px;color:#6E6E73;">Nơi sinh</td>
-        <td style="padding:6px 0;font-size:13px;color:#1D1D1F;">{_esc(order.get('birth_place') or 'Chưa ghi')}</td>
+        <td style="padding:6px 0;font-size:13px;color:#706D67;">Nơi sinh</td>
+        <td style="padding:6px 0;font-size:13px;color:#141414;">{_esc(order.get('birth_place') or 'Chưa ghi')}</td>
       </tr>
       {extra_child}
     </table>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #E5E5EA;margin:0 0 22px 0;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #E6E4E0;margin:0 0 22px 0;">
       <tr>
-        <td style="padding:12px 0 8px 0;font-size:13px;color:#515154;">{_esc(order['product_name'])}</td>
-        <td align="right" style="padding:12px 0 8px 0;font-size:13px;color:#1D1D1F;font-variant-numeric:tabular-nums;">{_esc(fmt_vnd(order['subtotal_vnd'] - sum(int(a.get('price', 0)) for a in addons)))}</td>
+        <td style="padding:12px 0 8px 0;font-size:13px;color:#4E4C47;">{_esc(order['product_name'])}</td>
+        <td align="right" style="padding:12px 0 8px 0;font-size:13px;color:#141414;font-variant-numeric:tabular-nums;">{_esc(fmt_vnd(order['subtotal_vnd'] - sum(int(a.get('price', 0)) for a in addons)))}</td>
       </tr>
       {addon_rows}
       {discount_row}
       <tr>
-        <td style="padding:12px 0 0 0;border-top:1px solid #1D1D1F;font-size:15px;font-weight:700;color:#000000;">Tổng thanh toán</td>
-        <td align="right" style="padding:12px 0 0 0;border-top:1px solid #1D1D1F;font-size:17px;font-weight:700;color:#000000;font-variant-numeric:tabular-nums;">{_esc(fmt_vnd(order['total_vnd']))}</td>
+        <td style="padding:12px 0 0 0;border-top:1px solid #0D0D0D;font-size:15px;font-weight:700;color:#0D0D0D;">Tổng thanh toán</td>
+        <td align="right" style="padding:12px 0 0 0;border-top:1px solid #0D0D0D;font-size:17px;font-weight:700;color:#0D0D0D;font-variant-numeric:tabular-nums;">{_esc(fmt_vnd(order['total_vnd']))}</td>
       </tr>
     </table>"""
 
@@ -174,8 +174,8 @@ def render_payment_confirmed_email(order: dict[str, Any], settings: Settings) ->
         r = order["rectification_info"]
         lead += " Chúng tôi cũng đã nhận đủ các mốc quá khứ để đối chiếu chốt đúng giờ sinh trước khi xuất bài trọn 4 chủ đề."
         extra_rect = (
-            f'<div style="border:1px solid #E5E5EA;border-radius:14px;padding:16px 20px;margin-bottom:20px;font-size:13px;line-height:1.6;color:#1D1D1F;">'
-            f'<div style="font-size:11.5px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6E6E73;margin-bottom:8px;">Mốc đối chiếu tìm giờ sinh đã gửi</div>'
+            f'<div style="border:1px solid #E6E4E0;border-radius:14px;padding:16px 20px;margin-bottom:20px;font-size:13px;line-height:1.6;color:#141414;">'
+            f'<div style="font-size:11.5px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#706D67;margin-bottom:8px;">Mốc đối chiếu dò lại giờ sinh đã gửi</div>'
             f'<div><strong>Hôn nhân:</strong> {_esc(r.get("marital_status"))}{" - " + _esc(r.get("marital_detail")) if r.get("marital_detail") else ""}</div>'
             f'<div><strong>Học vấn / Ngành:</strong> {_esc(r.get("education"))}</div>'
             f'<div><strong>Gia đình:</strong> {_esc(r.get("family_events"))}</div>'
@@ -188,21 +188,21 @@ def render_payment_confirmed_email(order: dict[str, Any], settings: Settings) ->
     body = f"""
     {_order_summary_table(order)}
     {extra_rect}
-    <div style="border:1px solid #E5E5EA;border-radius:14px;padding:18px 20px;margin-bottom:22px;">
-      <div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6E6E73;margin-bottom:8px;">
+    <div style="border:1px solid #E6E4E0;border-radius:14px;padding:18px 20px;margin-bottom:22px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#706D67;margin-bottom:8px;">
         Các bước tiếp theo
       </div>
-      <ol style="margin:0;padding-left:18px;font-size:14px;line-height:1.65;color:#1D1D1F;">
+      <ol style="margin:0;padding-left:18px;font-size:14px;line-height:1.65;color:#141414;">
         <li>Hệ thống kiểm tra lại thông tin giờ sinh &amp; tiết khí (liên hệ trước nếu bạn đánh dấu chưa chắc giờ sinh).</li>
-        <li>Lập cấu trúc Manh Phái thuần túy và rà soát chất lượng bài luận.</li>
-        <li>Gửi bài luận hoàn chỉnh về email <strong>{_esc(order['customer_email'])}</strong> trong <strong>{_esc(sla)}</strong>.</li>
+        <li>Lập cấu trúc Manh Phái thuần túy và người thật rà soát, biên tập từng lá số.</li>
+        <li>Gửi bản đọc hoàn chỉnh về email <strong>{_esc(order['customer_email'])}</strong> trong <strong>{_esc(sla)}</strong>.</li>
       </ol>
     </div>
-    <div style="background:#000000;color:#FFFFFF;border-radius:14px;padding:16px 20px;margin-bottom:24px;font-size:13px;line-height:1.55;">
-      <strong style="display:block;margin-bottom:4px;">Quyền lợi Early Bird</strong>
+    <div style="background:#0D0D0D;color:#FCFCFA;border-radius:14px;padding:16px 20px;margin-bottom:24px;font-size:13px;line-height:1.55;">
+      <strong style="display:block;margin-bottom:4px;">Ưu đãi nâng cấp</strong>
       {_esc(voucher)}
     </div>
-    <a href="{_esc(lookup_url)}" style="display:inline-block;background:#000000;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:999px;">
+    <a href="{_esc(lookup_url)}" style="display:inline-block;background:#0D0D0D;color:#FCFCFA;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:999px;">
       Tra cứu trạng thái đơn hàng
     </a>
     """
@@ -212,7 +212,7 @@ def render_payment_confirmed_email(order: dict[str, Any], settings: Settings) ->
         "Thanh toán đã được xác nhận.",
         lead,
         body,
-        f"Bạn nhận email này vì đã đặt suất Pre-order tại {brand_name}. Phản hồi trực tiếp email {settings.email_reply_to} nếu cần sửa thông tin giờ sinh.",
+        f"Bạn nhận email này vì đã đặt suất đợt mở đầu tại {brand_name}. Phản hồi trực tiếp email {settings.email_reply_to} nếu cần sửa thông tin giờ sinh.",
     )
     text_body = (
         f"{brand_name} - Xác nhận thanh toán thành công\n"
@@ -231,7 +231,7 @@ def render_reservation_email(order: dict[str, Any], settings: Settings) -> tuple
     brand_name = brand.get("name", "Tri Mệnh Đồ")
     payos_url = order.get("payos_checkout_url")
     payos_btn = (
-        f'<div style="margin:0 0 20px 0;"><a href="{_esc(payos_url)}" style="display:inline-block;background:#000000;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:999px;">Mở trang thanh toán PayOS</a></div>'
+        f'<div style="margin:0 0 20px 0;"><a href="{_esc(payos_url)}" style="display:inline-block;background:#0D0D0D;color:#FCFCFA;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:999px;">Mở trang thanh toán PayOS</a></div>'
         if payos_url
         else ""
     )
@@ -244,15 +244,15 @@ def render_reservation_email(order: dict[str, Any], settings: Settings) -> tuple
     owner_label = order.get("payos_account_name") or settings.bank_owner or "TRI MENH DO"
     subject = f"Đã giữ suất tạm thời ({settings.reserve_minutes} phút) · {order['order_code']}"
     lead = (
-        f"Chào <strong>{_esc(order['customer_name'])}</strong>, 1 suất Pre-order đang được giữ tạm cho bạn đến "
+        f"Chào <strong>{_esc(order['customer_name'])}</strong>, 1 suất đợt mở đầu đang được giữ tạm cho bạn đến "
         f"<strong>{_esc(_fmt_dt(order.get('reserved_until')))}</strong>."
     )
     if order.get("rectification_info"):
         r = order["rectification_info"]
         lead += " Chúng tôi cũng đã nhận đủ các mốc quá khứ để đối chiếu chốt đúng giờ sinh trước khi xuất bài trọn 4 chủ đề."
         extra_rect = (
-            f'<div style="border:1px solid #E5E5EA;border-radius:14px;padding:16px 20px;margin-bottom:20px;font-size:13px;line-height:1.6;color:#1D1D1F;">'
-            f'<div style="font-size:11.5px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6E6E73;margin-bottom:8px;">Mốc đối chiếu tìm giờ sinh đã gửi</div>'
+            f'<div style="border:1px solid #E6E4E0;border-radius:14px;padding:16px 20px;margin-bottom:20px;font-size:13px;line-height:1.6;color:#141414;">'
+            f'<div style="font-size:11.5px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#706D67;margin-bottom:8px;">Mốc đối chiếu dò lại giờ sinh đã gửi</div>'
             f'<div><strong>Hôn nhân:</strong> {_esc(r.get("marital_status"))}{" - " + _esc(r.get("marital_detail")) if r.get("marital_detail") else ""}</div>'
             f'<div><strong>Học vấn / Ngành:</strong> {_esc(r.get("education"))}</div>'
             f'<div><strong>Gia đình:</strong> {_esc(r.get("family_events"))}</div>'
@@ -266,25 +266,25 @@ def render_reservation_email(order: dict[str, Any], settings: Settings) -> tuple
     {_order_summary_table(order)}
     {extra_rect}
     {payos_btn}
-    <div style="border:1px solid #000000;border-radius:14px;padding:18px 20px;margin-bottom:22px;">
-      <div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6E6E73;margin-bottom:8px;">
+    <div style="border:1px solid #0D0D0D;border-radius:14px;padding:18px 20px;margin-bottom:22px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#706D67;margin-bottom:8px;">
         Thông tin chuyển khoản
       </div>
-      <div style="font-size:14px;line-height:1.75;color:#1D1D1F;">
+      <div style="font-size:14px;line-height:1.75;color:#141414;">
         <div>Ngân hàng: <strong>{_esc(bank_label)}</strong></div>
         <div>Số tài khoản: <strong>{_esc(acc_label)}</strong></div>
         <div>Chủ tài khoản: <strong>{_esc(owner_label)}</strong></div>
         <div>Số tiền: <strong>{_esc(fmt_vnd(order['total_vnd']))}</strong></div>
-        <div>Nội dung bắt buộc: <strong style="background:#F5F5F7;padding:2px 8px;border-radius:6px;">{_esc(order['transfer_code'])}</strong></div>
+        <div>Nội dung bắt buộc: <strong style="background:#F5F4F0;padding:2px 8px;border-radius:6px;">{_esc(order['transfer_code'])}</strong></div>
       </div>
     </div>
-    <p style="margin:0;font-size:13px;line-height:1.6;color:#6E6E73;">
+    <p style="margin:0;font-size:13px;line-height:1.6;color:#706D67;">
       Sau khi thanh toán thành công, hệ thống sẽ gửi thêm một email xác nhận biên lai chính thức về địa chỉ này.
     </p>
     """
     html_body = _base_layout(
         brand_name,
-        "Giữ chỗ Pre-order",
+        "Giữ chỗ đơn hàng",
         "Suất của bạn đang chờ thanh toán.",
         lead,
         body,
@@ -308,7 +308,7 @@ def render_waitlist_email(entry: dict[str, Any], settings: Settings) -> tuple[st
         f"cho mục <strong>{_esc(entry.get('interest'))}</strong>."
     )
     body = """
-    <p style="margin:0;font-size:14px;line-height:1.65;color:#1D1D1F;">
+    <p style="margin:0;font-size:14px;line-height:1.65;color:#141414;">
       Ngay khi có suất trống hoặc đợt mở bán tiếp theo (bao gồm gói Dò lại giờ sinh + Trọn 4 chủ đề),
       chúng tôi sẽ gửi thông báo sớm cho bạn trước khi công bố rộng rãi.
     </p>
@@ -485,7 +485,7 @@ class Mailer:
         brand_name = self.settings.site_config.get("brand", {}).get("name", "Tri Mệnh Đồ")
         subject = f"[{label}] {order['order_code']} · {fmt_vnd(order['total_vnd'])}"
         extra = (
-            f'<div style="background:#F5F5F7;border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:13px;line-height:1.65;color:#1D1D1F;">'
+            f'<div style="background:#F5F4F0;border:1px solid #E6E4E0;border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:13px;line-height:1.65;color:#141414;">'
             f'<div><strong>Khách hàng:</strong> {_esc(order["customer_name"])}</div>'
             f'<div><strong>Email:</strong> {_esc(order["customer_email"])}</div>'
             f'<div><strong>SĐT / Zalo:</strong> {_esc(order.get("customer_phone") or "Không để lại")}</div>'
@@ -498,8 +498,8 @@ class Mailer:
         if order.get("rectification_info"):
             r = order["rectification_info"]
             rect_html = (
-                f'<div style="border:1px solid #000000;border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:13px;line-height:1.65;color:#1D1D1F;">'
-                f'<div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6E6E73;margin-bottom:6px;">Dữ liệu Tìm giờ sinh (bắt buộc)</div>'
+                f'<div style="border:1px solid #0D0D0D;border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:13px;line-height:1.65;color:#141414;">'
+                f'<div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#706D67;margin-bottom:6px;">Mốc đối chiếu dò lại giờ sinh</div>'
                 f'<div><strong>Hôn nhân:</strong> {_esc(r.get("marital_status"))}{" - " + _esc(r.get("marital_detail")) if r.get("marital_detail") else ""}</div>'
                 f'<div><strong>Ngành học / Bằng cấp:</strong> {_esc(r.get("education"))}</div>'
                 f'<div><strong>Gia đình / Con cái:</strong> {_esc(r.get("family_events"))}</div>'
@@ -592,7 +592,7 @@ class Mailer:
                 "Danh sách chờ mới",
                 "Có khách mới đăng ký chờ.",
                 f"<strong>{_esc(entry.get('name') or 'Ẩn danh')}</strong> ({_esc(entry['email'])}) vừa đăng ký quan tâm mục <strong>{_esc(entry.get('interest'))}</strong>.",
-                f'<p style="margin:0;font-size:14px;color:#1D1D1F;">SĐT / Zalo: <strong>{_esc(entry.get("phone") or "Không để lại")}</strong></p>',
+                f'<p style="margin:0;font-size:14px;color:#141414;">SĐT / Zalo: <strong>{_esc(entry.get("phone") or "Không để lại")}</strong></p>',
                 "Email thông báo nội bộ tự động từ hệ thống Tri Mệnh Đồ.",
             )
             self.send(

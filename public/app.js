@@ -1146,7 +1146,7 @@ function bindEvents() {
     });
   });
 
-  // Unsure birth time toggle -> auto-switches to Tìm giờ sinh + Toàn Mệnh (1.000.000đ)
+  // Unsure birth time toggle -> auto-switches to Dò lại giờ sinh + Trọn 4 chủ đề (1.000.000đ)
   $('co-unsure-time').addEventListener('change', (e) => {
     state.unsureBirthTime = e.target.checked;
     if (!state.unsureBirthTime && state.selectedHourSlots.length > 1) {

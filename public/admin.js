@@ -102,11 +102,11 @@ function renderOverview(data) {
         const canCancel = o.status === 'PENDING_PAYMENT' || o.status === 'AWAITING_CONFIRMATION';
         const topic = o.topic_name
           ? `${o.topic_name}${o.second_topic_name ? ` + ${o.second_topic_name}` : ''}`
-          : 'Toàn Mệnh (Full)';
+          : 'Trọn cả 4 chủ đề';
         const unsureTag = o.unsure_birth_time ? ' · <strong>Chưa chắc giờ</strong>' : '';
-        const childTag = o.child_birth_year ? `<span class="cell-sub">Trụ 5 bé: ${esc(o.child_birth_year)}</span>` : '';
+        const childTag = o.child_birth_year ? `<span class="cell-sub">Năm sinh bé: ${esc(o.child_birth_year)}</span>` : '';
         const rectTag = o.rectification_info
-          ? `<span class="cell-sub"><strong>Mốc tìm giờ:</strong> ${esc(o.rectification_info.marital_status)} | ${esc(o.rectification_info.education)} | ${esc(o.rectification_info.family_events)} | ${esc(o.rectification_info.major_events)}</span>`
+          ? `<span class="cell-sub"><strong>Mốc dò giờ:</strong> ${esc(o.rectification_info.marital_status)} | ${esc(o.rectification_info.education)} | ${esc(o.rectification_info.family_events)} | ${esc(o.rectification_info.major_events)}</span>`
           : '';
         return `
           <tr>
