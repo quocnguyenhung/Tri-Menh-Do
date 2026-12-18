@@ -999,7 +999,9 @@ button, input, select, textarea { font: inherit; }
 
 /* Slide 2: Table + 3 Strategies */
 .ar-table-card { padding: 15px 18px 8px 18px; }
-.ar-table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ar-table-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.ar-table-hint { font-size: 10.5px; }
+.ar-table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
 .ar-table { width: 100%; border-collapse: collapse; font-size: 11.5px; min-width: 680px; }
 .ar-table th {
   text-align: left;
