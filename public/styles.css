@@ -178,6 +178,7 @@ button, input, select, textarea { font: inherit; }
   font-weight: 400;
   letter-spacing: -0.025em;
   color: var(--ink-strong);
+  text-wrap: balance;
 }
 .section-title em { font-style: italic; color: var(--ink-muted); }
 
