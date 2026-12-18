@@ -124,6 +124,7 @@ button, input, select, textarea { font: inherit; }
 }
 .btn:active { transform: scale(0.985); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn[hidden] { display: none; }
 
 .btn-sm { padding: 8px 16px; font-size: 13px; }
 .btn-lg { padding: 13px 26px; font-size: 14.5px; }

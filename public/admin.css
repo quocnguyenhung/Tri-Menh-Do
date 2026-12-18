@@ -109,6 +109,7 @@ code {
 .btn-primary:hover { background: #292826; }
 .btn-outline { background: var(--surface); color: var(--ink-strong); border-color: var(--line-strong); }
 .btn-outline:hover { border-color: var(--ink-strong); }
+.btn[hidden] { display: none; }
 
 .login-card {
   max-width: 440px;
