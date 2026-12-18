@@ -1440,7 +1440,7 @@ function bindEvents() {
 }
 
 // ---------- Auto-gliding Apple Report Carousel (5 slides, PII & Bát Tự redacted) ----------
-const SAMPLE_DURATION_MS = 5200;
+const SAMPLE_DURATION_MS = 5500;
 
 const AR_ICONS = {
   briefcase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>',
@@ -1774,8 +1774,6 @@ function renderSampleReportContent() {
       return `
         <div class="ar-dv-row ${rowCls}">
           <span class="ar-dv-idx">${dv.idx}</span>
-          <span class="ar-dv-dates">Đã ẩn mốc</span>
-          <span class="ar-cc-pair"><span class="ar-cc ar-cc-redacted ar-cc-sm">••</span><span class="ar-cc ar-cc-redacted ar-cc-sm">••</span></span>
           <span class="ar-dv-label">${esc(dv.title)}${pill}</span>
           <span class="ar-dv-desc">${esc(dv.desc)}</span>
         </div>`;
@@ -1790,8 +1788,10 @@ function initSampleCarousel() {
   const counter = $('sample-page-counter');
   const chromeEyebrow = $('sample-chrome-eyebrow');
   const progressBar = $('sample-progress-bar');
-  const autoBadge = document.querySelector('.sample-auto-badge');
+  const autoToggle = $('sample-auto-toggle');
   const autoLabel = $('sample-auto-label');
+  const prevBtn = $('sample-prev');
+  const nextBtn = $('sample-next');
   const tabs = Array.from(document.querySelectorAll('.sample-tab'));
   if (!showcase || !track || tabs.length === 0) return;
 
@@ -1804,6 +1804,7 @@ function initSampleCarousel() {
   let inView = true;
   let hovering = false;
   let focusing = false;
+  let userPaused = Boolean(reducedMotion);
   let touchPausedUntil = 0;
   let remainingMs = SAMPLE_DURATION_MS;
   let startedAt = 0;
@@ -1813,21 +1814,36 @@ function initSampleCarousel() {
 
   function syncViewportHeight() {
     if (!viewport || !slides[current]) return;
-    viewport.style.height = `${slides[current].offsetHeight}px`;
+    if (window.innerWidth > 900) {
+      // Lock desktop height to tallest slide so pricing below never shifts
+      const maxH = slides.reduce((m, el) => Math.max(m, el.offsetHeight), 0);
+      viewport.style.height = `${maxH}px`;
+    } else {
+      viewport.style.height = `${slides[current].offsetHeight}px`;
+    }
+  }
+
+  function syncPagerButtons() {
+    if (prevBtn) prevBtn.disabled = current <= 0;
+    if (nextBtn) nextBtn.disabled = current >= total - 1;
   }
 
   function isPaused() {
-    return reducedMotion || document.hidden || !inView || hovering || focusing || Date.now() < touchPausedUntil;
+    return userPaused || document.hidden || !inView || hovering || focusing || Date.now() < touchPausedUntil;
   }
 
   function updateBadge() {
     const paused = isPaused();
     showcase.classList.toggle('is-paused', paused);
-    if (autoBadge) autoBadge.classList.toggle('is-paused', paused);
+    if (autoToggle) {
+      autoToggle.classList.toggle('is-paused', userPaused);
+      autoToggle.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+      autoToggle.setAttribute('aria-label', userPaused ? 'Tiếp tục tự động chuyển trang' : 'Tạm dừng tự động chuyển trang');
+    }
     if (autoLabel) {
-      if (reducedMotion) autoLabel.textContent = 'Chạm số trang để xem';
-      else if (hovering || focusing || Date.now() < touchPausedUntil) autoLabel.textContent = 'Đang tạm dừng để đọc';
-      else autoLabel.textContent = 'Tự động chuyển trang';
+      if (userPaused) autoLabel.textContent = 'Tiếp tục tự chuyển';
+      else if (hovering || focusing || Date.now() < touchPausedUntil) autoLabel.textContent = 'Đang dừng để đọc';
+      else autoLabel.textContent = 'Tạm dừng';
     }
   }
 
@@ -1872,12 +1888,17 @@ function initSampleCarousel() {
   function goTo(index, userTriggered) {
     const next = Math.max(0, Math.min(total - 1, index));
     if (userTriggered) {
+      // Honor user intent: stop auto-advance once they manually navigate
+      userPaused = true;
+      clearTimeout(timerId);
+      timerId = null;
       if (next >= total - 1) direction = -1;
       else if (next <= 0) direction = 1;
     }
     current = next;
     track.style.transform = `translate3d(-${current * 100}%, 0, 0)`;
     syncViewportHeight();
+    syncPagerButtons();
     if (counter) counter.textContent = `Trang 0${current + 1} / 0${total}`;
     if (chromeEyebrow && slides[current]) {
       chromeEyebrow.textContent = slides[current].dataset.eyebrow || '';
@@ -1888,10 +1909,51 @@ function initSampleCarousel() {
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
     });
     remainingMs = SAMPLE_DURATION_MS;
-    restartProgress();
+    if (userPaused) {
+      progressBar.classList.remove('is-running');
+      progressBar.style.width = '0%';
+    } else {
+      restartProgress();
+    }
     updateBadge();
     if (!isPaused()) scheduleNext(SAMPLE_DURATION_MS);
   }
+
+  if (autoToggle) {
+    autoToggle.addEventListener('click', () => {
+      userPaused = !userPaused;
+      if (userPaused) {
+        pauseTimer();
+        progressBar.classList.remove('is-running');
+        progressBar.style.width = '0%';
+      } else {
+        touchPausedUntil = 0;
+        remainingMs = SAMPLE_DURATION_MS;
+        restartProgress();
+        updateBadge();
+        scheduleNext(SAMPLE_DURATION_MS);
+      }
+    });
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', () => goTo(current - 1, true));
+  if (nextBtn) nextBtn.addEventListener('click', () => goTo(current + 1, true));
+
+  showcase.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goTo(current + 1, true);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goTo(current - 1, true);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      goTo(0, true);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      goTo(total - 1, true);
+    }
+  });
 
   tabs.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1924,13 +1986,13 @@ function initSampleCarousel() {
   let touchResumeId = null;
   showcase.addEventListener('touchstart', (e) => {
     touchX = e.touches?.[0]?.clientX ?? null;
-    touchPausedUntil = Date.now() + 5800;
+    touchPausedUntil = Date.now() + 8000;
     pauseTimer();
     clearTimeout(touchResumeId);
     touchResumeId = setTimeout(() => {
       touchPausedUntil = 0;
       resumeTimer();
-    }, 5900);
+    }, 8100);
   }, { passive: true });
   showcase.addEventListener('touchend', (e) => {
     if (touchX === null) return;
@@ -1962,8 +2024,9 @@ function initSampleCarousel() {
 
   window.addEventListener('resize', syncViewportHeight);
   syncViewportHeight();
+  syncPagerButtons();
   requestAnimationFrame(syncViewportHeight);
-  restartProgress();
+  if (!userPaused) restartProgress();
   updateBadge();
   if (!isPaused()) scheduleNext(SAMPLE_DURATION_MS);
 }
