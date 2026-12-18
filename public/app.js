@@ -1439,8 +1439,405 @@ function bindEvents() {
   // Lookup only (waitlist section removed for minimalism)
 }
 
+// ---------- Auto-gliding Sample Report Carousel (100% synthetic anonymized data) ----------
+const SAMPLE_DURATION_MS = 4800;
+
+const SAMPLE_TREND = {
+  series: [
+    { key: 'overall', label: 'Tổng quan', color: '#0D0D0D', width: 2.8, dash: '' },
+    { key: 'work', label: 'Công việc', color: '#184C7A', width: 2.0, dash: '' },
+    { key: 'money', label: 'Tài chính', color: '#1F5E3F', width: 2.0, dash: '5 4' },
+    { key: 'love', label: 'Tình cảm', color: '#B3261E', width: 1.8, dash: '2 4' },
+  ],
+  points: [
+    { year: '2027', can: 'Đinh', canEl: 'hoa', chi: 'Mùi', chiEl: 'tho', sub: 'Giữ nền', overall: 5.8, work: 5.5, money: 6.0, love: 6.2, labelOff: -24 },
+    { year: '2028', can: 'Mậu', canEl: 'tho', chi: 'Thân', chiEl: 'kim', sub: 'Chuyển nhịp', overall: 6.4, work: 6.8, money: 5.9, love: 6.6, labelOff: 26 },
+    { year: '2029', can: 'Kỷ', canEl: 'tho', chi: 'Dậu', chiEl: 'kim', sub: 'Bật lên', overall: 8.1, work: 8.4, money: 7.9, love: 7.4, labelOff: -24 },
+    { year: '2030', can: 'Canh', canEl: 'kim', chi: 'Tuất', chiEl: 'tho', sub: 'Ổn định', overall: 7.6, work: 7.8, money: 7.5, love: 7.9, labelOff: 24 },
+    { year: '2031', can: 'Tân', canEl: 'kim', chi: 'Hợi', chiEl: 'thuy', sub: 'Thu hoạch', overall: 8.6, work: 8.8, money: 8.5, love: 8.2, labelOff: -24 },
+  ],
+};
+
+const SAMPLE_EL_COLOR = {
+  moc: ['#1F5E3F', 'rgba(31, 94, 63, 0.08)'],
+  hoa: ['#B3261E', 'rgba(179, 38, 30, 0.08)'],
+  tho: ['#8C5A14', 'rgba(140, 90, 20, 0.09)'],
+  kim: ['#4A505A', 'rgba(74, 80, 90, 0.09)'],
+  thuy: ['#184C7A', 'rgba(24, 76, 122, 0.08)'],
+};
+
+const SAMPLE_SUMMARY_ROWS = [
+  { year: '2027', cc: 'Đinh Mùi', tone: 'warn', badge: 'Giữ nền', score: '5.8', note: 'Giữ việc chính, thử quy mô nhỏ, hạn chế vay vốn lớn.' },
+  { year: '2028', cc: 'Mậu Thân', tone: 'shift', badge: 'Chuyển mình', score: '6.4', note: 'Chốt hướng đi từ giữa năm, ưu tiên tích lũy kỹ năng.' },
+  { year: '2029', cc: 'Kỷ Dậu', tone: 'good', badge: 'Thuận lợi', score: '8.1', note: 'Tăng tốc công việc, mở rộng nguồn thu và kết nối tốt.' },
+  { year: '2030', cc: 'Canh Tuất', tone: 'steady', badge: 'Ổn định', score: '7.6', note: 'Củng cố quy trình, lọc bớt việc tốn sức ít hiệu quả.' },
+  { year: '2031', cc: 'Tân Hợi', tone: 'good', badge: 'Thuận lợi', score: '8.6', note: 'Gặt thành quả dài hạn, tái đầu tư theo hướng an toàn.' },
+];
+
+const SAMPLE_STRATEGIES = [
+  { title: 'Giữ nền trước', text: 'Giai đoạn đầu ưu tiên an toàn dòng tiền hơn là mở rộng quá nhanh.' },
+  { title: 'Đánh đúng nhịp', text: '2029 và 2031 là 2 cửa sổ thuận nhất để bước lên nấc mới.' },
+  { title: 'Biết điểm dừng', text: 'Không dồn toàn bộ vốn vào một lựa chọn khi chưa qua nhịp thử.' },
+];
+
+const SAMPLE_SCORE_BARS = [
+  { label: 'Công việc', value: 8.4, color: '#184C7A' },
+  { label: 'Tài chính', value: 7.9, color: '#1F5E3F' },
+  { label: 'Tình cảm', value: 7.4, color: '#B3261E' },
+];
+
+const SAMPLE_DOS = [
+  'Chủ động đề xuất trách nhiệm hoặc dự án mới có lộ trình rõ.',
+  'Giữ lịch tiết kiệm cố định ngay khi thu nhập tăng lên.',
+  'Dành thời gian vun đắp 2 - 3 mối quan hệ trọng tâm.',
+];
+
+const SAMPLE_DONTS = [
+  'Nhảy việc vội chỉ vì lời hứa chưa có cam kết cụ thể.',
+  'Chi tiêu theo cảm xúc ở đầu năm khi chưa ổn định dòng tiền.',
+  'Ôm quá nhiều đầu việc song song dẫn tới quá tải.',
+];
+
+const SAMPLE_MONTHS = [
+  { title: 'Tháng 2', tone: 'steady', badge: 'Khởi động', desc: 'Rà lại kế hoạch cả năm, gọn các khoản chi lặp lại.' },
+  { title: 'Tháng 5', tone: 'good', badge: 'Cửa mở', desc: 'Dễ gặp người hỗ trợ hoặc cơ hội hợp tác mới.' },
+  { title: 'Tháng 8', tone: 'caution', badge: 'Chậm lại', desc: 'Đọc kỹ điều khoản trước khi ký kết, tránh chốt vội.' },
+  { title: 'Tháng 10', tone: 'good', badge: 'Tăng tốc', desc: 'Thời điểm thuận để đẩy mạnh mục tiêu đã chuẩn bị.' },
+  { title: 'Tháng 12', tone: 'shift', badge: 'Tổng kết', desc: 'Chốt thành quả năm, trích sẵn phần quỹ dự phòng.' },
+];
+
+function catmullRomToBezier(pts) {
+  if (pts.length < 2) return '';
+  let d = `M ${pts[0][0].toFixed(2)},${pts[0][1].toFixed(2)}`;
+  for (let i = 0; i < pts.length - 1; i += 1) {
+    const p0 = pts[Math.max(i - 1, 0)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(i + 2, pts.length - 1)];
+    const cp1x = p1[0] + (p2[0] - p0[0]) / 6;
+    const cp1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const cp2x = p2[0] - (p3[0] - p1[0]) / 6;
+    const cp2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += ` C ${cp1x.toFixed(2)},${cp1y.toFixed(2)} ${cp2x.toFixed(2)},${cp2y.toFixed(2)} ${p2[0].toFixed(2)},${p2[1].toFixed(2)}`;
+  }
+  return d;
+}
+
+function renderSampleReportContent() {
+  const legendEl = $('sample-chart-legend');
+  const chartEl = $('sample-trend-chart');
+  if (!legendEl || !chartEl) return;
+
+  legendEl.innerHTML = SAMPLE_TREND.series
+    .map((s) => {
+      const cls = s.dash === '5 4' ? 'legend-swatch is-dashed' : (s.dash === '2 4' ? 'legend-swatch is-dotted' : 'legend-swatch');
+      const style = s.dash ? `color:${s.color}` : `background:${s.color}`;
+      return `<span class="legend-item"><i class="${cls}" style="${style}"></i>${esc(s.label)}</span>`;
+    })
+    .join('');
+
+  const W = 760;
+  const H = 296;
+  const padL = 48;
+  const padR = 48;
+  const padT = 36;
+  const padB = 64;
+  const pw = W - padL - padR;
+  const ph = H - padT - padB;
+  const ptsData = SAMPLE_TREND.points;
+  const xs = ptsData.map((_, i) => padL + pw * (i / Math.max(ptsData.length - 1, 1)));
+  const yOf = (v) => padT + ph * (1 - (v - 1) / 9);
+  const y10 = yOf(10);
+  const y8 = yOf(8);
+  const y5 = yOf(5);
+  const y1 = yOf(1);
+
+  const gridLines = [2, 4, 6, 8, 10]
+    .map((val) => {
+      const yy = yOf(val);
+      return `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="#E6E4E0" stroke-width="1"/>`
+        + `<text x="${padL - 11}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#706D67" font-weight="500">${val}</text>`;
+    })
+    .join('');
+
+  const overallPts = ptsData.map((p, i) => [xs[i], yOf(p.overall)]);
+  const overallPath = catmullRomToBezier(overallPts);
+  const areaPath = `${overallPath} L ${xs[xs.length - 1].toFixed(2)},${y1.toFixed(2)} L ${xs[0].toFixed(2)},${y1.toFixed(2)} Z`;
+
+  const linesSvg = [...SAMPLE_TREND.series].reverse()
+    .map((s) => {
+      const pts = ptsData.map((p, i) => [xs[i], yOf(p[s.key])]);
+      const pth = catmullRomToBezier(pts);
+      const da = s.dash ? `stroke-dasharray="${s.dash}"` : '';
+      const dots = pts
+        .map(([px, py]) => {
+          const r = s.key === 'overall' ? 5 : 3.2;
+          const sw = s.key === 'overall' ? 2.4 : 1.7;
+          return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}" fill="#FCFCFA" stroke="${s.color}" stroke-width="${sw}"/>`;
+        })
+        .join('');
+      return `<path d="${pth}" fill="none" stroke="${s.color}" stroke-width="${s.width}" stroke-linecap="round" stroke-linejoin="round" ${da}/>${dots}`;
+    })
+    .join('');
+
+  const pillsSvg = overallPts
+    .map(([px, py], i) => {
+      const val = ptsData[i].overall.toFixed(1);
+      const ly = py + ptsData[i].labelOff;
+      return `<rect x="${(px - 17).toFixed(1)}" y="${(ly - 10).toFixed(1)}" width="34" height="16" rx="8" fill="#0D0D0D"/>`
+        + `<text x="${px.toFixed(1)}" y="${(ly + 1.4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FCFCFA">${val}</text>`;
+    })
+    .join('');
+
+  const xShift = padL + pw * 0.39;
+  const shiftSvg = `<line x1="${xShift.toFixed(1)}" y1="${padT - 4}" x2="${xShift.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#184C7A" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6"/>`
+    + `<rect x="${(xShift - 58).toFixed(1)}" y="7" width="116" height="21" rx="10.5" fill="#FFFFFF" stroke="#184C7A" stroke-opacity="0.35" stroke-width="1"/>`
+    + `<text x="${xShift.toFixed(1)}" y="21" text-anchor="middle" font-size="9.5" font-weight="600" fill="#184C7A">Nhịp thuận dần mở</text>`;
+
+  const xLabels = ptsData
+    .map((p, i) => {
+      const cx = xs[i];
+      const [cCol, cBg] = SAMPLE_EL_COLOR[p.canEl];
+      const [hCol, hBg] = SAMPLE_EL_COLOR[p.chiEl];
+      return `<text x="${cx.toFixed(1)}" y="${H - 40}" text-anchor="middle" font-size="13" font-weight="700" fill="#0D0D0D">${esc(p.year)}</text>`
+        + `<rect x="${(cx - 40).toFixed(1)}" y="${H - 33}" width="38" height="16.5" rx="4.5" fill="${cBg}"/>`
+        + `<text x="${(cx - 21).toFixed(1)}" y="${H - 21.5}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${cCol}">${esc(p.can)}</text>`
+        + `<rect x="${(cx + 2).toFixed(1)}" y="${H - 33}" width="38" height="16.5" rx="4.5" fill="${hBg}"/>`
+        + `<text x="${(cx + 21).toFixed(1)}" y="${H - 21.5}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${hCol}">${esc(p.chi)}</text>`
+        + `<text x="${cx.toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9.5" fill="#706D67">${esc(p.sub)}</text>`;
+    })
+    .join('');
+
+  chartEl.innerHTML = `<svg class="sample-trend-svg" viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Biểu đồ minh họa xu hướng 5 năm từ 2027 đến 2031">
+    <defs>
+      <linearGradient id="tmdSampleArea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0D0D0D" stop-opacity="0.09"/>
+        <stop offset="100%" stop-color="#0D0D0D" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect x="${padL}" y="${y10.toFixed(1)}" width="${pw}" height="${(y8 - y10).toFixed(1)}" fill="rgba(31, 94, 63, 0.05)" rx="4"/>
+    <rect x="${padL}" y="${y5.toFixed(1)}" width="${pw}" height="${(y1 - y5).toFixed(1)}" fill="rgba(179, 38, 30, 0.04)" rx="4"/>
+    <path d="${areaPath}" fill="url(#tmdSampleArea)"/>
+    ${gridLines}
+    <text x="${padL + 8}" y="${(y10 + 13).toFixed(1)}" font-size="9" font-weight="600" fill="#1F5E3F">Thuận lợi (8 - 10)</text>
+    <text x="${padL + 8}" y="${(y8 + 13).toFixed(1)}" font-size="9" font-weight="500" fill="#706D67">Chuyển mình (5 - 7)</text>
+    <text x="${padL + 8}" y="${(y1 - 6).toFixed(1)}" font-size="9" font-weight="600" fill="#B3261E">Phòng thủ (1 - 4)</text>
+    ${shiftSvg}
+    ${linesSvg}
+    ${pillsSvg}
+    ${xLabels}
+  </svg>`;
+
+  $('sample-summary-tbody').innerHTML = SAMPLE_SUMMARY_ROWS
+    .map((r) => `
+      <tr>
+        <td class="td-year"><strong>${esc(r.year)}</strong><span class="td-cc">${esc(r.cc)}</span></td>
+        <td><span class="status-tag tag-${esc(r.tone)}">${esc(r.badge)}</span></td>
+        <td class="td-score">${esc(r.score)}</td>
+        <td>${esc(r.note)}</td>
+      </tr>`)
+    .join('');
+
+  $('sample-strat-grid').innerHTML = SAMPLE_STRATEGIES
+    .map((s) => `<div class="sample-strat-card"><strong>${esc(s.title)}</strong><p>${esc(s.text)}</p></div>`)
+    .join('');
+
+  $('sample-score-bars').innerHTML = SAMPLE_SCORE_BARS
+    .map((b) => `
+      <div class="score-bar-row">
+        <div class="score-bar-meta"><span>${esc(b.label)}</span><strong>${b.value.toFixed(1)} / 10</strong></div>
+        <div class="score-track"><div class="score-fill" style="width:${b.value * 10}%;background:${b.color}"></div></div>
+      </div>`)
+    .join('');
+
+  $('sample-dos-list').innerHTML = SAMPLE_DOS.map((x) => `<li>${esc(x)}</li>`).join('');
+  $('sample-donts-list').innerHTML = SAMPLE_DONTS.map((x) => `<li>${esc(x)}</li>`).join('');
+
+  $('sample-months-grid').innerHTML = SAMPLE_MONTHS
+    .map((m) => `
+      <div class="month-sample-card is-${esc(m.tone)}">
+        <span class="month-sample-num">${esc(m.title)}</span>
+        <span class="status-tag tag-${esc(m.tone)}">${esc(m.badge)}</span>
+        <p class="month-sample-desc">${esc(m.desc)}</p>
+      </div>`)
+    .join('');
+}
+
+function initSampleCarousel() {
+  renderSampleReportContent();
+  const showcase = $('report-showcase');
+  const track = $('sample-carousel-track');
+  const counter = $('sample-page-counter');
+  const progressBar = $('sample-progress-bar');
+  const autoBadge = document.querySelector('.sample-auto-badge');
+  const autoLabel = $('sample-auto-label');
+  const tabs = Array.from(document.querySelectorAll('.sample-tab'));
+  if (!showcase || !track || tabs.length === 0) return;
+
+  const total = tabs.length;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let current = 0;
+  let direction = 1; // ping-pong: 0 -> 1 -> 2 -> 3 -> 2 -> 1 -> 0
+  let inView = true;
+  let hovering = false;
+  let focusing = false;
+  let touchPausedUntil = 0;
+  let remainingMs = SAMPLE_DURATION_MS;
+  let startedAt = 0;
+  let timerId = null;
+
+  showcase.style.setProperty('--sample-duration', `${SAMPLE_DURATION_MS}ms`);
+
+  function isPaused() {
+    return reducedMotion || document.hidden || !inView || hovering || focusing || Date.now() < touchPausedUntil;
+  }
+
+  function updateBadge() {
+    const paused = isPaused();
+    showcase.classList.toggle('is-paused', paused);
+    if (autoBadge) autoBadge.classList.toggle('is-paused', paused);
+    if (autoLabel) {
+      if (reducedMotion) autoLabel.textContent = 'Chạm số trang để xem';
+      else if (hovering || focusing || Date.now() < touchPausedUntil) autoLabel.textContent = 'Đang tạm dừng để đọc';
+      else autoLabel.textContent = 'Tự động chuyển trang';
+    }
+  }
+
+  function restartProgress() {
+    progressBar.classList.remove('is-running');
+    void progressBar.offsetWidth;
+    if (!reducedMotion) {
+      progressBar.style.setProperty('--sample-duration', `${SAMPLE_DURATION_MS}ms`);
+      progressBar.classList.add('is-running');
+    }
+  }
+
+  function scheduleNext(ms) {
+    clearTimeout(timerId);
+    timerId = null;
+    if (isPaused()) return;
+    startedAt = Date.now();
+    remainingMs = ms;
+    timerId = setTimeout(() => {
+      if (current >= total - 1) direction = -1;
+      else if (current <= 0) direction = 1;
+      goTo(current + direction, false);
+    }, ms);
+  }
+
+  function pauseTimer() {
+    if (timerId) {
+      remainingMs = Math.max(400, remainingMs - (Date.now() - startedAt));
+      clearTimeout(timerId);
+      timerId = null;
+    }
+    updateBadge();
+  }
+
+  function resumeTimer() {
+    updateBadge();
+    if (!isPaused() && !timerId) {
+      scheduleNext(remainingMs);
+    }
+  }
+
+  function goTo(index, userTriggered) {
+    const next = Math.max(0, Math.min(total - 1, index));
+    if (userTriggered) {
+      if (next >= total - 1) direction = -1;
+      else if (next <= 0) direction = 1;
+    }
+    current = next;
+    track.style.transform = `translate3d(-${current * 100}%, 0, 0)`;
+    if (counter) counter.textContent = `Trang 0${current + 1} / 0${total}`;
+    tabs.forEach((btn, idx) => {
+      const active = idx === current;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    remainingMs = SAMPLE_DURATION_MS;
+    restartProgress();
+    updateBadge();
+    if (!isPaused()) scheduleNext(SAMPLE_DURATION_MS);
+  }
+
+  tabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      goTo(Number(btn.dataset.sampleIndex || 0), true);
+    });
+  });
+
+  showcase.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') {
+      hovering = true;
+      pauseTimer();
+    }
+  });
+  showcase.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') {
+      hovering = false;
+      resumeTimer();
+    }
+  });
+  showcase.addEventListener('focusin', () => {
+    focusing = true;
+    pauseTimer();
+  });
+  showcase.addEventListener('focusout', () => {
+    focusing = showcase.contains(document.activeElement);
+    if (!focusing) resumeTimer();
+  });
+
+  // Gentle mobile touch pause + swipe navigation
+  let touchX = null;
+  let touchResumeId = null;
+  showcase.addEventListener('touchstart', (e) => {
+    touchX = e.touches?.[0]?.clientX ?? null;
+    touchPausedUntil = Date.now() + 5500;
+    pauseTimer();
+    clearTimeout(touchResumeId);
+    touchResumeId = setTimeout(() => {
+      touchPausedUntil = 0;
+      resumeTimer();
+    }, 5600);
+  }, { passive: true });
+  showcase.addEventListener('touchend', (e) => {
+    if (touchX === null) return;
+    const endX = e.changedTouches?.[0]?.clientX ?? touchX;
+    const dx = endX - touchX;
+    touchX = null;
+    // Do not hijack horizontal chart scrolling inside Slide 1
+    if (e.target.closest('.report-chart-scroll') || e.target.closest('.sample-table-wrap')) return;
+    if (Math.abs(dx) > 48) {
+      const target = dx < 0 ? Math.min(total - 1, current + 1) : Math.max(0, current - 1);
+      goTo(target, true);
+    }
+  }, { passive: true });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseTimer();
+    else resumeTimer();
+  });
+
+  if ('IntersectionObserver' in window) {
+    inView = false;
+    const io = new IntersectionObserver((entries) => {
+      const entry = entries[0];
+      inView = Boolean(entry && entry.isIntersecting);
+      if (inView) resumeTimer();
+      else pauseTimer();
+    }, { threshold: 0.2 });
+    io.observe(showcase);
+  }
+
+  restartProgress();
+  updateBadge();
+  if (!isPaused()) scheduleNext(SAMPLE_DURATION_MS);
+}
+
 async function init() {
   bindEvents();
+  initSampleCarousel();
   renderHourPicker();
   try {
     const cfg = await apiFetch('/api/config');
