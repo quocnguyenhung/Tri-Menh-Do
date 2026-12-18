@@ -251,15 +251,15 @@
       </div>
     </section>
 
-    <!-- SECTION 2B: Auto-gliding Sample Report Carousel (HTML + SVG, 100% synthetic anonymized data) -->
+    <!-- SECTION 2B: Auto-gliding Sample Report Carousel (Original Apple Report UI, PII & Bát Tự redacted) -->
     <section class="section section-tint" id="sample-report" aria-labelledby="sample-report-title">
       <div class="container">
         <div class="sample-head-row">
           <div class="section-head sample-head">
-            <p class="sample-eyebrow">Bản mẫu minh họa - Đã ẩn danh</p>
+            <p class="sample-eyebrow">Trích lược từ báo cáo PDF thực tế - Đã ẩn thông tin riêng tư</p>
             <h2 class="section-title" id="sample-report-title">Bên trong bản báo cáo <em>bạn nhận về.</em></h2>
             <p class="section-desc">
-              Không phải một khối chữ dài khó đọc. Từng trang tự động chuyển để bạn xem nhanh cách biểu đồ xu hướng, bảng nhìn nhanh và gợi ý hành động được trình bày.
+              Giữ nguyên giao diện và cách trình bày của file báo cáo gửi về email. Các trang tự động trôi qua lại - tên, tuổi, ngày giờ sinh, 4 trụ và ghi chú Bát Tự cá nhân đều đã được ẩn hoàn toàn.
             </p>
           </div>
           <div class="sample-auto-badge" aria-live="polite">
@@ -268,13 +268,15 @@
           </div>
         </div>
 
-        <div class="report-showcase" id="report-showcase" tabindex="0" aria-roledescription="carousel" aria-label="Các trang trích lược từ bản mẫu báo cáo PDF">
-          <div class="report-chrome">
-            <span class="report-chrome-left">
-              <span class="chrome-mark" aria-hidden="true"></span>
-              <span>Mẫu báo cáo minh họa - Chủ đề 5 năm tới</span>
+        <div class="report-showcase apple-report-sheet" id="report-showcase" tabindex="0" aria-roledescription="carousel" aria-label="5 trang trích lược từ báo cáo mẫu">
+          <div class="ar-chrome">
+            <span class="ar-chrome-left">
+              <span class="ar-eyebrow" id="sample-chrome-eyebrow">Tổng quan 2027 - 2031</span>
             </span>
-            <span class="report-chrome-right" id="sample-page-counter">Trang 01 / 04</span>
+            <span class="ar-chrome-right">
+              <span class="ar-redacted-tag">Đã ẩn tên &amp; ngày sinh</span>
+              <span class="ar-page-counter" id="sample-page-counter">Trang 01 / 05</span>
+            </span>
           </div>
           <div class="sample-progress" aria-hidden="true">
             <div class="sample-progress-bar" id="sample-progress-bar"></div>
@@ -282,127 +284,161 @@
 
           <div class="carousel-viewport">
             <div class="carousel-track" id="sample-carousel-track">
-              <!-- Slide 1: 5-Year Trend SVG Chart -->
-              <article class="report-slide" aria-label="Trang 1: Biểu đồ xu hướng 5 năm 2027 - 2031">
-                <div class="slide-top">
-                  <div>
-                    <span class="slide-eyebrow">Tổng quan 5 năm</span>
-                    <h3 class="slide-title">Biểu đồ xu hướng từ trái sang phải</h3>
+              <!-- Slide 1: 5-Year Trend Chart -->
+              <article class="report-slide ar-slide" data-eyebrow="Tổng quan 2027 - 2031" aria-label="Trang 1: Biểu đồ 5 năm">
+                <div class="ar-slide-head">
+                  <h3 class="ar-h2">Nhịp Lên Xuống 5 Năm Tới</h3>
+                  <p class="ar-sub">Biểu đồ mô tả độ thuận lợi tương đối từng năm trên thang điểm 1-10 để bạn dễ chọn thời điểm tiến lên hay phòng thủ.</p>
+                </div>
+                <div class="ar-card ar-chart-card">
+                  <div class="ar-chart-legend">
+                    <div class="ar-chart-legend-items" id="sample-chart-legend"></div>
+                    <span class="ar-scale-note">Thang 1-10 (hình hóa xu hướng)</span>
                   </div>
-                  <div class="chart-legend" id="sample-chart-legend" aria-label="Chú giải đường biểu đồ"></div>
+                  <div class="ar-chart-scroll" id="sample-trend-chart"></div>
                 </div>
-                <div class="slide-chart-frame">
-                  <div class="report-chart-scroll" id="sample-trend-chart"></div>
-                </div>
-                <div class="slide-foot">
-                  <span>Thang điểm 1 - 10 giúp hình dung nhịp thuận và nhịp nên giữ sức qua từng năm.</span>
+                <div class="ar-slide-foot">
+                  <span>Nhãn tuổi dưới mỗi năm đã được ẩn để bảo vệ thông tin riêng tư.</span>
                   <span class="mobile-scroll-hint">Vuốt ngang biểu đồ nếu cần</span>
                 </div>
               </article>
 
-              <!-- Slide 2: Quick Summary Table + 3 Strategies -->
-              <article class="report-slide" aria-label="Trang 2: Bảng nhìn nhanh và 3 chiến lược cốt lõi">
-                <div class="slide-top">
-                  <div>
-                    <span class="slide-eyebrow">Tóm tắt nhanh</span>
-                    <h3 class="slide-title">Bảng nhìn nhanh 2027 - 2031</h3>
+              <!-- Slide 2: Quick Summary Table + 3 Core Strategies -->
+              <article class="report-slide ar-slide" data-eyebrow="Bảng nhìn nhanh &amp; Chiến lược" aria-label="Trang 2: Bảng nhìn nhanh 5 năm và chiến lược hành động cốt lõi">
+                <div class="ar-slide-head">
+                  <h3 class="ar-h2">Bảng Nhìn Nhanh 5 Năm &amp; Chiến Lược</h3>
+                  <p class="ar-sub">Đọc nhanh định vị từng năm và 3 nguyên tắc hành động cốt lõi cho cả giai đoạn 2027 - 2031.</p>
+                </div>
+                <div class="ar-card ar-table-card">
+                  <div class="ar-eyebrow ar-eyebrow-dark">Bảng nhìn nhanh 5 năm</div>
+                  <div class="ar-table-scroll">
+                    <table class="ar-table">
+                      <thead>
+                        <tr>
+                          <th style="width:48px;">Năm</th>
+                          <th style="width:98px;">Can Chi</th>
+                          <th style="width:168px;">Trạng thái</th>
+                          <th>Công việc &amp; Tiền</th>
+                          <th>Tình cảm</th>
+                          <th>Sức khỏe / GĐ</th>
+                        </tr>
+                      </thead>
+                      <tbody id="sample-summary-tbody"></tbody>
+                    </table>
                   </div>
-                  <span class="slide-pill-neutral">Đọc trong 30 giây</span>
                 </div>
-                <div class="sample-table-wrap">
-                  <table class="sample-table">
-                    <thead>
-                      <tr>
-                        <th>Năm</th>
-                        <th>Định vị</th>
-                        <th>Điểm</th>
-                        <th>Việc nên ưu tiên</th>
-                      </tr>
-                    </thead>
-                    <tbody id="sample-summary-tbody"></tbody>
-                  </table>
+                <div>
+                  <div class="ar-eyebrow ar-eyebrow-dark" style="margin-bottom:8px;">3 chiến lược hành động cốt lõi</div>
+                  <div class="ar-strat-grid" id="sample-strat-grid"></div>
                 </div>
-                <div class="sample-strat-grid" id="sample-strat-grid"></div>
               </article>
 
-              <!-- Slide 3: Single Year Detail Card (No Bát Tự Jargon) -->
-              <article class="report-slide" aria-label="Trang 3: Thẻ chi tiết một năm minh họa">
-                <div class="slide-top">
-                  <div class="yr-sample-head">
-                    <span class="yr-sample-num">2029</span>
-                    <span class="yr-sample-cc">
-                      <span class="cc-chip el-tho">Kỷ</span>
-                      <span class="cc-chip el-kim">Dậu</span>
-                    </span>
-                    <span class="yr-sample-sub">Ví dụ minh họa chi tiết 1 năm</span>
+              <!-- Slide 3: Year 2029 Detail (Part 1/2: Overview & 3 Areas) -->
+              <article class="report-slide ar-slide" data-eyebrow="Chi tiết năm - Phần 1 / 2" aria-label="Trang 3: Chi tiết năm 2029 phần 1">
+                <div class="ar-yr-top">
+                  <div>
+                    <div class="ar-yr-title-row">
+                      <span class="ar-yr-big">2029</span>
+                      <span class="ar-cc-pair">
+                        <span class="ar-cc ar-cc-tho ar-cc-lg">Kỷ</span>
+                        <span class="ar-cc ar-cc-kim ar-cc-lg">Dậu</span>
+                      </span>
+                    </div>
+                    <div class="ar-yr-meta">Bắt đầu từ Lập Xuân 03/02/2029 · 20:20 · Đã ẩn tuổi</div>
                   </div>
-                  <span class="status-tag tag-good">Thuận lợi</span>
+                  <span class="ar-status-pill ar-tone-amber"><span class="ar-status-dot"></span>Cơ hội lớn + Ma sát</span>
                 </div>
 
-                <div class="glance-box">
-                  <div class="glance-left">
-                    <span class="slide-eyebrow">Hiểu nhanh trong 10 giây</span>
-                    <h4 class="glance-title">Năm mở đường và bật nhịp</h4>
-                    <p class="glance-desc">Công việc dễ có bước ngoặt tích cực nếu bạn đã chuẩn bị nền vững trong giai đoạn trước. Ưu tiên chất lượng thay vì dàn trải.</p>
+                <div class="ar-glance-card">
+                  <div>
+                    <div class="ar-eyebrow" style="margin-bottom:4px;">Hiểu nhanh trong 10 giây</div>
+                    <div class="ar-glance-theme">Thu hoạch lớn nhưng phải giữ chặt giấy tờ &amp; cảm xúc</div>
+                    <div class="ar-glance-copy">Năm trọn vẹn đầu tiên khi nhịp vận mới bật mạnh: cơ hội tăng thu nhập, vị trí và cưới hỏi rất lớn - đi kèm ma sát tiểu nhân và áp lực nội tâm.</div>
                   </div>
-                  <div class="glance-bars" id="sample-score-bars"></div>
+                  <div id="sample-score-bars"></div>
                 </div>
 
-                <div class="dd-sample-grid">
-                  <div class="dd-sample-card is-do">
-                    <div class="dd-sample-head">
-                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.6"/></svg>
+                <div class="ar-area-grid" id="sample-areas-grid"></div>
+              </article>
+
+              <!-- Slide 4: Year 2029 Detail (Part 2/2: Dos/Donts & Key Months) -->
+              <article class="report-slide ar-slide" data-eyebrow="Chi tiết năm - Phần 2 / 2" aria-label="Trang 4: Chi tiết năm 2029 phần 2">
+                <div class="ar-yr-top">
+                  <div>
+                    <div class="ar-yr-title-row">
+                      <span class="ar-yr-big">2029</span>
+                      <span class="ar-cc-pair">
+                        <span class="ar-cc ar-cc-tho ar-cc-lg">Kỷ</span>
+                        <span class="ar-cc ar-cc-kim ar-cc-lg">Dậu</span>
+                      </span>
+                    </div>
+                    <div class="ar-yr-meta">Phần 2 / 2 · Hành động nên ưu tiên &amp; các tháng cần lưu ý</div>
+                  </div>
+                  <span class="ar-status-pill ar-tone-amber"><span class="ar-status-dot"></span>Cơ hội lớn + Ma sát</span>
+                </div>
+
+                <div class="ar-dd-grid">
+                  <div class="ar-dd-card ar-dd-do">
+                    <div class="ar-dd-title">
+                      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>
                       <span>Nên làm</span>
                     </div>
-                    <ul id="sample-dos-list"></ul>
+                    <ul class="ar-dd-list" id="sample-dos-list"></ul>
                   </div>
-                  <div class="dd-sample-card is-dont">
-                    <div class="dd-sample-head">
-                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+                  <div class="ar-dd-card ar-dd-dont">
+                    <div class="ar-dd-title">
+                      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>
                       <span>Nên tránh</span>
                     </div>
-                    <ul id="sample-donts-list"></ul>
+                    <ul class="ar-dd-list" id="sample-donts-list"></ul>
                   </div>
+                </div>
+
+                <div class="ar-months-box">
+                  <div class="ar-months-title">
+                    <span>Các tháng cần lưu ý trong năm 2029</span>
+                    <span class="ar-months-sub">Tính theo lịch tiết khí dương lịch</span>
+                  </div>
+                  <div class="ar-months-row" id="sample-months-grid"></div>
+                </div>
+
+                <div class="ar-mp-redacted">
+                  <strong>Ghi chú Bát Tự (đã ẩn):</strong> Hộp lý giải chuyên sâu Manh Phái ở cuối mỗi trang trong file PDF gốc được ẩn khi trưng bày công khai để không lộ tương tác lá số cá nhân.
                 </div>
               </article>
 
-              <!-- Slide 4: Key Months Strip -->
-              <article class="report-slide" aria-label="Trang 4: Các mốc tháng cần lưu ý trong năm">
-                <div class="slide-top">
-                  <div>
-                    <span class="slide-eyebrow">Mốc thời gian trong năm</span>
-                    <h3 class="slide-title">Các tháng cần lưu ý theo lịch Dương</h3>
-                  </div>
-                  <span class="slide-pill-neutral">5 mốc chính</span>
+              <!-- Slide 5: Page 8 Big Picture - 8 x 10-Year Chapters (DOB & Can Chi Redacted) -->
+              <article class="report-slide ar-slide" data-eyebrow="Phụ lục đường dài - Trang 8" aria-label="Trang 5: Bức tranh đường dài 8 chặng 10 năm">
+                <div class="ar-slide-head">
+                  <h3 class="ar-h2">Bức Tranh Đường Dài: 8 Chặng 10 Năm</h3>
+                  <p class="ar-sub">Để thấy 5 năm 2027 - 2031 nằm ở đâu trên hành trình lớn (mốc năm &amp; Can Chi từng chặng đã được ẩn để bảo mật).</p>
                 </div>
-
-                <div class="sample-months-grid" id="sample-months-grid"></div>
-
-                <div class="sample-redacted-note">
-                  <strong>Đã ẩn thông tin riêng tư &amp; thuật ngữ:</strong> Không hiển thị tên, ngày giờ sinh hay 4 trụ cá nhân. Phần ghi chú Bát Tự chuyên sâu ở cuối mỗi trang trong bản PDF gốc cũng được lược khỏi bản mẫu này để bạn dễ xem bố cục chính.
-                </div>
+                <div class="ar-dv-list" id="sample-daivan-list"></div>
               </article>
             </div>
           </div>
 
-          <div class="sample-nav-bar" role="tablist" aria-label="Chuyển nhanh trang mẫu">
+          <div class="ar-nav-bar" role="tablist" aria-label="Chuyển nhanh 5 trang mẫu">
             <button class="sample-tab is-active" type="button" role="tab" aria-selected="true" data-sample-index="0">
               <span>01</span> Biểu đồ 5 năm
             </button>
             <button class="sample-tab" type="button" role="tab" aria-selected="false" data-sample-index="1">
-              <span>02</span> Bảng nhìn nhanh
+              <span>02</span> Bảng &amp; Chiến lược
             </button>
             <button class="sample-tab" type="button" role="tab" aria-selected="false" data-sample-index="2">
-              <span>03</span> Chi tiết năm
+              <span>03</span> Chi tiết 1/2
             </button>
             <button class="sample-tab" type="button" role="tab" aria-selected="false" data-sample-index="3">
-              <span>04</span> Mốc tháng
+              <span>04</span> Chi tiết 2/2
+            </button>
+            <button class="sample-tab" type="button" role="tab" aria-selected="false" data-sample-index="4">
+              <span>05</span> 8 chặng 10 năm
             </button>
           </div>
         </div>
 
         <p class="sample-disclaimer">
-          Số liệu trên đây được tạo giả lập hoàn toàn để minh họa bố cục báo cáo chủ đề <strong>5 năm tới</strong>. Các chủ đề <strong>Tiền bạc, Tình yêu và Gia đình</strong> có trình bày trực quan tương ứng theo đúng nội dung bạn đặt.
+          Mẫu trích lược từ chủ đề <strong>5 năm tới</strong> (đã loại bỏ toàn bộ tên, giới tính, tuổi, ngày giờ sinh, 4 trụ, mốc năm/Can Chi đại vận và ghi chú Bát Tự). Các chủ đề <strong>Tiền bạc, Tình yêu và Gia đình</strong> có bố cục tương ứng theo nội dung bạn chọn.
         </p>
       </div>
     </section>

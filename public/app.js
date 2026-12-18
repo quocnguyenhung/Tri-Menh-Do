@@ -1439,85 +1439,169 @@ function bindEvents() {
   // Lookup only (waitlist section removed for minimalism)
 }
 
-// ---------- Auto-gliding Sample Report Carousel (100% synthetic anonymized data) ----------
-const SAMPLE_DURATION_MS = 4800;
+// ---------- Auto-gliding Apple Report Carousel (5 slides, PII & Bát Tự redacted) ----------
+const SAMPLE_DURATION_MS = 5200;
 
-const SAMPLE_TREND = {
+const AR_ICONS = {
+  briefcase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.7-9.2-9.2A5.3 5.3 0 0 1 12 6.6a5.3 5.3 0 0 1 9.2 4.7C19.5 15.8 12 20.5 12 20.5z"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 5-3.2 8.7-7.5 9.8-4.3-1.1-7.5-4.8-7.5-9.8V6L12 3z"/><path d="M9 12.2l2 2 4-4"/></svg>',
+};
+
+const AR_EL_HEX = {
+  kim: ['#4A5565', '#ECEFF4'],
+  thuy: ['#0055B3', '#E8F2FF'],
+  moc: ['#1B7A39', '#E9F8EE'],
+  hoa: ['#C02B24', '#FEECEB'],
+  tho: ['#965700', '#FFF4E2'],
+};
+
+const AR_EL_OF = {
+  'Nhâm': 'thuy', 'Quý': 'thuy', 'Hợi': 'thuy', 'Tý': 'thuy',
+  'Canh': 'kim', 'Tân': 'kim', 'Thân': 'kim', 'Dậu': 'kim',
+  'Giáp': 'moc', 'Ất': 'moc', 'Dần': 'moc', 'Mão': 'moc',
+  'Bính': 'hoa', 'Đinh': 'hoa', 'Tỵ': 'hoa', 'Ngọ': 'hoa',
+  'Mậu': 'tho', 'Kỷ': 'tho', 'Thìn': 'tho', 'Tuất': 'tho', 'Sửu': 'tho', 'Mùi': 'tho',
+};
+
+const AR_TREND = {
   series: [
-    { key: 'overall', label: 'Tổng quan', color: '#0D0D0D', width: 2.8, dash: '' },
-    { key: 'work', label: 'Công việc', color: '#184C7A', width: 2.0, dash: '' },
-    { key: 'money', label: 'Tài chính', color: '#1F5E3F', width: 2.0, dash: '5 4' },
-    { key: 'love', label: 'Tình cảm', color: '#B3261E', width: 1.8, dash: '2 4' },
+    { key: 'career', label: 'Sự nghiệp & Tài', color: '#0071E3', width: 2.1, dash: '' },
+    { key: 'love', label: 'Tình cảm', color: '#E33A76', width: 2.1, dash: '5 4' },
+    { key: 'health', label: 'Sức khỏe & GĐ', color: '#28A745', width: 2.1, dash: '' },
+    { key: 'overall', label: 'Tổng quan', color: '#1D1D1F', width: 3.1, dash: '' },
   ],
+  shiftRatio: 0.4575,
+  shiftLabel: '2028 · Đổi nhịp giữa vận',
   points: [
-    { year: '2027', can: 'Đinh', canEl: 'hoa', chi: 'Mùi', chiEl: 'tho', sub: 'Giữ nền', overall: 5.8, work: 5.5, money: 6.0, love: 6.2, labelOff: -24 },
-    { year: '2028', can: 'Mậu', canEl: 'tho', chi: 'Thân', chiEl: 'kim', sub: 'Chuyển nhịp', overall: 6.4, work: 6.8, money: 5.9, love: 6.6, labelOff: 26 },
-    { year: '2029', can: 'Kỷ', canEl: 'tho', chi: 'Dậu', chiEl: 'kim', sub: 'Bật lên', overall: 8.1, work: 8.4, money: 7.9, love: 7.4, labelOff: -24 },
-    { year: '2030', can: 'Canh', canEl: 'kim', chi: 'Tuất', chiEl: 'tho', sub: 'Ổn định', overall: 7.6, work: 7.8, money: 7.5, love: 7.9, labelOff: 24 },
-    { year: '2031', can: 'Tân', canEl: 'kim', chi: 'Hợi', chiEl: 'thuy', sub: 'Thu hoạch', overall: 8.6, work: 8.8, money: 8.5, love: 8.2, labelOff: -24 },
+    { year: '2027', can: 'Đinh', chi: 'Mùi', offset: -16, overall: 4.2, career: 5.0, love: 4.5, health: 3.5 },
+    { year: '2028', can: 'Mậu', chi: 'Thân', offset: -16, overall: 7.6, career: 7.8, love: 8.0, health: 7.0 },
+    { year: '2029', can: 'Kỷ', chi: 'Dậu', offset: 22, overall: 7.2, career: 8.2, love: 8.4, health: 5.5 },
+    { year: '2030', can: 'Canh', chi: 'Tuất', offset: -18, overall: 4.5, career: 4.8, love: 4.2, health: 4.8 },
+    { year: '2031', can: 'Tân', chi: 'Hợi', offset: 22, overall: 7.0, career: 7.5, love: 6.2, health: 6.5 },
   ],
 };
 
-const SAMPLE_EL_COLOR = {
-  moc: ['#1F5E3F', 'rgba(31, 94, 63, 0.08)'],
-  hoa: ['#B3261E', 'rgba(179, 38, 30, 0.08)'],
-  tho: ['#8C5A14', 'rgba(140, 90, 20, 0.09)'],
-  kim: ['#4A505A', 'rgba(74, 80, 90, 0.09)'],
-  thuy: ['#184C7A', 'rgba(24, 76, 122, 0.08)'],
-};
-
-const SAMPLE_SUMMARY_ROWS = [
-  { year: '2027', cc: 'Đinh Mùi', tone: 'warn', badge: 'Giữ nền', score: '5.8', note: 'Giữ việc chính, thử quy mô nhỏ, hạn chế vay vốn lớn.' },
-  { year: '2028', cc: 'Mậu Thân', tone: 'shift', badge: 'Chuyển mình', score: '6.4', note: 'Chốt hướng đi từ giữa năm, ưu tiên tích lũy kỹ năng.' },
-  { year: '2029', cc: 'Kỷ Dậu', tone: 'good', badge: 'Thuận lợi', score: '8.1', note: 'Tăng tốc công việc, mở rộng nguồn thu và kết nối tốt.' },
-  { year: '2030', cc: 'Canh Tuất', tone: 'steady', badge: 'Ổn định', score: '7.6', note: 'Củng cố quy trình, lọc bớt việc tốn sức ít hiệu quả.' },
-  { year: '2031', cc: 'Tân Hợi', tone: 'good', badge: 'Thuận lợi', score: '8.6', note: 'Gặt thành quả dài hạn, tái đầu tư theo hướng an toàn.' },
+const AR_TABLE_ROWS = [
+  { year: '2027', can: 'Đinh', chi: 'Mùi', tone: 'red', badge: 'Phòng thủ · Cẩn trọng', work: 'Áp lực kỷ luật; giữ tiền', love: 'Đào hoa mới nhưng khó chốt', health: 'Chú ý cha mẹ, vai gáy, bụng' },
+  { year: '2028', can: 'Mậu', chi: 'Thân', tone: 'green', badge: 'Lấy lại nhịp · Rất sáng', work: 'Ổn định, ký kết, học lên', love: 'Rất sáng; dễ gặp người hợp', health: 'Dễ chịu hơn; giữ hô hấp' },
+  { year: '2029', can: 'Kỷ', chi: 'Dậu', tone: 'amber', badge: 'Cơ hội lớn + Ma sát', work: 'Đỉnh cơ hội; giữ giấy tờ', love: 'Đỉnh cưới hỏi (nếu đã yêu)', health: 'Hô hấp, răng, stress, mẹ' },
+  { year: '2030', can: 'Canh', chi: 'Tuất', tone: 'red', badge: 'Áp lực cao nhất · Phòng thủ', work: 'Cạnh tranh gắt; phòng thủ', love: 'Dễ chững lại hoặc bí bách', health: 'Stress, tim mạch, vai gáy' },
+  { year: '2031', can: 'Tân', chi: 'Hợi', tone: 'purple', badge: 'Bước ngoặt · Mở không gian', work: 'Đổi chỗ ở, việc, đi xa', love: 'Bước ngoặt lớn hai mặt', health: 'Nhẹ đầu hơn; giữ đi lại' },
 ];
 
-const SAMPLE_STRATEGIES = [
-  { title: 'Giữ nền trước', text: 'Giai đoạn đầu ưu tiên an toàn dòng tiền hơn là mở rộng quá nhanh.' },
-  { title: 'Đánh đúng nhịp', text: '2029 và 2031 là 2 cửa sổ thuận nhất để bước lên nấc mới.' },
-  { title: 'Biết điểm dừng', text: 'Không dồn toàn bộ vốn vào một lựa chọn khi chưa qua nhịp thử.' },
+const AR_STRATEGIES = [
+  {
+    tone: 'blue',
+    icon: 'briefcase',
+    title: 'Công việc & Tiền',
+    html: 'Tập trung xây nền ở <b>2028</b>, thu hoạch có kiểm soát giấy tờ ở <b>2029</b>, giữ quỹ dự phòng trước <b>2030</b>, rồi mở rộng không gian ở <b>2031</b>.',
+  },
+  {
+    tone: 'pink',
+    icon: 'heart',
+    title: 'Tình cảm & Hôn nhân',
+    html: 'Cửa đẹp nhất là <b>2028 → 2029</b>. Không cần vội ở 2027 hay 2030 vì lá số vốn hợp kết hôn chín chắn - sau chặng hiện tại vẫn còn cửa rất sáng.',
+  },
+  {
+    tone: 'green',
+    icon: 'shield',
+    title: 'Sức khỏe & Gia đình',
+    html: 'Ưu tiên kiểm tra sức khỏe cha mẹ và an toàn đi lại ở <b>2027</b> (nhất là tháng 07-08), tháng <b>07-08/2030</b> và giữ an toàn xe cộ năm <b>2031</b>.',
+  },
 ];
 
-const SAMPLE_SCORE_BARS = [
-  { label: 'Công việc', value: 8.4, color: '#184C7A' },
-  { label: 'Tài chính', value: 7.9, color: '#1F5E3F' },
-  { label: 'Tình cảm', value: 7.4, color: '#B3261E' },
+const AR_2029_BARS = [
+  { label: 'Tổng quan', value: 7.2, cls: 'ar-fill-overall' },
+  { label: 'Sự nghiệp & Tài', value: 8.2, cls: 'ar-fill-career' },
+  { label: 'Tình cảm', value: 8.4, cls: 'ar-fill-love' },
+  { label: 'Sức khỏe & GĐ', value: 5.5, cls: 'ar-fill-health' },
 ];
 
-const SAMPLE_DOS = [
-  'Chủ động đề xuất trách nhiệm hoặc dự án mới có lộ trình rõ.',
-  'Giữ lịch tiết kiệm cố định ngay khi thu nhập tăng lên.',
-  'Dành thời gian vun đắp 2 - 3 mối quan hệ trọng tâm.',
+const AR_2029_AREAS = [
+  {
+    tone: 'blue',
+    icon: 'briefcase',
+    title: 'Công việc & Tiền bạc',
+    bullets: [
+      '<b>Điểm sáng thu nhập & vị trí:</b> cơ hội mở rộng mạng lưới, chốt dự án quan trọng, tăng lương hoặc nắm vai trò có thực quyền hơn.',
+      'Song song đó dễ có <b>ma sát với cấp trên, cơ quan quản lý hoặc đối tác</b> - dễ bị hiểu lầm, đặt điều hoặc phải chia lại quyền lợi.',
+      'Nguyên tắc vàng của năm: làm đúng quy trình, minh bạch thuế - hợp đồng - chữ ký để giữ trọn thành quả.',
+    ],
+  },
+  {
+    tone: 'pink',
+    icon: 'heart',
+    title: 'Tình cảm & Hôn nhân',
+    bullets: [
+      '<b>Cửa đính hôn / kết hôn sáng nhất trong 5 năm</b> (đặc biệt nếu đã gắn bó nghiêm túc từ 2028) - dễ về chung nhà hoặc ra mắt chính thức hai bên.',
+      'Tuy nhiên quá trình chuẩn bị hoặc chung sống dễ phát sinh <b>tranh luận vụn vặt, áp lực tài chính hoặc ý kiến từ người lớn</b>.',
+      'Chậm lại một nhịp khi nóng giận: giữ được sự nhẫn nại thì thành quả tình cảm rất bền.',
+    ],
+  },
+  {
+    tone: 'green',
+    icon: 'shield',
+    title: 'Sức khỏe & Gia đình',
+    bullets: [
+      'Cơ thể và tinh thần chịu hao tổn nhiều hơn do áp lực kép (vừa làm lớn vừa xử lý ma sát).',
+      'Chú ý đường <b>hô hấp, phổi, họng, mũi, răng, xương khớp cổ tay/ngón tay</b> và ngủ kém.',
+      'Quan tâm thêm đến sức khỏe và tâm trạng của người thân trong năm nay.',
+    ],
+  },
 ];
 
-const SAMPLE_DONTS = [
-  'Nhảy việc vội chỉ vì lời hứa chưa có cam kết cụ thể.',
-  'Chi tiêu theo cảm xúc ở đầu năm khi chưa ổn định dòng tiền.',
-  'Ôm quá nhiều đầu việc song song dẫn tới quá tải.',
+const AR_2029_DOS = [
+  'Mạnh dạn đón cơ hội thăng tiến, hợp tác lớn khi điều khoản đã minh bạch.',
+  'Nếu đã yêu sâu từ 2028, chủ động bàn chuyện tương lai / gắn kết chính thức.',
+  'Kiểm tra kỹ hợp đồng, biên bản, thuế vụ trước khi đặt bút ký.',
 ];
 
-const SAMPLE_MONTHS = [
-  { title: 'Tháng 2', tone: 'steady', badge: 'Khởi động', desc: 'Rà lại kế hoạch cả năm, gọn các khoản chi lặp lại.' },
-  { title: 'Tháng 5', tone: 'good', badge: 'Cửa mở', desc: 'Dễ gặp người hỗ trợ hoặc cơ hội hợp tác mới.' },
-  { title: 'Tháng 8', tone: 'caution', badge: 'Chậm lại', desc: 'Đọc kỹ điều khoản trước khi ký kết, tránh chốt vội.' },
-  { title: 'Tháng 10', tone: 'good', badge: 'Tăng tốc', desc: 'Thời điểm thuận để đẩy mạnh mục tiêu đã chuẩn bị.' },
-  { title: 'Tháng 12', tone: 'shift', badge: 'Tổng kết', desc: 'Chốt thành quả năm, trích sẵn phần quỹ dự phòng.' },
+const AR_2029_DONTS = [
+  'Không phản ứng cảm tính hay tranh cãi tay đôi với cấp trên, đồng nghiệp.',
+  'Không làm ăn mập mờ, thỏa thuận miệng hoặc bỏ qua thủ tục pháp lý.',
+  'Đừng chủ quan bỏ qua ho kéo dài, đau họng/răng hay dấu hiệu stress.',
 ];
+
+const AR_2029_MONTHS = [
+  { date: '05-06/2029', can: 'Kỷ', chi: 'Tỵ', desc: 'Mở cơ hội lớn, hợp tác đẹp', state: 'good' },
+  { date: '06-07/2029', can: 'Canh', chi: 'Ngọ', desc: 'Dễ thị phi, cãi vã nhỏ', state: 'warn' },
+  { date: '09-10/2029', can: 'Quý', chi: 'Dậu', desc: 'Đỉnh cơ hội lẫn ma sát', state: 'alert' },
+  { date: '10-11/2029', can: 'Giáp', chi: 'Tuất', desc: 'Giữ giấy tờ & sức khỏe', state: 'warn' },
+];
+
+// Personal dates & Can Chi pills are intentionally NOT stored in client source code
+const AR_DAI_VAN = [
+  { idx: 1, title: 'Tuổi thơ & nền học tập', desc: 'Tuổi nhỏ học hành thuận, dễ có thay đổi chỗ ở hoặc nhịp sinh hoạt gia đình nhẹ.', status: '' },
+  { idx: 2, title: 'Thiếu niên & đại học', desc: 'Nhiều dịch chuyển, định hướng cá nhân rõ hơn; tình cảm tuổi trẻ có va vấp.', status: '' },
+  { idx: 3, title: 'Tái cấu trúc & thử lửa', desc: 'Giai đoạn của báo cáo này. Đổi nhịp rõ giữa chặng, cạnh tranh & trưởng thành mạnh.', status: 'now' },
+  { idx: 4, title: 'Ổn định & bứt phá', desc: 'Chuyển sang hạn bản thân (35-55). Dễ chốt vững sự nghiệp, tài chính & cửa hôn nhân sáng.', status: 'next' },
+  { idx: 5, title: 'Quản lý & vị trí vững', desc: 'Chủ vị mạnh lên, dễ giữ vai trò quản trị; chú ý đừng để áp lực khiến nhịp chậm lại.', status: '' },
+  { idx: 6, title: 'Biến động trung niên', desc: 'Giai đoạn thay đổi lớn về nhịp sống & công việc, ưu tiên chăm sóc sức khỏe.', status: '' },
+  { idx: 7, title: 'Nghỉ ngơi & dưỡng sinh', desc: 'Tuổi hậu vận: sống chậm, giữ tim mạch, huyết áp, mắt và khớp chân.', status: '' },
+  { idx: 8, title: 'An dưỡng & tài sản', desc: 'Giữ chi tiêu gọn gàng, đề phòng hao tán tài chính & giữ gìn sức khỏe tuổi cao.', status: '' },
+];
+
+function arCcPair(can, chi) {
+  return `<span class="ar-cc-pair">`
+    + `<span class="ar-cc ar-cc-${AR_EL_OF[can]} ar-cc-sm">${esc(can)}</span>`
+    + `<span class="ar-cc ar-cc-${AR_EL_OF[chi]} ar-cc-sm">${esc(chi)}</span>`
+    + `</span>`;
+}
 
 function catmullRomToBezier(pts) {
   if (pts.length < 2) return '';
   let d = `M ${pts[0][0].toFixed(2)},${pts[0][1].toFixed(2)}`;
+  const t = 0.24; // Exact tension from generate_report.py
   for (let i = 0; i < pts.length - 1; i += 1) {
     const p0 = pts[Math.max(i - 1, 0)];
     const p1 = pts[i];
     const p2 = pts[i + 1];
     const p3 = pts[Math.min(i + 2, pts.length - 1)];
-    const cp1x = p1[0] + (p2[0] - p0[0]) / 6;
-    const cp1y = p1[1] + (p2[1] - p0[1]) / 6;
-    const cp2x = p2[0] - (p3[0] - p1[0]) / 6;
-    const cp2y = p2[1] - (p3[1] - p1[1]) / 6;
+    const cp1x = p1[0] + (p2[0] - p0[0]) * t;
+    const cp1y = p1[1] + (p2[1] - p0[1]) * t;
+    const cp2x = p2[0] - (p3[0] - p1[0]) * t;
+    const cp2y = p2[1] - (p3[1] - p1[1]) * t;
     d += ` C ${cp1x.toFixed(2)},${cp1y.toFixed(2)} ${cp2x.toFixed(2)},${cp2y.toFixed(2)} ${p2[0].toFixed(2)},${p2[1].toFixed(2)}`;
   }
   return d;
@@ -1528,23 +1612,21 @@ function renderSampleReportContent() {
   const chartEl = $('sample-trend-chart');
   if (!legendEl || !chartEl) return;
 
-  legendEl.innerHTML = SAMPLE_TREND.series
-    .map((s) => {
-      const cls = s.dash === '5 4' ? 'legend-swatch is-dashed' : (s.dash === '2 4' ? 'legend-swatch is-dotted' : 'legend-swatch');
-      const style = s.dash ? `color:${s.color}` : `background:${s.color}`;
-      return `<span class="legend-item"><i class="${cls}" style="${style}"></i>${esc(s.label)}</span>`;
-    })
+  legendEl.innerHTML = AR_TREND.series
+    .map((s) => (s.dash
+      ? `<span class="ar-lg-item"><span class="ar-lg-dashed"></span>${esc(s.label)}</span>`
+      : `<span class="ar-lg-item"><span class="ar-lg-line" style="background:${s.color};"></span>${esc(s.label)}</span>`))
     .join('');
 
   const W = 760;
-  const H = 296;
-  const padL = 48;
-  const padR = 48;
-  const padT = 36;
-  const padB = 64;
+  const H = 304;
+  const padL = 52;
+  const padR = 46;
+  const padT = 42;
+  const padB = 56;
   const pw = W - padL - padR;
   const ph = H - padT - padB;
-  const ptsData = SAMPLE_TREND.points;
+  const ptsData = AR_TREND.points;
   const xs = ptsData.map((_, i) => padL + pw * (i / Math.max(ptsData.length - 1, 1)));
   const yOf = (v) => padT + ph * (1 - (v - 1) / 9);
   const y10 = yOf(10);
@@ -1555,111 +1637,149 @@ function renderSampleReportContent() {
   const gridLines = [2, 4, 6, 8, 10]
     .map((val) => {
       const yy = yOf(val);
-      return `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="#E6E4E0" stroke-width="1"/>`
-        + `<text x="${padL - 11}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#706D67" font-weight="500">${val}</text>`;
+      return `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="#EAEAEF" stroke-width="1"/>`
+        + `<text x="${padL - 12}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#86868B" font-weight="500">${val}</text>`;
     })
     .join('');
 
-  const overallPts = ptsData.map((p, i) => [xs[i], yOf(p.overall)]);
-  const overallPath = catmullRomToBezier(overallPts);
-  const areaPath = `${overallPath} L ${xs[xs.length - 1].toFixed(2)},${y1.toFixed(2)} L ${xs[0].toFixed(2)},${y1.toFixed(2)} Z`;
+  const primaryPts = ptsData.map((p, i) => [xs[i], yOf(p.overall)]);
+  const primaryPath = catmullRomToBezier(primaryPts);
+  const areaPath = `${primaryPath} L ${xs[xs.length - 1].toFixed(2)},${y1.toFixed(2)} L ${xs[0].toFixed(2)},${y1.toFixed(2)} Z`;
 
-  const linesSvg = [...SAMPLE_TREND.series].reverse()
+  const pathsSvg = AR_TREND.series
     .map((s) => {
       const pts = ptsData.map((p, i) => [xs[i], yOf(p[s.key])]);
       const pth = catmullRomToBezier(pts);
       const da = s.dash ? `stroke-dasharray="${s.dash}"` : '';
       const dots = pts
         .map(([px, py]) => {
-          const r = s.key === 'overall' ? 5 : 3.2;
-          const sw = s.key === 'overall' ? 2.4 : 1.7;
-          return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}" fill="#FCFCFA" stroke="${s.color}" stroke-width="${sw}"/>`;
+          const r = s.key === 'overall' ? 5.2 : 3.4;
+          const bw = s.key === 'overall' ? 2.3 : 1.8;
+          return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}" fill="#FFFFFF" stroke="${s.color}" stroke-width="${bw}"/>`;
         })
         .join('');
       return `<path d="${pth}" fill="none" stroke="${s.color}" stroke-width="${s.width}" stroke-linecap="round" stroke-linejoin="round" ${da}/>${dots}`;
     })
     .join('');
 
-  const pillsSvg = overallPts
+  const valueLabels = primaryPts
     .map(([px, py], i) => {
       const val = ptsData[i].overall.toFixed(1);
-      const ly = py + ptsData[i].labelOff;
-      return `<rect x="${(px - 17).toFixed(1)}" y="${(ly - 10).toFixed(1)}" width="34" height="16" rx="8" fill="#0D0D0D"/>`
-        + `<text x="${px.toFixed(1)}" y="${(ly + 1.4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FCFCFA">${val}</text>`;
+      const ly = py + ptsData[i].offset;
+      return `<rect x="${(px - 17).toFixed(1)}" y="${(ly - 10).toFixed(1)}" width="34" height="16" rx="8" fill="#1D1D1F"/>`
+        + `<text x="${px.toFixed(1)}" y="${(ly + 1.6).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FFFFFF">${val}</text>`;
     })
     .join('');
 
-  const xShift = padL + pw * 0.39;
-  const shiftSvg = `<line x1="${xShift.toFixed(1)}" y1="${padT - 4}" x2="${xShift.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#184C7A" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6"/>`
-    + `<rect x="${(xShift - 58).toFixed(1)}" y="7" width="116" height="21" rx="10.5" fill="#FFFFFF" stroke="#184C7A" stroke-opacity="0.35" stroke-width="1"/>`
-    + `<text x="${xShift.toFixed(1)}" y="21" text-anchor="middle" font-size="9.5" font-weight="600" fill="#184C7A">Nhịp thuận dần mở</text>`;
+  const xShift = padL + pw * AR_TREND.shiftRatio;
+  const shiftW = Math.max(152, AR_TREND.shiftLabel.length * 5.6 + 22);
+  const shiftSvg = `<line x1="${xShift.toFixed(1)}" y1="${padT - 6}" x2="${xShift.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#5EA2EC" stroke-width="1.3" stroke-dasharray="4 3"/>`
+    + `<rect x="${(xShift - shiftW / 2).toFixed(1)}" y="8" width="${shiftW.toFixed(1)}" height="22" rx="11" fill="#E8F2FF" stroke="#B8D6FA" stroke-width="1"/>`
+    + `<text x="${xShift.toFixed(1)}" y="22.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0055B3">${esc(AR_TREND.shiftLabel)}</text>`;
 
   const xLabels = ptsData
     .map((p, i) => {
       const cx = xs[i];
-      const [cCol, cBg] = SAMPLE_EL_COLOR[p.canEl];
-      const [hCol, hBg] = SAMPLE_EL_COLOR[p.chiEl];
-      return `<text x="${cx.toFixed(1)}" y="${H - 40}" text-anchor="middle" font-size="13" font-weight="700" fill="#0D0D0D">${esc(p.year)}</text>`
-        + `<rect x="${(cx - 40).toFixed(1)}" y="${H - 33}" width="38" height="16.5" rx="4.5" fill="${cBg}"/>`
-        + `<text x="${(cx - 21).toFixed(1)}" y="${H - 21.5}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${cCol}">${esc(p.can)}</text>`
-        + `<rect x="${(cx + 2).toFixed(1)}" y="${H - 33}" width="38" height="16.5" rx="4.5" fill="${hBg}"/>`
-        + `<text x="${(cx + 21).toFixed(1)}" y="${H - 21.5}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${hCol}">${esc(p.chi)}</text>`
-        + `<text x="${cx.toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9.5" fill="#706D67">${esc(p.sub)}</text>`;
+      const [cCol, cBg] = AR_EL_HEX[AR_EL_OF[p.can]];
+      const [hCol, hBg] = AR_EL_HEX[AR_EL_OF[p.chi]];
+      return `<text x="${cx.toFixed(1)}" y="${H - 30}" text-anchor="middle" font-size="13" font-weight="700" fill="#1D1D1F">${esc(p.year)}</text>`
+        + `<rect x="${(cx - 42).toFixed(1)}" y="${H - 23}" width="40" height="17" rx="5.5" fill="${cBg}"/>`
+        + `<text x="${(cx - 22).toFixed(1)}" y="${H - 11}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${cCol}">${esc(p.can)}</text>`
+        + `<rect x="${(cx + 2).toFixed(1)}" y="${H - 23}" width="40" height="17" rx="5.5" fill="${hBg}"/>`
+        + `<text x="${(cx + 22).toFixed(1)}" y="${H - 11}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${hCol}">${esc(p.chi)}</text>`;
     })
     .join('');
 
-  chartEl.innerHTML = `<svg class="sample-trend-svg" viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Biểu đồ minh họa xu hướng 5 năm từ 2027 đến 2031">
+  chartEl.innerHTML = `<svg class="ar-trend-svg" viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Biểu đồ nhịp lên xuống 5 năm 2027 đến 2031">
     <defs>
-      <linearGradient id="tmdSampleArea" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#0D0D0D" stop-opacity="0.09"/>
-        <stop offset="100%" stop-color="#0D0D0D" stop-opacity="0"/>
+      <linearGradient id="arOverallGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1D1D1F" stop-opacity="0.11"/>
+        <stop offset="100%" stop-color="#1D1D1F" stop-opacity="0.00"/>
       </linearGradient>
     </defs>
-    <rect x="${padL}" y="${y10.toFixed(1)}" width="${pw}" height="${(y8 - y10).toFixed(1)}" fill="rgba(31, 94, 63, 0.05)" rx="4"/>
-    <rect x="${padL}" y="${y5.toFixed(1)}" width="${pw}" height="${(y1 - y5).toFixed(1)}" fill="rgba(179, 38, 30, 0.04)" rx="4"/>
-    <path d="${areaPath}" fill="url(#tmdSampleArea)"/>
+    <rect x="${padL}" y="${y10.toFixed(1)}" width="${pw}" height="${(y8 - y10).toFixed(1)}" fill="rgba(40,167,69,0.045)" rx="4"/>
+    <rect x="${padL}" y="${y5.toFixed(1)}" width="${pw}" height="${(y1 - y5).toFixed(1)}" fill="rgba(255,59,48,0.035)" rx="4"/>
+    <path d="${areaPath}" fill="url(#arOverallGrad)"/>
     ${gridLines}
-    <text x="${padL + 8}" y="${(y10 + 13).toFixed(1)}" font-size="9" font-weight="600" fill="#1F5E3F">Thuận lợi (8 - 10)</text>
-    <text x="${padL + 8}" y="${(y8 + 13).toFixed(1)}" font-size="9" font-weight="500" fill="#706D67">Chuyển mình (5 - 7)</text>
-    <text x="${padL + 8}" y="${(y1 - 6).toFixed(1)}" font-size="9" font-weight="600" fill="#B3261E">Phòng thủ (1 - 4)</text>
+    <text x="${padL + 8}" y="${(y10 + 13).toFixed(1)}" font-size="9" font-weight="600" fill="#368D4D">Thuận lợi (8-10)</text>
+    <text x="${padL + 8}" y="${(y8 + 13).toFixed(1)}" font-size="9" font-weight="500" fill="#8E8E93">Chuyển mình (5-7)</text>
+    <text x="${padL + 8}" y="${(y1 - 7).toFixed(1)}" font-size="9" font-weight="600" fill="#C84B45">Phòng thủ (1-4)</text>
     ${shiftSvg}
-    ${linesSvg}
-    ${pillsSvg}
+    ${pathsSvg}
+    ${valueLabels}
     ${xLabels}
   </svg>`;
 
-  $('sample-summary-tbody').innerHTML = SAMPLE_SUMMARY_ROWS
+  $('sample-summary-tbody').innerHTML = AR_TABLE_ROWS
     .map((r) => `
       <tr>
-        <td class="td-year"><strong>${esc(r.year)}</strong><span class="td-cc">${esc(r.cc)}</span></td>
-        <td><span class="status-tag tag-${esc(r.tone)}">${esc(r.badge)}</span></td>
-        <td class="td-score">${esc(r.score)}</td>
-        <td>${esc(r.note)}</td>
+        <td><b>${esc(r.year)}</b></td>
+        <td>${arCcPair(r.can, r.chi)}</td>
+        <td><span class="ar-status-pill ar-status-pill-sm ar-tone-${esc(r.tone)}"><span class="ar-status-dot"></span>${esc(r.badge)}</span></td>
+        <td>${esc(r.work)}</td>
+        <td>${esc(r.love)}</td>
+        <td>${esc(r.health)}</td>
       </tr>`)
     .join('');
 
-  $('sample-strat-grid').innerHTML = SAMPLE_STRATEGIES
-    .map((s) => `<div class="sample-strat-card"><strong>${esc(s.title)}</strong><p>${esc(s.text)}</p></div>`)
+  $('sample-strat-grid').innerHTML = AR_STRATEGIES
+    .map((s) => `
+      <div class="ar-card ar-strat-card">
+        <div class="ar-strat-head">
+          <span class="ar-area-icon ar-ic-${esc(s.tone)}">${AR_ICONS[s.icon]}</span>
+          <span class="ar-strat-title">${esc(s.title)}</span>
+        </div>
+        <p class="ar-strat-text">${s.html}</p>
+      </div>`)
     .join('');
 
-  $('sample-score-bars').innerHTML = SAMPLE_SCORE_BARS
+  $('sample-score-bars').innerHTML = AR_2029_BARS
     .map((b) => `
-      <div class="score-bar-row">
-        <div class="score-bar-meta"><span>${esc(b.label)}</span><strong>${b.value.toFixed(1)} / 10</strong></div>
-        <div class="score-track"><div class="score-fill" style="width:${b.value * 10}%;background:${b.color}"></div></div>
+      <div class="ar-score-row">
+        <span class="ar-score-name">${esc(b.label)}</span>
+        <div class="ar-score-track"><div class="ar-score-fill ${b.cls}" style="width:${b.value * 10}%;"></div></div>
+        <span class="ar-score-val">${b.value.toFixed(1)}</span>
       </div>`)
     .join('');
 
-  $('sample-dos-list').innerHTML = SAMPLE_DOS.map((x) => `<li>${esc(x)}</li>`).join('');
-  $('sample-donts-list').innerHTML = SAMPLE_DONTS.map((x) => `<li>${esc(x)}</li>`).join('');
-
-  $('sample-months-grid').innerHTML = SAMPLE_MONTHS
-    .map((m) => `
-      <div class="month-sample-card is-${esc(m.tone)}">
-        <span class="month-sample-num">${esc(m.title)}</span>
-        <span class="status-tag tag-${esc(m.tone)}">${esc(m.badge)}</span>
-        <p class="month-sample-desc">${esc(m.desc)}</p>
+  $('sample-areas-grid').innerHTML = AR_2029_AREAS
+    .map((a) => `
+      <div class="ar-area-card">
+        <div class="ar-area-head">
+          <span class="ar-area-icon ar-ic-${esc(a.tone)}">${AR_ICONS[a.icon]}</span>
+          <span class="ar-area-title">${esc(a.title)}</span>
+        </div>
+        <ul class="ar-area-list">${a.bullets.map((li) => `<li>${li}</li>`).join('')}</ul>
       </div>`)
+    .join('');
+
+  $('sample-dos-list').innerHTML = AR_2029_DOS.map((x) => `<li>${esc(x)}</li>`).join('');
+  $('sample-donts-list').innerHTML = AR_2029_DONTS.map((x) => `<li>${esc(x)}</li>`).join('');
+
+  $('sample-months-grid').innerHTML = AR_2029_MONTHS
+    .map((m) => `
+      <div class="ar-month-chip m-${esc(m.state)}">
+        <div class="ar-m-date">${esc(m.date)}</div>
+        <div class="ar-m-cc">${arCcPair(m.can, m.chi)}</div>
+        <div class="ar-m-desc">${esc(m.desc)}</div>
+      </div>`)
+    .join('');
+
+  $('sample-daivan-list').innerHTML = AR_DAI_VAN
+    .map((dv) => {
+      const rowCls = dv.status === 'now' ? 'dv-now' : (dv.status === 'next' ? 'dv-next' : '');
+      const pill = dv.status === 'now'
+        ? '<span class="ar-dv-pill ar-dv-pill-now">Đang ở đây</span>'
+        : (dv.status === 'next' ? '<span class="ar-dv-pill ar-dv-pill-next">Tiếp theo</span>' : '');
+      return `
+        <div class="ar-dv-row ${rowCls}">
+          <span class="ar-dv-idx">${dv.idx}</span>
+          <span class="ar-dv-dates">Đã ẩn mốc</span>
+          <span class="ar-cc-pair"><span class="ar-cc ar-cc-redacted ar-cc-sm">••</span><span class="ar-cc ar-cc-redacted ar-cc-sm">••</span></span>
+          <span class="ar-dv-label">${esc(dv.title)}${pill}</span>
+          <span class="ar-dv-desc">${esc(dv.desc)}</span>
+        </div>`;
+    })
     .join('');
 }
 
@@ -1668,6 +1788,7 @@ function initSampleCarousel() {
   const showcase = $('report-showcase');
   const track = $('sample-carousel-track');
   const counter = $('sample-page-counter');
+  const chromeEyebrow = $('sample-chrome-eyebrow');
   const progressBar = $('sample-progress-bar');
   const autoBadge = document.querySelector('.sample-auto-badge');
   const autoLabel = $('sample-auto-label');
@@ -1679,7 +1800,7 @@ function initSampleCarousel() {
   const total = tabs.length;
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let current = 0;
-  let direction = 1; // ping-pong: 0 -> 1 -> 2 -> 3 -> 2 -> 1 -> 0
+  let direction = 1; // ping-pong: 0 -> 1 -> 2 -> 3 -> 4 -> 3 -> 2 -> 1 -> 0
   let inView = true;
   let hovering = false;
   let focusing = false;
@@ -1692,11 +1813,7 @@ function initSampleCarousel() {
 
   function syncViewportHeight() {
     if (!viewport || !slides[current]) return;
-    if (window.matchMedia('(max-width: 900px)').matches) {
-      viewport.style.height = `${slides[current].offsetHeight}px`;
-    } else {
-      viewport.style.height = '';
-    }
+    viewport.style.height = `${slides[current].offsetHeight}px`;
   }
 
   function isPaused() {
@@ -1762,6 +1879,9 @@ function initSampleCarousel() {
     track.style.transform = `translate3d(-${current * 100}%, 0, 0)`;
     syncViewportHeight();
     if (counter) counter.textContent = `Trang 0${current + 1} / 0${total}`;
+    if (chromeEyebrow && slides[current]) {
+      chromeEyebrow.textContent = slides[current].dataset.eyebrow || '';
+    }
     tabs.forEach((btn, idx) => {
       const active = idx === current;
       btn.classList.toggle('is-active', active);
@@ -1800,26 +1920,24 @@ function initSampleCarousel() {
     if (!focusing) resumeTimer();
   });
 
-  // Gentle mobile touch pause + swipe navigation
   let touchX = null;
   let touchResumeId = null;
   showcase.addEventListener('touchstart', (e) => {
     touchX = e.touches?.[0]?.clientX ?? null;
-    touchPausedUntil = Date.now() + 5500;
+    touchPausedUntil = Date.now() + 5800;
     pauseTimer();
     clearTimeout(touchResumeId);
     touchResumeId = setTimeout(() => {
       touchPausedUntil = 0;
       resumeTimer();
-    }, 5600);
+    }, 5900);
   }, { passive: true });
   showcase.addEventListener('touchend', (e) => {
     if (touchX === null) return;
     const endX = e.changedTouches?.[0]?.clientX ?? touchX;
     const dx = endX - touchX;
     touchX = null;
-    // Do not hijack horizontal chart scrolling inside Slide 1
-    if (e.target.closest('.report-chart-scroll') || e.target.closest('.sample-table-wrap')) return;
+    if (e.target.closest('.ar-chart-scroll') || e.target.closest('.ar-table-scroll')) return;
     if (Math.abs(dx) > 48) {
       const target = dx < 0 ? Math.min(total - 1, current + 1) : Math.max(0, current - 1);
       goTo(target, true);
