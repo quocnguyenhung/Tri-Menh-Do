@@ -1900,9 +1900,18 @@ function initSampleCarousel() {
     track.style.transform = `translate3d(-${current * 100}%, 0, 0)`;
     syncViewportHeight();
     syncPagerButtons();
-    if (counter) counter.textContent = `Trang 0${current + 1} / 0${total}`;
+    if (counter) {
+      counter.innerHTML = `<span class="ar-counter-word">Trang </span>0${current + 1} / 0${total}`;
+    }
     if (chromeEyebrow && slides[current]) {
       chromeEyebrow.textContent = slides[current].dataset.eyebrow || '';
+    }
+    if (userTriggered && window.innerWidth <= 900) {
+      const rect = showcase.getBoundingClientRect();
+      if (rect.top < 66) {
+        const targetY = Math.max(0, window.scrollY + rect.top - 68);
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      }
     }
     tabs.forEach((btn, idx) => {
       const active = idx === current;
